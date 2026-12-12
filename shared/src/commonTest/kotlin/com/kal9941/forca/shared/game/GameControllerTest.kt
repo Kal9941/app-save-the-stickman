@@ -1,0 +1,201 @@
+package com.kal9941.forca.shared.game
+
+import com.kal9941.forca.shared.auth.SessionState
+import com.kal9941.forca.shared.config.ConfigFixtures
+import com.kal9941.forca.shared.config.ConfigJson
+import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.home.AppSources
+import com.kal9941.forca.shared.profile.Profile
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class GameControllerTest {
+    private fun state(json: String) = ConfigJson.decodeFromString(GameState.serializer(), json)
+
+    private object Sources : AppSources {
+        override suspend fun ensureSession() = SessionState.Ready
+        override suspend fun invalidateSession() = Unit
+        override suspend fun config() = ConfigFixtures.config
+        override suspend fun profile() = Profile(140, 2)
+    }
+
+    /** Scripted game source: each call pops the next answer (a GameState or a Throwable). */
+    private class FakeGames(start: Any) : GameSource {
+        val startAnswers = ArrayDeque(listOf(start))
+        val guessAnswers = ArrayDeque<Any>()
+        val hintAnswers = ArrayDeque<Any>()
+        val getAnswers = ArrayDeque<Any>()
+        val guesses = mutableListOf<Char>()
+        var starts = 0; var hints = 0; var gets = 0
+        var gate: CompletableDeferred<Unit>? = null
+
+        private fun pop(q: ArrayDeque<Any>): GameState = when (val a = q.removeFirst()) {
+            is Throwable -> throw a
+            else -> a as GameState
+        }
+        override suspend fun start(): GameState { starts++; return pop(startAnswers) }
+        override suspend fun guess(gameId: Long, letter: Char): GameState { guesses += letter; gate?.await(); return pop(guessAnswers) }
+        override suspend fun hint(gameId: Long): GameState { hints++; return pop(hintAnswers) }
+        override suspend fun get(gameId: Long): GameState { gets++; return pop(getAnswers) }
+    }
+
+    private suspend fun TestScope.started(games: FakeGames): GameController =
+        GameController(Sources, games, retryDelayMs = 300).also { it.start() }
+
+    private val inProgress get() = state(GameFixtures.inProgress())
+
+    @Test
+    fun startShowsGameAndProfile() = runTest {
+        val c = started(FakeGames(inProgress))
+        assertEquals(7L, c.state.value.game?.gameId)
+        assertEquals(Profile(140, 2), c.state.value.profile)
+        assertFalse(c.state.value.loading)
+        assertNull(c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun resumedEmitsResumed() = runTest {
+        val c = started(FakeGames(state(GameFixtures.inProgress(resumed = true))))
+        assertEquals(GameEvent.Resumed, c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun noWordEmitsNoWord() = runTest {
+        val c = started(FakeGames(AppError.Contract("JF008")))
+        assertEquals(GameEvent.NoWord, c.events.tryReceive().getOrNull())
+        assertNull(c.state.value.game)
+        assertFalse(c.state.value.loading)
+    }
+
+    @Test
+    fun secondTapWhilePendingIsIgnored() = runTest {
+        val games = FakeGames(inProgress).apply { gate = CompletableDeferred(); guessAnswers += inProgress }
+        val c = started(games)
+        launch { c.guess('B') }
+        runCurrent()
+        c.guess('C')
+        assertEquals(listOf('B'), games.guesses)
+        val keys = keyStates(c.state.value)
+        assertEquals(KeyState.Pending, keys['B'])
+        assertEquals(KeyState.Disabled, keys['C'])
+        games.gate!!.complete(Unit)
+    }
+
+    @Test
+    fun triedOrInvalidLetterIsIgnored() = runTest {
+        val games = FakeGames(inProgress).apply { guessAnswers += inProgress }
+        val c = started(games)
+        c.guess('M'); c.guess('1')
+        assertTrue(games.guesses.isEmpty())
+        c.guess('b')
+        assertEquals(listOf('B'), games.guesses)
+    }
+
+    @Test
+    fun finishedEmitsFinished() = runTest {
+        val won = state(GameFixtures.won)
+        val c = started(FakeGames(inProgress).apply { guessAnswers += won })
+        c.guess('C')
+        assertEquals(GameEvent.Finished(won), c.events.tryReceive().getOrNull())
+        assertNull(c.state.value.pendingLetter)
+    }
+
+    @Test
+    fun tooFastRetriesOnceQuietly() = runTest {
+        val games = FakeGames(inProgress).apply { guessAnswers += AppError.Contract("JF007"); guessAnswers += inProgress }
+        val c = started(games)
+        c.guess('B')
+        assertEquals(2, games.guesses.size)
+        assertNull(c.events.tryReceive().getOrNull())
+
+        games.guessAnswers += AppError.Contract("JF007"); games.guessAnswers += AppError.Contract("JF007")
+        c.guess('C')
+        assertEquals(GameEvent.Failed(GameAction.Guess), c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun lostGuessRecoversWithGetGame() = runTest {
+        val after = state(GameFixtures.inProgress(hintsAvailable = 1))
+        val games = FakeGames(inProgress).apply { guessAnswers += AppError.Contract("JF005"); getAnswers += after }
+        val c = started(games)
+        c.guess('B')
+        assertEquals(1, games.gets)
+        assertEquals(after, c.state.value.game)
+        assertNull(c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun offlineGuessClearsPendingAndEmitsOffline() = runTest {
+        val c = started(FakeGames(inProgress).apply { guessAnswers += AppError.Offline })
+        c.guess('B')
+        assertNull(c.state.value.pendingLetter)
+        assertEquals(GameEvent.Offline, c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun hintDialogOnlyWhenAvailable() = runTest {
+        val none = started(FakeGames(state(GameFixtures.inProgress(hintsAvailable = 0))))
+        none.requestHint()
+        assertFalse(none.state.value.hintDialog)
+        val some = started(FakeGames(inProgress))
+        some.requestHint()
+        assertTrue(some.state.value.hintDialog)
+    }
+
+    @Test
+    fun confirmHintAppendsHint() = runTest {
+        val two = state(GameFixtures.inProgress(hintsAvailable = 1, hints = """["a","b"]"""))
+        val c = started(FakeGames(inProgress).apply { hintAnswers += two })
+        c.requestHint(); c.confirmHint()
+        assertEquals(2, c.state.value.game?.hintsShown?.size)
+        assertFalse(c.state.value.hintDialog)
+        assertFalse(c.state.value.pendingHint)
+    }
+
+    @Test
+    fun noHintLeftRefreshesAndFails() = runTest {
+        val games = FakeGames(inProgress).apply { hintAnswers += AppError.Contract("JF006"); getAnswers += inProgress }
+        val c = started(games)
+        c.requestHint(); c.confirmHint()
+        assertEquals(1, games.gets)
+        assertEquals(GameEvent.Failed(GameAction.Hint), c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun startAfterFailedStartRetries() = runTest {
+        val games = FakeGames(AppError.Contract("JF001")).apply { startAnswers += inProgress }
+        val c = started(games)
+        assertEquals(GameEvent.Failed(GameAction.Start), c.events.tryReceive().getOrNull())
+        c.start()
+        assertEquals(2, games.starts)
+        assertEquals(7L, c.state.value.game?.gameId)
+    }
+
+    @Test // final review I2: a lost session or foreign game id must not loop the letter error
+    fun expiredSessionOnGuessRestartsGame() = runTest {
+        val fresh = state(GameFixtures.inProgress(resumed = true))
+        val games = FakeGames(inProgress).apply { guessAnswers += AppError.Unauthorized; startAnswers += fresh }
+        val c = started(games)
+        c.guess('B')
+        assertEquals(2, games.starts)
+        assertEquals(fresh, c.state.value.game)
+        assertNull(c.state.value.pendingLetter)
+    }
+
+    @Test
+    fun notFoundOnHintRestartsGame() = runTest {
+        val games = FakeGames(inProgress).apply { hintAnswers += AppError.Contract("JF002"); startAnswers += inProgress }
+        val c = started(games)
+        c.requestHint(); c.confirmHint()
+        assertEquals(2, games.starts)
+        assertFalse(c.state.value.pendingHint)
+    }
+}

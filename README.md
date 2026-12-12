@@ -6,7 +6,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **54 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **85 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
@@ -44,8 +44,9 @@
 | `shared` — home loader | 10 |
 | `shared` — points (rows, loader) | 7 |
 | `shared` — platform | 1 |
-| `androidApp` — theme (contrast, font files) | 6 |
-| **Total** | **54** |
+| `shared` — game (parsing, repository, controller, keys, result) | 30 |
+| `androidApp` — theme (contrast, font files) | 7 |
+| **Total** | **85** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
@@ -73,7 +74,7 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `monitor-pedidos
 * [x] **P0 — Pre-code:** requirements (D-01…D-32), approved mockups, approved R1 design spec.
 * [ ] **R1 — Core (Play internal testing):** three plans, each one shippable and testable on its own.
   * [x] **Plan 1 — Foundation & Home:** KMP + Compose project, `dev`/`prod` flavors, notebook theme, guest session, Home with real level and points, Points screen with solved words, Offline screen. *Validated on a phone against `dev`.*
-  * [ ] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Live play waits for the word seed.*
+  * [ ] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Code done and checked on the phone up to the empty word pool (`JF008`); live play waits for the word seed (`Q-01`).*
   * [ ] **Plan 3 — Appium contract & Play:** full selector contract, deterministic seeded words, first test request + APK, Play internal testing.
 * [ ] **R2 — Launch (Play production):** Google login, nickname, word of the day, rankings, Play Store launch.
 * [ ] **R3 — Offline practice:** practice mode without internet (no points).

@@ -4,8 +4,8 @@
 
 ## 1. Status
 - **Current release:** R1 core — **2 of 8 items delivered (2026-12-12):** R1-01 bootstrap, R1-04 guest session (validated on the phone against `dev`). Partial: R1-03 (config + profile repositories; game repository pending), R1-06 (Points screen; level-up pending). Remaining: R1-02 (closes with the word seed), R1-05, R1-07, R1-08. Plans: **plan 1 closed** (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`) · plan 2 game · plan 3 Appium + Play.
-- **Resume here:** R1 plan 2 (game, adopts `B-002`); live play waits for the db word seed, which waits for the operator's answer to `Q-01`.
-- **3 screens · 54 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Resume here:** R1 plan 2 code done (2026-12-12, uncommitted): Game, Result, Level up over the db RPCs; validated on the phone only up to `JF008` (no words on `dev`). Live play waits for the db word seed (`Q-01`); then plan 3 (Appium + Play).
+- **6 screens · 85 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues:** `B-NNN` (§6) `B-001` in progress (→ R1-03) · `B-002` in progress (→ plan 2) · `B-003`, `B-004` done · `Q-NNN` (§7) none · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) none.
 - **Repository:** branch `master`, no commits yet, no remote yet (`[R-PUSH]` push pending until one exists).
 

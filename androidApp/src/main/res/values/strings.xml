@@ -11,7 +11,6 @@
     <!-- Home (P0-02 Main) -->
     <string name="home_subtitle">Adivinhe a palavra antes que o boneco suma.</string>
     <string name="home_play">Jogar</string>
-    <string name="home_play_soon">O jogo chega na próxima versão.</string>
     <string name="home_points">Ver pontos e níveis</string>
     <string name="home_guest">Jogando como convidado</string>
     <string name="level_n">Nível %1$d</string>
@@ -36,6 +35,78 @@
     <string name="points_how_body">Fácil %1$d · Média %2$d · Difícil %3$d, mais %4$d por erro que sobrar. Cada dica custa %5$d. Errar a palavra vale 0, você nunca perde pontos.</string>
 
     <!-- Offline (P0-02 Offline) -->
+    <!-- Game screen (plan 2, artboard Game) -->
+    <string name="game_title">Partida</string>
+    <string name="game_header_level">Nível %1$d · %2$d pts</string>
+    <string name="game_category">Categoria: %1$s</string>
+    <plurals name="errors_left">
+        <item quantity="one">%1$d erro restante</item>
+        <item quantity="many">%1$d erros restantes</item>
+        <item quantity="other">%1$d erros restantes</item>
+    </plurals>
+    <string name="hints_title">Dicas</string>
+    <string name="hint_empty">Peça uma dica se travar.</string>
+    <string name="hint_label">Dica %1$d de %2$d</string>
+    <string name="hint_button">Usar dica −%1$d</string>
+    <string name="hint_none">Sem mais dicas</string>
+    <plurals name="hint_dialog_title">
+        <item quantity="one">Usar uma dica por %1$d ponto?</item>
+        <item quantity="many">Usar uma dica por %1$d pontos?</item>
+        <item quantity="other">Usar uma dica por %1$d pontos?</item>
+    </plurals>
+    <plurals name="hint_dialog_body">
+        <item quantity="one">A próxima dica é mais clara que a anterior. Esta palavra passa a valer %1$d ponto a menos.</item>
+        <item quantity="many">A próxima dica é mais clara que a anterior. Esta palavra passa a valer %1$d pontos a menos.</item>
+        <item quantity="other">A próxima dica é mais clara que a anterior. Esta palavra passa a valer %1$d pontos a menos.</item>
+    </plurals>
+    <string name="hint_confirm">Usar dica</string>
+    <string name="hint_cancel">Agora não</string>
+    <string name="notice_resumed">Partida retomada</string>
+    <string name="error_letter">Não deu pra enviar a letra: tente de novo.</string>
+    <string name="error_hint">Não deu pra usar a dica: tente de novo.</string>
+    <string name="error_start">Não deu pra começar a partida: tente de novo.</string>
+    <string name="error_no_word">Não deu pra começar: ainda não há palavras disponíveis.</string>
+    <!-- Result and level up (plan 2, artboards Win, Lose, LevelUp) -->
+    <string name="result_win_title">Acertou!</string>
+    <string name="result_word_was">A palavra era</string>
+    <string name="difficulty_word_easy">Palavra fácil</string>
+    <string name="difficulty_word_medium">Palavra média</string>
+    <string name="difficulty_word_hard">Palavra difícil</string>
+    <plurals name="errors_spare">
+        <item quantity="one">%1$d erro sobrando</item>
+        <item quantity="many">%1$d erros sobrando</item>
+        <item quantity="other">%1$d erros sobrando</item>
+    </plurals>
+    <plurals name="hints_used">
+        <item quantity="one">%1$d dica usada</item>
+        <item quantity="many">%1$d dicas usadas</item>
+        <item quantity="other">%1$d dicas usadas</item>
+    </plurals>
+    <string name="value_plus">+%1$d</string>
+    <string name="value_minus">−%1$d</string>
+    <string name="points_plus">+%1$d pts</string>
+    <string name="result_total">Total</string>
+    <string name="result_next_level">Nível %1$d em %2$d</string>
+    <string name="result_next">Próxima palavra</string>
+    <string name="result_lose_title">Não foi dessa vez</string>
+    <string name="result_lose_word_was">O boneco sumiu. A palavra era</string>
+    <string name="result_points_word">Pontos desta palavra</string>
+    <string name="result_lose_note">Você não perde pontos ao errar. Seu nível continua o mesmo.</string>
+    <string name="result_retry">Tentar outra palavra</string>
+    <string name="levelup_you">Você subiu para o</string>
+    <string name="levelup_body">A partir de agora aparecem mais palavras médias e difíceis.</string>
+    <string name="levelup_mix_title">Palavras neste nível</string>
+    <string name="levelup_continue">Continuar jogando</string>
+    <!-- Game keys and word (plan 2) -->
+    <string name="key_hit">certa</string>
+    <string name="key_miss">errada</string>
+    <string name="key_pending">enviando</string>
+    <string name="word_description">Palavra: %1$s</string>
+    <plurals name="hidden_letters">
+        <item quantity="one">%1$d letra oculta</item>
+        <item quantity="many">%1$d letras ocultas</item>
+        <item quantity="other">%1$d letras ocultas</item>
+    </plurals>
     <string name="offline_title">Sem conexão</string>
     <string name="offline_body">A partida precisa de internet para valer pontos. Sua palavra fica guardada e continua de onde parou.</string>
     <string name="offline_retry">Tentar de novo</string>

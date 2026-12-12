@@ -23,12 +23,26 @@ data class ForcaColors(
     val track: Color,
     val currentTint: Color,
     val cardShadow: Color,
+    val keyBorder: Color,
+    val keyHitContainer: Color,
+    val keyHitText: Color,
+    val keyHitBorder: Color,
+    val keyMissContainer: Color,
+    val keyMissText: Color,
+    val keyMissBorder: Color,
 )
 
-private val LightForca = ForcaColors(Ruled, Muted, Points, Surface, Success, Surface, Track, CurrentTint, Ink)
+private val LightForca = ForcaColors(
+    Ruled, Muted, Points, Surface, Success, Surface, Track, CurrentTint, Ink,
+    keyBorder = Ink, keyHitContainer = KeyHitContainer, keyHitText = KeyHitText, keyHitBorder = Success,
+    keyMissContainer = KeyMissContainer, keyMissText = KeyMissText, keyMissBorder = KeyMissBorder,
+)
 private val DarkForca = ForcaColors(
     RuledDark, MutedDark, PointsTextDark, PointsContainerDark, SuccessTextDark, SuccessContainerDark,
     TrackDark, SurfaceDark, OutlineDark,
+    keyBorder = OutlineDark, keyHitContainer = SuccessContainerDark, keyHitText = SuccessTextDark,
+    keyHitBorder = SuccessBorderDark, keyMissContainer = KeyMissContainerDark, keyMissText = KeyMissTextDark,
+    keyMissBorder = KeyMissBorderDark,
 )
 
 val LocalForcaColors = staticCompositionLocalOf { LightForca }

@@ -1,0 +1,48 @@
+package com.kal9941.forca.shared.game
+
+import com.kal9941.forca.shared.config.ConfigFixtures
+import com.kal9941.forca.shared.config.ConfigJson
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ResultRowsTest {
+    private fun state(json: String) = ConfigJson.decodeFromString(GameState.serializer(), json)
+    private val levels = ConfigFixtures.config.levels
+
+    @Test
+    fun winSummaryFromBreakdown() {
+        val s = resultSummary(state(GameFixtures.won), levels)
+        assertTrue(s.won)
+        assertEquals(Difficulty.Medium, s.difficulty)
+        assertEquals(20, s.base); assertEquals(3, s.errorsLeft); assertEquals(9, s.errorBonus)
+        assertEquals(1, s.hintsUsed); assertEquals(5, s.hintPenalty); assertEquals(24, s.total)
+        assertEquals(164, s.progress?.points)
+        assertEquals(300, s.progress?.nextMinPoints)
+        assertFalse(s.leveledUp)
+    }
+
+    @Test
+    fun loseSummaryIsZero() {
+        val s = resultSummary(state(GameFixtures.lostWithHyphen), levels)
+        assertFalse(s.won)
+        assertEquals(0, s.total)
+        assertEquals("GUARDA-CHUVA", s.word)
+        assertEquals("Objeto", s.category)
+    }
+
+    @Test
+    fun levelUpCarriesNewLevel() {
+        val s = resultSummary(state(GameFixtures.leveledUp), levels)
+        assertTrue(s.leveledUp)
+        assertEquals(3, s.newLevel)
+    }
+
+    @Test
+    fun missingProfileHasNoProgress() {
+        val noProfile = state(GameFixtures.won.substringBefore(""","profile"""") + "}")
+        assertNull(resultSummary(noProfile, levels).progress)
+    }
+}

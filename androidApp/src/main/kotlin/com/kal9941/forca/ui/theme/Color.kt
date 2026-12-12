@@ -22,6 +22,13 @@ val Error = Color(0xFFB3261E)
 val CurrentTint = Color(0xFFEAF0FF)
 val BorderLight = Color(0xFFD5DAE5)
 
+// Game keys (artboard Game): hit = green, miss = greyed and struck through
+val KeyHitContainer = Color(0xFFDDF1E5)
+val KeyHitText = Color(0xFF14593A)
+val KeyMissContainer = Color(0xFFECEEF3)
+val KeyMissText = Color(0xFF6B7389)
+val KeyMissBorder = Color(0xFFC3C9D6)
+
 // Dark
 val PaperDark = Color(0xFF121726)
 val RuledDark = Color(0xFF1B2236)
@@ -38,6 +45,11 @@ val SuccessContainerDark = Color(0xFF123A28)
 val SuccessBorderDark = Color(0xFF3FA372)
 val PrimaryDark = Color(0xFF8EA8F0)
 val ErrorDark = Color(0xFFF2B8B5)
+
+// Game keys (artboard GameDark)
+val KeyMissContainerDark = Color(0xFF171C2C)
+val KeyMissTextDark = Color(0xFF7D869E)
+val KeyMissBorderDark = Color(0xFF2C3348)
 
 private fun channel(c: Float): Double =
     if (c <= 0.03928f) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)

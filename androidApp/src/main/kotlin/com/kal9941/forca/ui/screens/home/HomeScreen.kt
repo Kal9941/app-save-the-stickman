@@ -66,15 +66,7 @@ fun HomeScreen(progress: LevelProgress?, failed: Boolean, onRetry: () -> Unit, o
             }
             Spacer(Modifier.weight(1f))
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                // The game arrives with plan 2 (F-001); until then the button is shown disabled.
-                PrimaryButton(stringResource(R.string.home_play), onPlay, "home_button_play", enabled = false)
-                Text(
-                    stringResource(R.string.home_play_soon),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ForcaThemeExt.colors.muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().testTag("home_text_play_soon"),
-                )
+                PrimaryButton(stringResource(R.string.home_play), onPlay, "home_button_play", enabled = !failed)
                 SecondaryButton(stringResource(R.string.home_points), onPoints, "home_button_points")
             }
             Text(

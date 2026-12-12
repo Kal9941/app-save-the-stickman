@@ -16,6 +16,7 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, what it covers) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-12 · R1 plan 2 (game) · Game, hint dialog, Result, Level up over `start_or_resume_game`/`guess_letter`/`use_hint`/`get_game` (`B-002`); 85 `@Test` green, fresh final review (3 Important fixed). Phone (POCO X7 Pro, dev): "Jogar" → `rpc start_or_resume_game -> JF008` → notice "ainda não há palavras" and back to Home; live play waits for the word seed (`Q-01`).
 - 2026-12-11 · `P0-02` Visual mockups · R1 canvas approved by the operator; fixes palette, type and hangman style for `[R-UISTD]`.
 
 ## 3. Historical notes

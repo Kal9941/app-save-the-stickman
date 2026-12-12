@@ -38,4 +38,12 @@ class ContrastTest {
         assertTrue(contrastRatio(TrackDark, SurfaceDark) >= 1.5, "track ${contrastRatio(TrackDark, SurfaceDark)}")
         assertTrue(contrastRatio(PrimaryDark, TrackDark) >= 3.0, "fill ${contrastRatio(PrimaryDark, TrackDark)}")
     }
+
+    @Test // plan 2: used keys stay legible; a hit reads as text
+    fun keyColorsReadable() {
+        assertTrue(contrastRatio(KeyHitText, KeyHitContainer) >= 4.5, "hit light")
+        assertTrue(contrastRatio(SuccessTextDark, SuccessContainerDark) >= 4.5, "hit dark")
+        assertTrue(contrastRatio(KeyMissText, KeyMissContainer) >= 3.0, "miss light ${contrastRatio(KeyMissText, KeyMissContainer)}")
+        assertTrue(contrastRatio(KeyMissTextDark, KeyMissContainerDark) >= 3.0, "miss dark ${contrastRatio(KeyMissTextDark, KeyMissContainerDark)}")
+    }
 }

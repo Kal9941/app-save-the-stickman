@@ -326,5 +326,6 @@ The README `🔮 Roadmap` section lists every release as a checkbox (`* [x]`/`* 
 | Light and dark theme | Follows the system; every new element is checked in both themes (P0-02 palette). |
 | Touch target | Every clickable ≥ 48 dp, keyboard keys included; a repeated button in a list carries the item name in its `contentDescription`. |
 | Automation id | `[R-SELECTOR]` (§8). |
+| Game elements (plan 2) | `LetterKeyboard` (7-column A–Z, `GameDims.keyHeight` 50 dp, hit/miss colors from `ForcaColors.key*`, miss struck through), `MaskedWord` (slots sized to fit, underline per hidden letter, screen-reader text "Palavra: …"), `LivesRow` (errors left as dots), `HangmanFigure`. |
 
 When an element fits no row above: create the standard component in `ui/components/` and add the row here, in the same commit.

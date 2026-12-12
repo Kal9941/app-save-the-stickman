@@ -24,3 +24,15 @@ object Buttons {
     val border = 2.dp
     val shadowOffset = 4.dp
 }
+
+/** Game screen dimensions (artboard Game): keys ≥ 48 dp touch target. */
+object GameDims {
+    val keyHeight = 50.dp
+    val keyRadius = 12.dp
+    val keyGap = 6.dp
+    val slotMax = 36.dp
+    val slotHeight = 48.dp
+    val slotUnderline = 4.dp
+    val lifeDot = 12.dp
+    val hangman = 150.dp
+}

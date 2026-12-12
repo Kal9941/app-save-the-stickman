@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 3 | app UI | Home, Points, Offline (R1 plan 1) |
-| Unit tests (`@Test`) | 54 | `shared/src/commonTest` 48 · `androidApp/src/test` 6 | static count (`[R-COUNT]`) |
-| **Total tests** | **54** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 85 | `shared/src/commonTest` 78 · `androidApp/src/test` 7 | static count (`[R-COUNT]`) |
+| **Total tests** | **85** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -75,7 +75,7 @@ app-jogo-forca/
 |---|---|---|
 | `select level_config`, `game_rules` (single row), `difficulty_points` | `shared/config/ConfigRepository.load()` (cached per launch) | db `PROJECT_CONTEXT.md` §5/§7 · `B-001` |
 | `select profiles` (`total_points`, `level`, `words_solved`; RLS = own row) | `shared/profile/ProfileRepository.mine()` | db §5/§7 · `B-001` · `B-004` |
-| `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` (planned) | `GameRepository` (plan 2) | db §8 · `F-001` done · `B-002` |
+| `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`) | db §8 · `F-001` done · `B-002` |
 
 ## 9. Supabase environments
 - Database repo: `bd-jogo-forca` (schema, RLS, RPCs, seed, test data for the suite). Proposed (`ROADMAP.md` P-05): `dev` project (development + Appium) and `prod` project; flavor `dev` → dev, `prod` → prod.
@@ -86,9 +86,12 @@ app-jogo-forca/
 ### 10.0 Index `[HOT]`
 | Screen · file | Tag prefix | Tags | Release | RPCs |
 |---|---|---|---|---|
-| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 14 | R1 | `select profiles`, config tables |
+| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 13 | R1 | `select profiles`, config tables |
 | Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 9 + 2 per level | R1 | same |
 | Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
+| Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 15 + 26 keys + 1 per hint | R1 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` |
+| Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 13 | R1 | — (post-game state in memory) |
+| Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 7 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
@@ -104,8 +107,7 @@ app-jogo-forca/
 | `home_text_missing` | text | "Faltam N pts para o nível M" or "Nível máximo alcançado" |
 | `home_loading` | progress | card area loading after the first load |
 | `home_button_retry` | button | shown instead of the card after a failed load |
-| `home_button_play` | button | "Jogar" — **disabled in plan 1** (game in plan 2, `F-001`) |
-| `home_text_play_soon` | text | "O jogo chega na próxima versão." (removed with plan 2) |
+| `home_button_play` | button | "Jogar" → Game (disabled only while Home failed to load) |
 | `home_button_points` | button | "Ver pontos e níveis" → Points |
 | `home_text_guest` | text | "Jogando como convidado" |
 
@@ -132,3 +134,41 @@ app-jogo-forca/
 |---|---|---|
 | `notice_success` / `notice_info` / `notice_offline` / `notice_error` | text | bottom notice strip (3.5 s) |
 | `<button tag>_loading` | progress | spinner inside a `PrimaryButton` in progress |
+
+### 10.5 Game (route `GameRoute`)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `game_button_back` | button | back to Home (the game stays in progress on the server and resumes) |
+| `game_text_level` | text | "Nível N · P pts" |
+| `game_loading` | progress | starting or resuming |
+| `game_text_category` | text | "Categoria: X" |
+| `game_image_hangman` | image | stickman, content description "Boneco com N partes restantes" (= errors left) |
+| `game_lives` | row | errors left as dots |
+| `game_text_errors_left` | text | "3 erros restantes" / "1 erro restante" |
+| `game_text_word` | text | masked word; content description "Palavra: M A R A, 3 letras ocultas, Á" |
+| `game_card_hint`, `game_text_hint_label` | card / text | "Dicas" or "Dica N de M" |
+| `game_text_hint_0`..`_2` | text | hints shown, in order |
+| `game_button_hint` / `game_text_hint_none` | button / text | "Usar dica −5" / "Sem mais dicas" |
+| `game_key_a`..`game_key_z` | button | key; state description "certa" / "errada" / "enviando"; disabled while a request is in flight or after use |
+| `hint_dialog`, `hint_button_confirm`, `hint_button_cancel` | dialog | "Usar uma dica por 5 pontos?" · "Usar dica" / "Agora não" |
+
+### 10.6 Result (route `ResultRoute`)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `result_text_title` | text | "Acertou!" / "Não foi dessa vez" |
+| `result_text_word` | text | the word, accents and hyphen kept |
+| `result_card_points` | card | score card |
+| `result_text_base`, `result_text_bonus`, `result_text_hints` | text | win only: "+20", "+9", "−5" (`breakdown`); hints row only when hints were used |
+| `result_text_total` | text | win "+24 pts"; lose "0" |
+| `result_text_level`, `result_text_next_level` | text | win only: "Nível N · P pts", "Nível X em Y" |
+| `result_text_category`, `result_text_lose_note` | text | lose only |
+| `result_button_next` | button | "Próxima palavra" / "Tentar outra palavra" → new Game |
+| `result_button_home` | button | "Voltar ao início" |
+
+### 10.7 Level up (route `LevelUpRoute`, before Result when `leveledUp`)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `levelup_image_hangman` | image | whole stickman |
+| `levelup_text_level` | text | "Nível N" |
+| `levelup_card_mix`, `levelup_text_mix_easy` / `_medium` / `_hard` | card / text | word mix of the new level (only non-zero) |
+| `levelup_button_continue` | button | "Continuar jogando" → Result |
