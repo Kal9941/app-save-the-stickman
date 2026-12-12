@@ -74,7 +74,7 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `monitor-pedidos
 * [x] **P0 — Pre-code:** requirements (D-01…D-32), approved mockups, approved R1 design spec.
 * [ ] **R1 — Core (Play internal testing):** three plans, each one shippable and testable on its own.
   * [x] **Plan 1 — Foundation & Home:** KMP + Compose project, `dev`/`prod` flavors, notebook theme, guest session, Home with real level and points, Points screen with solved words, Offline screen. *Validated on a phone against `dev`.*
-  * [ ] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Code done and checked on the phone up to the empty word pool (`JF008`); live play waits for the word seed (`Q-01`).*
+  * [x] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Validated on a phone against `dev`: win, loss, hint, resume.*
   * [ ] **Plan 3 — Appium contract & Play:** full selector contract, deterministic seeded words, first test request + APK, Play internal testing.
 * [ ] **R2 — Launch (Play production):** Google login, nickname, word of the day, rankings, Play Store launch.
 * [ ] **R3 — Offline practice:** practice mode without internet (no points).

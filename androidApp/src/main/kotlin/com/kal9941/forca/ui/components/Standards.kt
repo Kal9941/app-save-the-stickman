@@ -1,6 +1,8 @@
 package com.kal9941.forca.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -94,9 +96,11 @@ fun SecondaryButton(text: String, onClick: () -> Unit, tag: String, modifier: Mo
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
+        contentPadding = PaddingValues(horizontal = Spacing.md),
         modifier = modifier.fillMaxWidth().height(Buttons.height).testTag(tag),
     ) {
-        Text(text, style = MaterialTheme.typography.labelMedium)
+        // one line: short labels side by side in a dialog must not wrap ("Agora não")
+        Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -132,6 +136,7 @@ fun ScreenHeader(
     onBack: () -> Unit,
     backTag: String,
     modifier: Modifier = Modifier,
+    titleTag: String? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -143,7 +148,11 @@ fun ScreenHeader(
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_to_home))
         }
         if (title != null) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f).let { if (titleTag != null) it.testTag(titleTag) else it },
+            )
         } else {
             Box(Modifier.weight(1f))
         }
@@ -176,8 +185,10 @@ fun StandardDialog(
                 .padding(Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            if (body != null) Text(body, style = MaterialTheme.typography.bodyMedium)
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("${tagPrefix}_text_title"))
+            if (body != null) {
+                Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("${tagPrefix}_text_body"))
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 if (cancelText != null) {
                     SecondaryButton(cancelText, onDismiss, "${tagPrefix}_button_cancel", Modifier.weight(1f))

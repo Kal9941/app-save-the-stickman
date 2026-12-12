@@ -45,7 +45,7 @@ fun PointsScreen(state: PointsState, onBack: () -> Unit, onRetry: () -> Unit) {
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            ScreenHeader(stringResource(R.string.points_title), onBack, "points_button_back")
+            ScreenHeader(stringResource(R.string.points_title), onBack, "points_button_back", titleTag = "points_text_title")
             when (state) {
                 PointsState.Loading -> LoadingSection("points_loading")
                 is PointsState.Failed -> TextButtonStd(stringResource(R.string.retry), onRetry, "points_button_retry")
@@ -93,11 +93,21 @@ private fun LevelRowItem(row: LevelRow) {
                 row.level.toString(),
                 style = MaterialTheme.typography.titleMedium,
                 color = if (reached) MaterialTheme.colorScheme.onPrimary else ForcaThemeExt.colors.muted,
+                modifier = Modifier.testTag("points_text_badge_${row.level}"),
             )
         }
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.points_row_title, row.level, row.minPoints), style = MaterialTheme.typography.labelSmall)
-            Text(mixText(row), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.points_row_title, row.level, row.minPoints),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.testTag("points_text_row_title_${row.level}"),
+            )
+            Text(
+                mixText(row),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("points_text_mix_${row.level}"),
+            )
         }
         Text(
             stringResource(
@@ -130,7 +140,7 @@ private fun mixText(row: LevelRow): String {
 private fun HowPoints(config: GameConfig) {
     fun base(d: String) = config.difficulty.firstOrNull { it.difficulty == d }?.basePoints ?: 0
     Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(stringResource(R.string.points_how_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.points_how_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("points_text_how_title"))
         Text(
             stringResource(
                 R.string.points_how_body,

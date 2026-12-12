@@ -38,7 +38,7 @@ fun LevelUpScreen(level: Int, config: LevelConfig?, onContinue: () -> Unit) {
         ) {
             Spacer(Modifier.weight(1f))
             HangmanFigure(partsLeft = 5, size = GameDims.hangman, tag = "levelup_image_hangman")
-            Text(stringResource(R.string.levelup_you), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.levelup_you), style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("levelup_text_you"))
             Text(
                 stringResource(R.string.level_n, level),
                 style = MaterialTheme.typography.displayMedium,
@@ -49,10 +49,11 @@ fun LevelUpScreen(level: Int, config: LevelConfig?, onContinue: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("levelup_text_body"),
             )
             if (config != null) {
                 StandardCard(tag = "levelup_card_mix") {
-                    Text(stringResource(R.string.levelup_mix_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.levelup_mix_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("levelup_text_mix_title"))
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                         if (config.easyPct > 0) Mix(stringResource(R.string.points_mix_easy, config.easyPct), "levelup_text_mix_easy")
                         if (config.mediumPct > 0) Mix(stringResource(R.string.points_mix_medium, config.mediumPct), "levelup_text_mix_medium")

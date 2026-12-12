@@ -3,10 +3,10 @@
 > **Updated:** 2026-12-12 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R1 core — **2 of 8 items delivered (2026-12-12):** R1-01 bootstrap, R1-04 guest session (validated on the phone against `dev`). Partial: R1-03 (config + profile repositories; game repository pending), R1-06 (Points screen; level-up pending). Remaining: R1-02 (closes with the word seed), R1-05, R1-07, R1-08. Plans: **plan 1 closed** (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`) · plan 2 game · plan 3 Appium + Play.
-- **Resume here:** R1 plan 2 code done (2026-12-12, uncommitted): Game, Result, Level up over the db RPCs; validated on the phone only up to `JF008` (no words on `dev`). Live play waits for the db word seed (`Q-01`); then plan 3 (Appium + Play).
+- **Current release:** R1 core — **6 of 8 items delivered (2026-12-12):** R1-01 bootstrap, R1-02 db requests (`F-001`..`F-003` + word seed), R1-03 repositories, R1-04 guest session, R1-05 game screen, R1-06 points and levels — validated on the phone against `dev` (win, loss, hint, resume). Remaining: R1-07, R1-08. Plans: **plan 1 closed** (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`) · **plan 2 closed** (`docs/superpowers/plans/2026-12-12-r1-plan-2-game.md`) · plan 3 Appium + Play.
+- **Resume here:** R1 plan 3 (Appium contract + Play internal testing). Level up was not reached live yet (needs 100 pts); covered by unit tests.
 - **6 screens · 85 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues:** `B-NNN` (§6) `B-001` in progress (→ R1-03) · `B-002` in progress (→ plan 2) · `B-003`, `B-004` done · `Q-NNN` (§7) none · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) none.
+- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) none · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) none.
 - **Repository:** branch `master`, no commits yet, no remote yet (`[R-PUSH]` push pending until one exists).
 
 ---
@@ -37,7 +37,6 @@
 ---
 
 ## 4. Open decisions
-- Q-01 Category list and word count per category/difficulty for the R1 seed (~300 words proposed).
 - Q-02 Daily ranking tiebreak when finish time is equal (proposal: fewer hints).
 - P-06 (agent proposal) `dev` flavor enables an email/password test login so Appium does not drive the Google account picker (needed from R2).
 
@@ -62,11 +61,11 @@
 
 ### R1 — Core (Play internal testing)
 - [x] Project bootstrap (`R1-01`) — validated on the phone 2026-12-12
-- [ ] DB requests for R1 (`R1-02`) — `F-001` opened 2026-12-11
-- [ ] Supabase client + repositories (`R1-03`) — adopts `B-001`
+- [x] DB requests for R1 (`R1-02`) — `F-001`..`F-003` done, word seed live on `dev` (`B-005`) 2026-12-12
+- [x] Supabase client + repositories (`R1-03`) — adopts `B-001`/`B-002`; game RPCs 200 on the phone 2026-12-12
 - [x] Guest session (`R1-04`) — validated on the phone against `dev` 2026-12-12 (`B-003`)
-- [ ] Game screen (`R1-05`)
-- [ ] Points and levels UI (`R1-06`)
+- [x] Game screen (`R1-05`) — phone 2026-12-12: resumed game, hint, win (LIMÃO 10+6−5=11) and loss (RIO, 0)
+- [x] Points and levels UI (`R1-06`) — Points + Result level footer on the phone; Level up screen only in unit tests so far
 - [ ] Appium contract (`R1-07`)
 - [ ] Play internal testing (`R1-08`)
 
@@ -87,13 +86,13 @@
 - **Date / origin:** 2026-12-11 · `bd-jogo-forca` R1-02 (core schema + RLS) applied to `dev`
 - **Type:** contract (new tables the app may read)
 - **Request:** The app may now read, via PostgREST select: `categories`, `difficulty_points`, `game_rules` (single row), `level_config` (any role, incl. anon) and its own `profiles` row (authenticated, guest or Google; row created by a trigger on sign-up). `words` and `games` are closed to clients by design: game state will only come from the R1-04 RPCs (`start_or_resume_game`, `guess_letter`, `use_hint`), which will get their own `B-NNN`. Columns and policies: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §5 and §7; design: `bd-jogo-forca/docs/superpowers/specs/2026-12-11-r1-02-core-schema-design.md`. No client writes on any table.
-- **Status:** in progress — accepted 2026-12-11; adopted in `R1-03` (read models + repositories for these tables, contract re-read from the db §5/§7 when coding). App has no code yet, nothing to change now.
+- **Status:** done — 2026-12-12: adopted in plan 2 and validated on the phone with the word seed (`B-005`).
 - **ID:** `B-002`
 - **Date / origin:** 2026-12-11 · `bd-jogo-forca` R1-04 (answer to `F-001`) applied to `dev`
 - **Type:** contract (new RPCs)
 - **Request:** Game RPCs are live on `dev`: `start_or_resume_game()`, `guess_letter(p_game_id, p_letter)`, `use_hint(p_game_id)` and, beyond `F-001`, `get_game(p_game_id)` (read-only, not rate limited) to recover a response lost on the network, e.g. retry after `JF003`. All return `GameState` jsonb with the field names you proposed; finished games add `word`, `breakdown` and `profile {totalPoints, level, leveledUp}`. Errors arrive as the PostgREST `code` (HTTP 400): `JF001`–`JF008`; map the code, never the message. Full contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
   - Notes: guesses and hints on one game need 250 ms between them (`JF007`); on `JF007` retry quietly. `dev` has no words until the db seed (R1-03, `Q-01`): `start_or_resume_game` answers `JF008` there for now.
-- **Status:** in progress — accepted 2026-12-11; adopted in R1 plan 2 (`R1-03` GameRepository + `R1-05` game screen, contract read from the db §8). Live play blocked until the db seed (`Q-01`); solved-words count requested as `F-002`.
+- **Status:** done — 2026-12-12: adopted in plan 2 and validated on the phone with the word seed (`B-005`).
 - **ID:** `B-003`
 - **Date / origin:** 2026-12-12 · `bd-jogo-forca` answer to `F-003`
 - **Type:** project config (Auth)
@@ -104,6 +103,12 @@
 - **Type:** contract (new field, additive)
 - **Request:** `profiles.words_solved` (integer, ≥ 0) is live on `dev`, readable through your own-row select (B-001); backfilled from won games and +1 on each win. The post-game `profile` object (from `guess_letter` when the game ends and from `get_game`) now also has `wordsSolved`. Contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
 - **Status:** done on 2026-12-12 (LOGS.md §2) — `Profile.wordsSolved` read from `profiles.words_solved`; Points card shows "Faltam … · N palavras acertadas" (P0-02); `ProfileRepositoryTest.readsWordsSolved`, `PointsLoaderTest`; validated on the phone against `dev`. Post-game `wordsSolved` is adopted with the game screen (plan 2).
+
+- **ID:** `B-005`
+- **Date / origin:** 2026-12-12 · `bd-jogo-forca` R1-03 (answers `Q-01`, unblocks `B-001` live play)
+- **Type:** data (no contract change)
+- **Request:** the word pool is live on `dev`: 300 pt-BR words, categories Animais, Frutas, Comidas, Profissões, Objetos da casa, Esportes, Países, Corpo humano, Natureza, Instrumentos musicais (10 easy/10 medium/10 hard each, 3 hints vaguest → clearest). `start_or_resume_game` no longer answers `JF008` on `dev`; please play a full game on the phone (guest) and close this item. Words with spaces or hyphens exist (e.g. `BAIÃO DE DOIS`, `LOUVA-A-DEUS`): those characters come already revealed in `masked`. Review: `bd-jogo-forca/docs/words/2026-12-12-r1-word-review.md`.
+- **Status:** done — 2026-12-12: full games on the phone (guest, `dev`): resumed game, `use_hint` ("Fruta azeda"), win LIMÃO (+11 = 10+6−5) and loss RIO (0, lose note); every RPC 200. See `LOGS.md` §2.
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`.

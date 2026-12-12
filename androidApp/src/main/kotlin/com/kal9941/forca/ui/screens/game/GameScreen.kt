@@ -53,7 +53,7 @@ fun GameScreen(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            ScreenHeader(stringResource(R.string.game_title), onBack, "game_button_back") {
+            ScreenHeader(stringResource(R.string.game_title), onBack, "game_button_back", titleTag = "game_text_title") {
                 view.profile?.let {
                     Text(
                         stringResource(R.string.game_header_level, it.level, it.totalPoints),
@@ -128,7 +128,7 @@ private fun HintCard(game: GameState, enabled: Boolean, onHint: () -> Unit) {
             modifier = Modifier.testTag("game_text_hint_label"),
         )
         if (shown.isEmpty()) {
-            Text(stringResource(R.string.hint_empty), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.hint_empty), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("game_text_hint_empty"))
         }
         shown.forEachIndexed { i, hint ->
             Text(hint, style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("game_text_hint_$i"))

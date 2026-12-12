@@ -50,6 +50,7 @@ fun ResultScreen(summary: ResultSummary, onNext: () -> Unit, onHome: () -> Unit)
                 stringResource(if (summary.won) R.string.result_word_was else R.string.result_lose_word_was),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("result_text_word_label"),
             )
             Text(summary.word, style = MaterialTheme.typography.displayMedium, modifier = Modifier.testTag("result_text_word"))
             if (summary.won) WinCard(summary) else LoseCard(summary)
@@ -126,7 +127,11 @@ private fun LoseCard(s: ResultSummary) {
 @Composable
 private fun ScoreRow(label: String, value: String, tag: String, strong: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+        Text(
+            label,
+            style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("${tag}_label"),
+        )
         Text(
             value,
             style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,

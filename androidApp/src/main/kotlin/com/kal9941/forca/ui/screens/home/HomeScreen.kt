@@ -57,6 +57,7 @@ fun HomeScreen(progress: LevelProgress?, failed: Boolean, onRetry: () -> Unit, o
                     style = MaterialTheme.typography.bodyMedium,
                     color = ForcaThemeExt.colors.muted,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("home_text_subtitle"),
                 )
             }
             when {

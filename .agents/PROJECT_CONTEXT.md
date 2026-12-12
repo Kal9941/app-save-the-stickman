@@ -86,12 +86,12 @@ app-jogo-forca/
 ### 10.0 Index `[HOT]`
 | Screen · file | Tag prefix | Tags | Release | RPCs |
 |---|---|---|---|---|
-| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 13 | R1 | `select profiles`, config tables |
-| Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 9 + 2 per level | R1 | same |
+| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 14 | R1 | `select profiles`, config tables |
+| Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 11 + 5 per level | R1 | same |
 | Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
-| Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 15 + 26 keys + 1 per hint | R1 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` |
-| Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 13 | R1 | — (post-game state in memory) |
-| Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 7 | R1 | — |
+| Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 19 + 26 keys + 1 per hint | R1 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` |
+| Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 18 | R1 | — (post-game state in memory) |
+| Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
@@ -100,6 +100,7 @@ app-jogo-forca/
 | `home_loading_screen` | progress | first load (session + profile) |
 | `home_image_hangman` | image | stickman, content description "Boneco com 5 partes restantes" |
 | `home_text_title` | text | "Salve o Boneco" |
+| `home_text_subtitle` | text | "Adivinhe a palavra antes que o boneco suma." |
 | `home_card_progress` | container | progress card |
 | `home_text_level` | text | "Nível N" (db `profiles.level`) |
 | `home_text_points` | text | "N pts" (`profiles.total_points`) |
@@ -115,10 +116,13 @@ app-jogo-forca/
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `points_button_back` | button | back to Home |
+| `points_text_title` | text | "Pontos e níveis" |
 | `points_loading` / `points_button_retry` | progress / button | loading / retry after a non-offline error |
 | `points_card_progress`, `points_text_level`, `points_text_points`, `points_progress_level`, `points_text_missing` | card | same as Home's card; `points_text_missing` ends with " · N palavras acertadas" (`profiles.words_solved`, `B-004`) |
-| `points_row_level_1`..`_5` | row | level row (`LazyColumn`); title "Nível N · M pts", mix text |
+| `points_row_level_1`..`_5` | row | level row (`LazyColumn`) |
+| `points_text_badge_N`, `points_text_row_title_N`, `points_text_mix_N` | text | per row: badge "N", "Nível N · M pts", word mix ("Fáceis 80% · Médias 20%") |
 | `points_text_state_1`..`_5` | text | "Concluído" / "Atual" / "Bloqueado" |
+| `points_text_how_title` | text | "Como ganhar pontos" |
 | `points_text_how` | text | "Como ganhar pontos" body built from `game_rules`/`difficulty_points` |
 
 ### 10.3 Offline (route `OfflineRoute`)
@@ -139,6 +143,7 @@ app-jogo-forca/
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `game_button_back` | button | back to Home (the game stays in progress on the server and resumes) |
+| `game_text_title` | text | "Partida" |
 | `game_text_level` | text | "Nível N · P pts" |
 | `game_loading` | progress | starting or resuming |
 | `game_text_category` | text | "Categoria: X" |
@@ -147,19 +152,22 @@ app-jogo-forca/
 | `game_text_errors_left` | text | "3 erros restantes" / "1 erro restante" |
 | `game_text_word` | text | masked word; content description "Palavra: M A R A, 3 letras ocultas, Á" |
 | `game_card_hint`, `game_text_hint_label` | card / text | "Dicas" or "Dica N de M" |
+| `game_text_hint_empty` | text | "Peça uma dica se travar." (before the first hint) |
 | `game_text_hint_0`..`_2` | text | hints shown, in order |
 | `game_button_hint` / `game_text_hint_none` | button / text | "Usar dica −5" / "Sem mais dicas" |
 | `game_key_a`..`game_key_z` | button | key; state description "certa" / "errada" / "enviando"; disabled while a request is in flight or after use |
-| `hint_dialog`, `hint_button_confirm`, `hint_button_cancel` | dialog | "Usar uma dica por 5 pontos?" · "Usar dica" / "Agora não" |
+| `hint_dialog`, `hint_text_title`, `hint_text_body`, `hint_button_confirm`, `hint_button_cancel` | dialog | "Usar uma dica por 5 pontos?" · body · "Usar dica" / "Agora não" (every `StandardDialog` exposes `<prefix>_text_title`/`_text_body`) |
 
 ### 10.6 Result (route `ResultRoute`)
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `result_text_title` | text | "Acertou!" / "Não foi dessa vez" |
+| `result_text_word_label` | text | "A palavra era" / "O boneco sumiu. A palavra era" |
 | `result_text_word` | text | the word, accents and hyphen kept |
 | `result_card_points` | card | score card |
 | `result_text_base`, `result_text_bonus`, `result_text_hints` | text | win only: "+20", "+9", "−5" (`breakdown`); hints row only when hints were used |
 | `result_text_total` | text | win "+24 pts"; lose "0" |
+| `result_text_base_label`, `result_text_bonus_label`, `result_text_hints_label`, `result_text_total_label` | text | row labels: "Palavra fácil/média/difícil", "N erros sobrando", "N dica(s) usada(s)", "Total" / lose "Pontos desta palavra" |
 | `result_text_level`, `result_text_next_level` | text | win only: "Nível N · P pts", "Nível X em Y" |
 | `result_text_category`, `result_text_lose_note` | text | lose only |
 | `result_button_next` | button | "Próxima palavra" / "Tentar outra palavra" → new Game |
@@ -169,6 +177,9 @@ app-jogo-forca/
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `levelup_image_hangman` | image | whole stickman |
+| `levelup_text_you` | text | "Você subiu para o" |
 | `levelup_text_level` | text | "Nível N" |
+| `levelup_text_body` | text | "A partir de agora aparecem mais palavras médias e difíceis." |
+| `levelup_text_mix_title` | text | "Palavras neste nível" |
 | `levelup_card_mix`, `levelup_text_mix_easy` / `_medium` / `_hard` | card / text | word mix of the new level (only non-zero) |
 | `levelup_button_continue` | button | "Continuar jogando" → Result |
