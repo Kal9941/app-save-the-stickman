@@ -1,0 +1,63 @@
+package com.kal9941.forca.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+/** Brand colors Material 3 has no slot for. */
+@Immutable
+data class ForcaColors(
+    val ruled: Color,
+    val muted: Color,
+    val points: Color,
+    val pointsContainer: Color,
+    val success: Color,
+    val successContainer: Color,
+    val track: Color,
+    val currentTint: Color,
+    val cardShadow: Color,
+)
+
+private val LightForca = ForcaColors(Ruled, Muted, Points, Surface, Success, Surface, Track, CurrentTint, Ink)
+private val DarkForca = ForcaColors(
+    RuledDark, MutedDark, PointsTextDark, PointsContainerDark, SuccessTextDark, SuccessContainerDark,
+    TrackDark, SurfaceDark, OutlineDark,
+)
+
+val LocalForcaColors = staticCompositionLocalOf { LightForca }
+
+private val LightScheme = lightColorScheme(
+    primary = Primary, onPrimary = Surface, background = Paper, onBackground = Ink,
+    surface = Surface, onSurface = Ink, onSurfaceVariant = SecondaryText, outline = Ink,
+    outlineVariant = BorderLight, error = Error, onError = Surface,
+)
+
+private val DarkScheme = darkColorScheme(
+    primary = PrimaryDark, onPrimary = PaperDark, background = PaperDark, onBackground = InkDark,
+    surface = SurfaceDark, onSurface = InkDark, onSurfaceVariant = MutedDark, outline = MutedDark,
+    outlineVariant = OutlineDark, error = ErrorDark, onError = PaperDark,
+)
+
+@Composable
+fun ForcaTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalForcaColors provides if (darkTheme) DarkForca else LightForca) {
+        val scheme = if (darkTheme) DarkScheme else LightScheme
+        MaterialTheme(colorScheme = scheme, typography = ForcaTypography) {
+            // Screens draw on RuledPaper, not a Surface: provide the ink color so a Text without an
+            // explicit color is never the platform default black (invisible in dark theme).
+            CompositionLocalProvider(LocalContentColor provides scheme.onBackground, content = content)
+        }
+    }
+}
+
+/** Shortcut: `ForcaTheme.colors.points`. */
+object ForcaThemeExt {
+    val colors: ForcaColors @Composable get() = LocalForcaColors.current
+}

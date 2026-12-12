@@ -1,0 +1,24 @@
+# Android / Gradle
+.gradle/
+build/
+/local.properties
+.idea/
+*.iml
+.kotlin/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Secrets
+.env
+supabase/.env
+secrets.properties
+
+# Agent session artifacts
+.claude/settings.local.json
+
+# Phone logs and UI dumps
+logs-phone/
+_dump*.xml
+.superpowers/

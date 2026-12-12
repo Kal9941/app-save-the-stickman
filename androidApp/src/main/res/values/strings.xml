@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name_display">Salve o Boneco</string>
+    <string name="back_to_home">Voltar ao início</string>
+    <string name="retry">Tentar de novo</string>
+    <plurals name="hangman_parts_left">
+        <item quantity="one">Boneco com %d parte restante</item>
+        <item quantity="other">Boneco com %d partes restantes</item>
+    </plurals>
+
+    <!-- Home (P0-02 Main) -->
+    <string name="home_subtitle">Adivinhe a palavra antes que o boneco suma.</string>
+    <string name="home_play">Jogar</string>
+    <string name="home_play_soon">O jogo chega na próxima versão.</string>
+    <string name="home_points">Ver pontos e níveis</string>
+    <string name="home_guest">Jogando como convidado</string>
+    <string name="level_n">Nível %1$d</string>
+    <string name="points_n">%1$d pts</string>
+    <string name="level_missing">Faltam %1$d pts para o nível %2$d</string>
+    <string name="level_max">Nível máximo alcançado</string>
+
+    <!-- Points (P0-02 Progress) -->
+    <string name="points_title">Pontos e níveis</string>
+    <string name="points_row_title">Nível %1$d · %2$d pts</string>
+    <string name="points_mix_easy">Fáceis %1$d%%</string>
+    <string name="points_mix_medium">Médias %1$d%%</string>
+    <string name="points_mix_hard">Difíceis %1$d%%</string>
+    <string name="points_mix_vaguer">dicas mais vagas</string>
+    <string name="points_state_done">Concluído</string>
+    <string name="points_state_current">Atual</string>
+    <string name="points_state_locked">Bloqueado</string>
+    <!-- Not <plurals>: pt-BR CLDR puts 0 in "one" ("0 palavra"); the screen picks one only for exactly 1. -->
+    <string name="words_solved_one" tools:ignore="PluralsCandidate">%1$d palavra acertada</string>
+    <string name="words_solved_other" tools:ignore="PluralsCandidate">%1$d palavras acertadas</string>
+    <string name="points_how_title">Como ganhar pontos</string>
+    <string name="points_how_body">Fácil %1$d · Média %2$d · Difícil %3$d, mais %4$d por erro que sobrar. Cada dica custa %5$d. Errar a palavra vale 0, você nunca perde pontos.</string>
+
+    <!-- Offline (P0-02 Offline) -->
+    <string name="offline_title">Sem conexão</string>
+    <string name="offline_body">A partida precisa de internet para valer pontos. Sua palavra fica guardada e continua de onde parou.</string>
+    <string name="offline_retry">Tentar de novo</string>
+    <string name="offline_footer">Treino sem internet chega numa próxima versão.</string>
+
+    <!-- Notices (docs/USER_MESSAGES.md) -->
+    <string name="notice_offline">Sem conexão. Tente de novo.</string>
+    <string name="error_generic">Não deu pra carregar: tente de novo.</string>
+    <string name="error_session">Não deu pra entrar: tente de novo.</string>
+</resources>

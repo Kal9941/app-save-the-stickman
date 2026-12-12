@@ -1,0 +1,64 @@
+package com.kal9941.forca.shared.profile
+
+import com.kal9941.forca.shared.core.AppError
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockRequestHandler
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class ProfileRepositoryTest {
+    private fun repo(handler: MockRequestHandler) = ProfileRepository(
+        createSupabaseClient("https://test.supabase.co", "anon") {
+            httpEngine = MockEngine(handler)
+            install(Postgrest)
+        }
+    )
+
+    @Test
+    fun readsOwnRow() = runTest {
+        var path = ""
+        val r = repo { req ->
+            path = req.url.encodedPath
+            respond(
+                """[{"user_id":"00000000-0000-0000-0000-000000000001","total_points":140,"level":2,"created_at":"2026-12-11T00:00:00Z"}]""",
+                HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+        assertEquals(Profile(140, 2), r.mine())
+        assertTrue(path.endsWith("/rest/v1/profiles"), path)
+    }
+
+    @Test
+    fun ioFailureIsOffline() = runTest {
+        val r = repo { throw kotlinx.io.IOException("no network") }
+        assertFailsWith<AppError.Offline> { r.mine() }
+    }
+
+    @Test // review item 2: no profile row for this session = stale user, handled like a rejected session
+    fun emptyResultIsUnauthorized() = runTest {
+        val r = repo { respond("[]", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")) }
+        assertFailsWith<AppError.Unauthorized> { r.mine() }
+    }
+
+    @Test // B-004: solved-words count read from the own row
+    fun readsWordsSolved() = runTest {
+        var select = ""
+        val r = repo { req ->
+            select = req.url.parameters["select"].orEmpty()
+            respond("""[{"total_points":140,"level":2,"words_solved":23}]""", HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        assertEquals(23, r.mine().wordsSolved)
+        assertTrue("words_solved" in select, select)
+    }
+}

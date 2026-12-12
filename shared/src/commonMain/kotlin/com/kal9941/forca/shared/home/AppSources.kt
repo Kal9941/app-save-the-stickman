@@ -1,0 +1,55 @@
+package com.kal9941.forca.shared.home
+
+import com.kal9941.forca.shared.auth.GuestSession
+import com.kal9941.forca.shared.auth.SessionState
+import com.kal9941.forca.shared.config.ConfigRepository
+import com.kal9941.forca.shared.config.GameConfig
+import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.profile.Profile
+import com.kal9941.forca.shared.profile.ProfileRepository
+
+/** What the screens read, as one seam for tests: session first, then config and profile. */
+interface AppSources {
+    suspend fun ensureSession(): SessionState
+    suspend fun invalidateSession()
+    suspend fun config(): GameConfig
+    suspend fun profile(): Profile
+}
+
+class RepositoryAppSources(
+    private val session: GuestSession,
+    private val config: ConfigRepository,
+    private val profile: ProfileRepository,
+) : AppSources {
+    override suspend fun ensureSession() = session.ensure()
+    override suspend fun invalidateSession() = session.invalidate()
+    override suspend fun config() = config.load()
+    override suspend fun profile() = profile.mine()
+}
+
+/** One-shot outcome of a failed load, consumed once by navigation/notices (never replayed by state). */
+sealed interface LoadEvent {
+    data object Offline : LoadEvent
+    data class Failed(val error: AppError) : LoadEvent
+}
+
+fun AppError.toEvent(): LoadEvent = if (this == AppError.Offline) LoadEvent.Offline else LoadEvent.Failed(this)
+
+/**
+ * Runs [block] with a guaranteed session. A session the server rejects ([AppError.Unauthorized])
+ * is dropped and replaced once, then [block] runs again; a second rejection propagates.
+ */
+suspend fun <T> AppSources.withSession(block: suspend AppSources.() -> T): T {
+    suspend fun ensured() {
+        val s = ensureSession()
+        if (s is SessionState.Failed) throw s.error
+    }
+    ensured()
+    return try {
+        block()
+    } catch (e: AppError.Unauthorized) {
+        invalidateSession()
+        ensured()
+        block()
+    }
+}

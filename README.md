@@ -1,0 +1,88 @@
+# 🪢 Save the Stickman — casual hangman for Android
+
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Android](https://img.shields.io/badge/Android-API%2026%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
+[![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
+
+> **54 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+
+> **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
+
+## ⚡ Executive Summary
+| Capability | Implementation | Result |
+|---|---|---|
+| Untrusted client | Game state and scoring only through `security definer` RPCs (`bd-jogo-forca`); the app reads config and its own profile | no client write to any table |
+| Guest-first session | Supabase anonymous sign-in, restored on relaunch; a rejected session is replaced once; an unreachable stored session never becomes a new guest | 9 unit tests (`GuestSessionTest`) |
+| Error handling | Every Supabase failure mapped to `Offline` / `Unauthorized` / `Contract(code)` / `Unknown`; cancellation never swallowed | 7 unit tests (`ErrorClassifierTest`) |
+| Level progress | Display-only progress from `level_config`; the db's level is authoritative | 7 unit tests (`LevelProgressTest`) |
+| Accessible theme | Notebook palette from the approved mockups, light and dark | WCAG AA asserted in `ContrastTest` |
+| Automatable UI | Every element tagged `<screen>_<type>_<name>`, exposed as `resource-id` | inventory in `.agents/PROJECT_CONTEXT.md` §10 |
+
+## 🔍 Code Tour
+| Path | What lives there |
+|---|---|
+| `shared/src/commonMain/.../core` | Supabase client factory, `AppError`, `classify`, `timed` + Logcat line per call |
+| `shared/src/commonMain/.../auth` | `GuestSession` (anonymous sign-in, restore) |
+| `shared/src/commonMain/.../config`, `profile`, `points`, `home` | models, repositories, progress and screen-state logic |
+| `androidApp/src/main/.../ui/theme` | palette, fonts (Fredoka, Nunito), spacing, contrast helper |
+| `androidApp/src/main/.../ui/components` | standard buttons, card, dialog, notices, loading, ruled paper, stickman |
+| `androidApp/src/main/.../ui/screens` | Home, Points, Offline |
+| `androidApp/src/main/.../navigation` | type-safe routes and the only screen transitions |
+
+## 🏗️ Architecture
+`androidApp` (Compose UI, thin ViewModels) → `shared` (state, repositories, `supabase-kt`) → Supabase (`bd-jogo-forca`: schema, RLS, RPCs). The Appium suite (`appium-jogo-forca`) tests the app end to end from APKs this repo publishes.
+
+## 🧪 Test Distribution
+| Suite | Tests |
+|---|---|
+| `shared` — core (error classification) | 7 |
+| `shared` — auth (guest session) | 9 |
+| `shared` — config parsing | 3 |
+| `shared` — profile (progress, repository) | 11 |
+| `shared` — home loader | 10 |
+| `shared` — points (rows, loader) | 7 |
+| `shared` — platform | 1 |
+| `androidApp` — theme (contrast, font files) | 6 |
+| **Total** | **54** |
+
+## ⚙️ Getting Started
+1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
+2. Copy `secrets.properties.example` to `secrets.properties` (git-ignored) and fill in `forca.dev.supabaseUrl` and `forca.dev.supabaseAnonKey` (the anon key only). `-P` or `~/.gradle/gradle.properties` values take precedence.
+3. `./gradlew :shared:allTests :androidApp:testDevDebugUnitTest :androidApp:assembleDevDebug lint`
+4. Install on a phone: `adb -s <serial> install -r androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk`; `ANDROID_SERIAL=<serial> scripts/listen-phone.sh` keeps the app log.
+
+## 🔄 CI/CD
+No CI yet; the gates above run locally before every commit.
+
+## 🤖 AI Agent Governance (`.agents/`)
+Agent work follows the Agents Context Framework (ACF 2.1.0, DEV profile): rules, context, plan and history in four files, read hot/cold.
+
+| File | Holds |
+|---|---|
+| `AGENTS.md` | operating rules and lessons |
+| `PROJECT_CONTEXT.md` | stack, architecture, RPC routes, selector inventory |
+| `ROADMAP.md` | status, release plan, backlog, request queues |
+| `LOGS.md` | what was delivered and validated |
+
+Skills: `init-project-context`, `update-context`, `pre-commit`, `monitor-pedidos`. Docs lint: `node .agents/lint-agents.js`.
+
+## 🔮 Roadmap
+
+* [x] **P0 — Pre-code:** requirements (D-01…D-32), approved mockups, approved R1 design spec.
+* [ ] **R1 — Core (Play internal testing):** three plans, each one shippable and testable on its own.
+  * [x] **Plan 1 — Foundation & Home:** KMP + Compose project, `dev`/`prod` flavors, notebook theme, guest session, Home with real level and points, Points screen with solved words, Offline screen. *Validated on a phone against `dev`.*
+  * [ ] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Live play waits for the word seed.*
+  * [ ] **Plan 3 — Appium contract & Play:** full selector contract, deterministic seeded words, first test request + APK, Play internal testing.
+* [ ] **R2 — Launch (Play production):** Google login, nickname, word of the day, rankings, Play Store launch.
+* [ ] **R3 — Offline practice:** practice mode without internet (no points).
+* [ ] **R4 — Engagement:** streak, weekly ranking, ads decision.
+
+---
+
+## 👤 Author
+**Klismam Monteiro** — QA Automation Engineer
+* **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
+* **GitHub:** [@Kal9941](https://github.com/Kal9941)
+* **Email:** [klismammonteiro1994@gmail.com](mailto:klismammonteiro1994@gmail.com)

@@ -1,0 +1,134 @@
+# PROJECT_CONTEXT.md — Master Architecture and Domain Context · app-jogo-forca
+
+> **Updated:** 2026-12-11 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
+
+## Reading map (on demand)
+> **Hot** = §1–§5 + §10.0 (index, `[HOT]`). **Cold** = §6–§9 and §10.1+; open with `Grep` (RPC, test tag, screen, table).
+
+| Section (cold) | What it answers | Read when |
+|---|---|---|
+| §6 Business rules | game, scoring, levels, word of the day, ranking | the task touches that rule; before stating the expected behavior |
+| §7 Permissions and access | RLS: who can read/write what | a task touches a table, policy or auth flow |
+| §8 RPCs used by the app `[ROUTE]` | which RPC each repository calls (the contract itself lives in `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8) | before calling an RPC: `Grep` its name here and read the contract there (`AGENTS.md` §10) |
+| §9 Supabase environments | which project each flavor points to, keys handling | the task touches flavor config |
+| §10.1+ Selector inventory | every `testTag` per screen, with its role | creating/renaming/removing a tag (`[R-SELECTOR]`, same commit); writing a `T-NNN`; triaging a `Q-NNN` |
+
+---
+
+## 1. Overview and Canonical Count
+Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §5 `P0-01` D-08). Phase: R1 plan 1 built (bootstrap, guest session, Home, Points, Offline); game screen waits on `F-001`. Releases R1–R4: `ROADMAP.md` §2.
+
+| Area | Qty | Scope | Notes |
+|---|---|---|---|
+| Screens | 3 | app UI | Home, Points, Offline (R1 plan 1) |
+| Unit tests (`@Test`) | 54 | `shared/src/commonTest` 48 · `androidApp/src/test` 6 | static count (`[R-COUNT]`) |
+| **Total tests** | **54** | | E2E lives in `appium-jogo-forca` |
+
+Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
+
+---
+
+## 2. Technology Stack
+- Decided (`ROADMAP.md` `P0-01` D-02, D-26): Kotlin, Kotlin Multiplatform `shared` module (Android target only) + `androidApp`, Jetpack Compose (Material 3), min SDK 26, MVVM + `StateFlow`, `supabase-kt` (Auth, Postgrest), Credential Manager (Google sign-in), Gradle Kotlin DSL. Backend-as-a-service: Supabase (Postgres, Auth, RLS, RPC).
+- Pinned (2026-12-11): Gradle wrapper 9.9.3 · AGP 9.5.3 (`com.android.application`, `com.android.kotlin.multiplatform.library`) · Kotlin 2.5.0 · Compose BOM 2026.12.00 · activity-compose 1.13.0 · lifecycle 2.11.1 · navigation-compose 2.10.2 · supabase-kt BOM 3.9.0 · Ktor 3.6.2 · kotlinx-serialization 1.13.0 · coroutines 1.11.0 · JUnit 4.13.2 · Turbine 1.2.1. compileSdk **37.1** (Compose BOM requires it), targetSdk 37, minSdk 26, JVM 21. Fonts: Fredoka + Nunito as **static** TTF instances per weight (OFL), cut from the Google Fonts variable files with `fontTools.varLib.instancer` — variable fonts lose their weight on Android 15+ (`FontFilesTest`).
+- Dev machine toolchain (installed 2026-12-11): JDK 21 (Temurin), Android Studio 2026.2.3, Android SDK in `%LOCALAPPDATA%/Android/Sdk` (`ANDROID_HOME`; platform-tools, platforms android-37.0 and 37.1, build-tools 37.0.0), Gradle 9.9.3 (wrapper generation only), Node (docs lint). No emulator: builds run on the operator's phone (`AGENTS.md` `[R-APK]`).
+
+---
+
+## 3. Directory Structure
+```text
+app-jogo-forca/
+├── .agents/      ACF memory (AGENTS, PROJECT_CONTEXT, ROADMAP, LOGS, lint, generic skills)
+├── .claude/skills/monitor-pedidos/   local skill: Q/T queue watch
+├── shared/       (R1) KMP: models, Supabase repositories, game logic, tests
+├── androidApp/   (R1) Compose UI, navigation, theme, ui/components
+├── scripts/      (R1) publish-apk.sh, listen-phone.sh
+└── docs/         (R1) USER_MESSAGES.md, superpowers/specs
+```
+
+---
+
+## 4. Environment Variables and Configuration
+- Planned: `SUPABASE_URL` and `SUPABASE_ANON_KEY` per flavor (`dev`, `prod`) as Gradle properties → `BuildConfig`; never committed. Service-role key never in this repository (`AGENTS.md` `[R-SEC]`).
+
+---
+
+## 5. Architecture
+- `androidApp` (Compose UI) → `shared` (view-state logic, repositories, `supabase-kt`) → Supabase. Client is untrusted: tables protected by RLS; game state, scoring and ranking writes only through `security definer` RPCs.
+
+---
+
+<!-- end-hot -->
+
+# On-demand sections (cold) — open through the Map; §10.0 is the only hot block below this point
+
+## 6. Business and Domain Rules
+### Game
+- Decision record with every rule: `ROADMAP.md` §5 `P0-01` (D-07 errors, D-13 keyboard/accents, D-14 category, D-15 hints, D-16 score, D-17 levels, D-18 resume, D-20 daily word, D-22 rankings, D-23 nickname). Rules move here, with measured contracts, as each item is implemented.
+
+## 7. Permissions and Access
+- (no records yet)
+
+## 8. RPCs used by the app `[ROUTE]`
+| `[ROUTE]` | Called from (repository) | db contract · `F-NNN` |
+|---|---|---|
+| `select level_config`, `game_rules` (single row), `difficulty_points` | `shared/config/ConfigRepository.load()` (cached per launch) | db `PROJECT_CONTEXT.md` §5/§7 · `B-001` |
+| `select profiles` (`total_points`, `level`, `words_solved`; RLS = own row) | `shared/profile/ProfileRepository.mine()` | db §5/§7 · `B-001` · `B-004` |
+| `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` (planned) | `GameRepository` (plan 2) | db §8 · `F-001` done · `B-002` |
+
+## 9. Supabase environments
+- Database repo: `bd-jogo-forca` (schema, RLS, RPCs, seed, test data for the suite). Proposed (`ROADMAP.md` P-05): `dev` project (development + Appium) and `prod` project; flavor `dev` → dev, `prod` → prod.
+
+## 10. Appium selectors (`testTag` → `resource-id`) — live inventory
+> **How to use:** Grep by screen or tag — the §10.0 index says where it is; each §10.x subsection lists the tags of one screen (`<screen>_<type>_<name>`), its file and route. Updated in the same commit as any tag change (`AGENTS.md` `[R-SELECTOR]`). The Appium suite reads this section.
+
+### 10.0 Index `[HOT]`
+| Screen · file | Tag prefix | Tags | Release | RPCs |
+|---|---|---|---|---|
+| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 14 | R1 | `select profiles`, config tables |
+| Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 9 + 2 per level | R1 | same |
+| Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
+| Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
+
+### 10.1 Home (route `HomeRoute`, start destination)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `home_loading_screen` | progress | first load (session + profile) |
+| `home_image_hangman` | image | stickman, content description "Boneco com 5 partes restantes" |
+| `home_text_title` | text | "Salve o Boneco" |
+| `home_card_progress` | container | progress card |
+| `home_text_level` | text | "Nível N" (db `profiles.level`) |
+| `home_text_points` | text | "N pts" (`profiles.total_points`) |
+| `home_progress_level` | progress | bar to next level (0–1) |
+| `home_text_missing` | text | "Faltam N pts para o nível M" or "Nível máximo alcançado" |
+| `home_loading` | progress | card area loading after the first load |
+| `home_button_retry` | button | shown instead of the card after a failed load |
+| `home_button_play` | button | "Jogar" — **disabled in plan 1** (game in plan 2, `F-001`) |
+| `home_text_play_soon` | text | "O jogo chega na próxima versão." (removed with plan 2) |
+| `home_button_points` | button | "Ver pontos e níveis" → Points |
+| `home_text_guest` | text | "Jogando como convidado" |
+
+### 10.2 Points (route `PointsRoute`)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `points_button_back` | button | back to Home |
+| `points_loading` / `points_button_retry` | progress / button | loading / retry after a non-offline error |
+| `points_card_progress`, `points_text_level`, `points_text_points`, `points_progress_level`, `points_text_missing` | card | same as Home's card; `points_text_missing` ends with " · N palavras acertadas" (`profiles.words_solved`, `B-004`) |
+| `points_row_level_1`..`_5` | row | level row (`LazyColumn`); title "Nível N · M pts", mix text |
+| `points_text_state_1`..`_5` | text | "Concluído" / "Atual" / "Bloqueado" |
+| `points_text_how` | text | "Como ganhar pontos" body built from `game_rules`/`difficulty_points` |
+
+### 10.3 Offline (route `OfflineRoute`)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `offline_image_icon` | image | warning icon |
+| `offline_text_title` | text | "Sem conexão" |
+| `offline_button_retry` | button | "Tentar de novo" → reopens the screen that failed (`OfflineRoute(from)`); Offline replaces that screen in the back stack |
+| `offline_text_footer` | text | "Treino sem internet chega numa próxima versão." |
+
+### 10.4 Shared components
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `notice_success` / `notice_info` / `notice_offline` / `notice_error` | text | bottom notice strip (3.5 s) |
+| `<button tag>_loading` | progress | spinner inside a `PrimaryButton` in progress |

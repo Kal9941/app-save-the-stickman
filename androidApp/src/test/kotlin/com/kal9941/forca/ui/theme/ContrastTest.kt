@@ -1,0 +1,41 @@
+package com.kal9941.forca.ui.theme
+
+import androidx.compose.ui.graphics.Color
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/** [R-UISTD]: text never under 4.5:1 on its background, in both themes (P0-02 palette). */
+class ContrastTest {
+    private fun assertAA(fg: Color, bg: Color) {
+        val ratio = contrastRatio(fg, bg)
+        assertTrue(ratio >= 4.5, "contrast $ratio < 4.5 for $fg on $bg")
+    }
+
+    @Test
+    fun lightTextPairsPassAA() {
+        assertAA(Ink, Paper)
+        assertAA(Muted, Paper)
+        assertAA(Points, Surface)
+        assertAA(Color.White, Primary)
+    }
+
+    @Test
+    fun darkTextPairsPassAA() {
+        assertAA(InkDark, PaperDark)
+        assertAA(MutedDark, PaperDark)
+        assertAA(PointsTextDark, PointsContainerDark)
+        assertAA(PaperDark, PrimaryDark)
+        assertAA(PaperDark, ErrorDark)
+    }
+
+    @Test
+    fun blackOnWhiteIsTwentyOne() {
+        assertTrue(contrastRatio(Color.Black, Color.White) in 20.99..21.01)
+    }
+
+    @Test // phone check: an empty progress bar must still show its track on the dark card
+    fun darkTrackVisibleOnCard() {
+        assertTrue(contrastRatio(TrackDark, SurfaceDark) >= 1.5, "track ${contrastRatio(TrackDark, SurfaceDark)}")
+        assertTrue(contrastRatio(PrimaryDark, TrackDark) >= 3.0, "fill ${contrastRatio(PrimaryDark, TrackDark)}")
+    }
+}

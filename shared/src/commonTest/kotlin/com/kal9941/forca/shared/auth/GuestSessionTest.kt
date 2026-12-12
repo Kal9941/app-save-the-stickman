@@ -1,0 +1,106 @@
+package com.kal9941.forca.shared.auth
+
+import com.kal9941.forca.shared.core.AppError
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private class FakeGateway(
+    private val restored: Boolean = false,
+    private val restoreThrows: AppError? = null,
+    private val signInThrows: AppError? = null,
+    private val delayMs: Long = 0,
+) : AuthGateway {
+    var signIns = 0
+        private set
+    var signOuts = 0
+        private set
+
+    override suspend fun signOutLocally() { signOuts++ }
+
+    override suspend fun awaitRestored(): Boolean {
+        restoreThrows?.let { throw it }
+        return restored
+    }
+
+    override suspend fun signInAnonymously() {
+        delay(delayMs)
+        signIns++
+        signInThrows?.let { throw it }
+    }
+}
+
+class GuestSessionTest {
+    @Test
+    fun restoredSessionDoesNotSignIn() = runTest {
+        val g = FakeGateway(restored = true)
+        assertEquals(SessionState.Ready, GuestSession(g).ensure())
+        assertEquals(0, g.signIns)
+    }
+
+    @Test
+    fun noSessionSignsInAnonymously() = runTest {
+        val g = FakeGateway(restored = false)
+        assertEquals(SessionState.Ready, GuestSession(g).ensure())
+        assertEquals(1, g.signIns)
+    }
+
+    @Test
+    fun invalidStoredSessionSignsInAgain() = runTest {
+        val g = FakeGateway(restoreThrows = AppError.Unauthorized)
+        assertEquals(SessionState.Ready, GuestSession(g).ensure())
+        assertEquals(1, g.signIns)
+    }
+
+    @Test
+    fun ensureOfflineGivesOfflineState() = runTest {
+        val g = FakeGateway(restored = false, signInThrows = AppError.Offline)
+        assertEquals(SessionState.Failed(AppError.Offline), GuestSession(g).ensure())
+    }
+
+    @Test
+    fun concurrentEnsureSignsInOnce() = runTest {
+        val g = FakeGateway(restored = false, delayMs = 50)
+        val s = GuestSession(g)
+        awaitAll(async { s.ensure() }, async { s.ensure() })
+        assertEquals(1, g.signIns)
+    }
+
+    @Test
+    fun readyAfterFailureRetries() = runTest {
+        val g = FakeGateway(restored = false, signInThrows = AppError.Offline)
+        val s = GuestSession(g)
+        s.ensure()
+        s.ensure()
+        assertEquals(2, g.signIns)
+    }
+
+    @Test
+    fun stateFlowFollowsEnsure() = runTest {
+        val s = GuestSession(FakeGateway(restored = true))
+        assertEquals(SessionState.Loading, s.state.value)
+        s.ensure()
+        assertEquals(SessionState.Ready, s.state.value)
+    }
+
+    @Test // review item 2: invalidate drops the local session so the next ensure signs in again
+    fun invalidateForcesNewSignIn() = runTest {
+        val g = FakeGateway(restored = true)
+        val s = GuestSession(g)
+        s.ensure()
+        s.invalidate()
+        assertEquals(SessionState.Loading, s.state.value)
+        assertEquals(1, g.signOuts)
+        s.ensure() // gateway still reports a restored session in the fake; a real one is gone after sign-out
+    }
+
+    @Test // review item 3: stored session that cannot refresh offline never becomes a new guest
+    fun storedSessionUnreachableStaysOffline() = runTest {
+        val g = FakeGateway(restoreThrows = AppError.Offline)
+        assertEquals(SessionState.Failed(AppError.Offline), GuestSession(g).ensure())
+        assertEquals(0, g.signIns)
+    }
+}
