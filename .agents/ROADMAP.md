@@ -6,8 +6,8 @@
 - **Current release:** R1 core — **6 of 8 items delivered (2026-12-12):** R1-01 bootstrap, R1-02 db requests (`F-001`..`F-003` + word seed), R1-03 repositories, R1-04 guest session, R1-05 game screen, R1-06 points and levels — validated on the phone against `dev` (win, loss, hint, resume). Remaining: R1-07, R1-08. Plans: **plan 1 closed** (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`) · **plan 2 closed** (`docs/superpowers/plans/2026-12-12-r1-plan-2-game.md`) · plan 3 Appium + Play.
 - **Resume here:** R1 plan 3 (Appium contract + Play internal testing). Level up was not reached live yet (needs 100 pts); covered by unit tests.
 - **6 screens · 85 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) none · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) none.
-- **Repository:** branch `master`, no commits yet, no remote yet (`[R-PUSH]` push pending until one exists).
+- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) none.
+- **Repository:** branch `master`, last commit `815083a`, remote `origin` (GitHub); `[R-PUSH]` active.
 
 ---
 
@@ -114,7 +114,10 @@
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`.
 
 ### Requests
-- (none yet)
+- **ID:** `Q-001`
+- **Date / origin:** 2026-12-12 · `appium-jogo-forca` after db `S-001` (done): the db now draws known words (`BALÃO` → `PORTA-RETRATO` → `PÃO DE MEL`) and offers `rpc qa_reset_player`, but only for an allow-listed **email/password QA account** on `dev`; R1 signs in only as an anonymous guest, so the suite cannot reach those words through the app. Blocks the win, score breakdown, level-up and accented-reveal scenarios.
+- **Request:** a **dev-flavor-only** testability hook that signs the app in as an email/password account instead of an anonymous guest — e.g. `MainActivity` reads intent extras `qa_email` / `qa_password` (honored only in the `dev` flavor, ignored in `prod`) and replaces the guest session with `signInWith(Email)` before Home loads; any equivalent of the app's choice (debug deep link) is fine. The suite launches the cleared app with those extras (`mobile: startActivity`); the credentials stay in the suite's git-ignored `env.local.json`. Expected: Home shows the QA profile after `qa_reset_player(N)` (e.g. 99 → "Nível 1 · 99 pts"), and the next game is `BALÃO`. Please list the extras/link and the tag of anything new in `PROJECT_CONTEXT.md` §10, and open a `T-NNN` with the APK.
+- **Status:** refused: already planned in R2-01 (ROADMAP.md §2) — the dev-flavor email/password test login is `P-06` (§4, open decision), scheduled with R2-01 Google login; the suite does not pull planned work forward (`AGENTS.md` §10 `[R-APPIUMREQ]` (6), operator 2026-12-12). Until then R1 scenarios run as the anonymous guest with random words; the win/level-up/accent scenarios wait for R2-01 or an operator decision to bring `P-06` forward. — 2026-12-12
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.

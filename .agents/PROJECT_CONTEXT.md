@@ -17,11 +17,11 @@
 ---
 
 ## 1. Overview and Canonical Count
-Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §5 `P0-01` D-08). Phase: R1 plan 1 built (bootstrap, guest session, Home, Points, Offline); game screen waits on `F-001`. Releases R1–R4: `ROADMAP.md` §2.
+Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §5 `P0-01` D-08). Phase: R1 plans 1 and 2 built (6 of 8 R1 items); plan 3 (Appium contract + Play) next. Releases R1–R4: `ROADMAP.md` §2.
 
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
-| Screens | 3 | app UI | Home, Points, Offline (R1 plan 1) |
+| Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
 | Unit tests (`@Test`) | 85 | `shared/src/commonTest` 78 · `androidApp/src/test` 7 | static count (`[R-COUNT]`) |
 | **Total tests** | **85** | | E2E lives in `appium-jogo-forca` |
 

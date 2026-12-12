@@ -46,7 +46,7 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 | Touching data access (repositories, RPC calls) | `[R-SEC]`: the client is untrusted; game state and scoring only through RPC; never ship a service-role key (detail in §1.1). Schema, RLS and RPCs live in `bd-jogo-forca`, never in this repo. |
 | The app needs **anything** from the database (new RPC, field, policy, seed, fix) or sees a db error/contract mismatch — in any turn | `[R-DBREQ]` (detail in §10): open an `F-NNN` in `bd-jogo-forca/.agents/ROADMAP.md` §5 **on the spot, without asking** (pre-authorized, like prime-visita-3's `[R-PEDIDOBACK]`); never a loose `TODO`, never a workaround without the request. Then cite the `F-NNN` in the turn summary. |
 | Session start, and whenever `init-project-context`/`update-context` runs | `[R-REQRECEIVED]` (detail in §10): read `ROADMAP.md` §6 (`B-NNN` from the database) and §7 (`Q-NNN` from the Appium suite), the status of my `F-NNN` in `bd-jogo-forca/.agents/ROADMAP.md` §5 and the `T-NNN` results in `appium-jogo-forca/.agents/ROADMAP.md` §6 — every `open` item is triaged in this session, never left waiting for the operator to notice. |
-| A `Q-NNN` appears in `ROADMAP.md` §7 | `[R-APPIUMREQ]` (detail in §10): triage it now; when it is fixed, close it **and open the test request `T-NNN`** in `appium-jogo-forca/.agents/ROADMAP.md` §6. **APK and `T-NNN` are only born from a request** (`Q`) or when the operator asks. I check only what the build proves (compiles, unit tests); live flow validation is requested from the suite, not done by hand on the emulator. |
+| A `Q-NNN` appears in `ROADMAP.md` §7 | `[R-APPIUMREQ]` (detail in §10): triage it now (asks for something already planned → `refused`, rule (6)); when it is fixed, close it **and open the test request `T-NNN`** in `appium-jogo-forca/.agents/ROADMAP.md` §6. **APK and `T-NNN` are only born from a request** (`Q`) or when the operator asks. I check only what the build proves (compiles, unit tests); live flow validation is requested from the suite, not done by hand on the emulator. |
 | Operator asks for a **checklist**/status | `[R-CHECKLIST]` (detail in §7.1): render the board in its **fixed format**, re-reading the queues on disk first (`ROADMAP.md` §2, §7 and the suite's §6); never answer from conversation memory. |
 | Operator asks to **commit** ("pode commitar", "comita"…) | `[R-PUSH]`: commit **and `git push origin master` in the same turn**, without waiting for a separate "push". Hold the push only if the request says so or if it fails (report, never force). Only `master`; never create a branch or PR. Before a remote exists, say the push is pending. |
 | Creating or touching a file that holds a secret or local config (`secrets.properties`, `.env`, keystore, `local.properties`, logs/dumps) **and** before every `git add`/`git commit` | `[R-IGNORE]` (operator's rule, adopted 2026-12-12 — leak prevention): confirm it is ignored with `git check-ignore -v <file>` (must print the `.gitignore` line); `git status --short` must not list it; `git diff --cached` must not carry a key (`grep -rnE "service_role\|sb_secret_\|eyJ[A-Za-z0-9_-]{20,}"` on staged files is empty). Not ignored → add the pattern to `.gitignore` **before anything else**, re-check, and report the finding to the operator in the turn summary. Only the `*.example` template is committed; real values are never printed. |
@@ -93,7 +93,7 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 - Measurement and diagnostic techniques: **§1.2.1**, on demand. Evidence order for a failure: Logcat (tag `Forca`) → Supabase logs → UI dump → screenshot.
 
 ### 1.3 Execution `[R-RUN]`
-- Unit tests `./gradlew :shared:allTests :androidApp:testDebugUnitTest`; static checks `./gradlew lint`; build `./gradlew :androidApp:assembleDevDebug` (Windows: `gradlew.bat`). The database (migrations, RPCs, seed) is `bd-jogo-forca`'s job: this repo never runs `supabase db push`.
+- Unit tests `./gradlew :shared:allTests :androidApp:testDevDebugUnitTest`; static checks `./gradlew lint`; build `./gradlew :androidApp:assembleDevDebug` (Windows: `gradlew.bat`). The database (migrations, RPCs, seed) is `bd-jogo-forca`'s job: this repo never runs `supabase db push`.
 - Never edit the operator's configuration files (`local.properties`, `~/.gradle/gradle.properties`); Supabase keys live in the git-ignored `secrets.properties` at the repo root (template `secrets.properties.example`, operator fills it), never printed.
 - My builds go **only to the operator's phone** (`[R-APK]`, §10); never `installDebug` without `-s`/`ANDROID_SERIAL`, never on the suite's emulator.
 
@@ -124,7 +124,7 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 1. **Does it already exist?** Grep `PROJECT_CONTEXT.md` §10 and `LOGS.md` (something removed/discarded on purpose is not recreated).
 2. **Contract** → read it in `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8 (and the migration) and measure it on the `dev` project before writing (`[R-REALAPI]`); missing → `F-NNN` (`[R-DBREQ]`).
 3. **Write** with standard components (`[R-UISTD]`) and test tags (`[R-SELECTOR]`); logic in `shared`.
-4. **Validate** (`./gradlew :shared:allTests :androidApp:testDebugUnitTest lint`) → docs `[R-SYNC]`; live flow validation only through a `T-NNN` when there is a request (`[R-APPIUMREQ]`).
+4. **Validate** (`./gradlew :shared:allTests :androidApp:testDevDebugUnitTest lint`) → docs `[R-SYNC]`; live flow validation only through a `T-NNN` when there is a request (`[R-APPIUMREQ]`).
 
 ### 2.2 Fix a failure `[F-FAIL]`
 0. Read the evidence (Logcat, Gradle output, Supabase logs, the suite's `A-NNN` evidence). Open the cold sections the Map associates with the symptom before proposing a fix.
@@ -161,7 +161,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 - **`LOGS.md` §2:** one dated entry per session/block (root cause and final fix, no step by step). Before writing, `Grep` by date and IDs: complete the existing entry, never duplicate.
 - **`AGENTS.md`:** a reusable technical lesson goes to the cold section of its topic (§8, §9.1, §10, §12, §13); only a rule that changes **every** turn enters §0. Trivial learning: discard.
 - **`PROJECT_CONTEXT.md`:** only real structural changes (pinned dependency/version, new RPC, new screen in §10 with its row in the §10.0 index).
-- Before closing: `./gradlew :shared:allTests :androidApp:testDebugUnitTest lint` (once the Android project exists); `node .agents/lint-agents.js` green.
+- Before closing: `./gradlew :shared:allTests :androidApp:testDevDebugUnitTest lint` (once the Android project exists); `node .agents/lint-agents.js` green.
 
 ### 6.3 `pre-commit`
 - **No multi-session coordination:** from the skill's step 1 only `git status`/`git diff` apply. If `git status` fails with "not a git repository", stop and ask.
@@ -169,7 +169,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 - **Docs, besides the lint (`node .agents/lint-agents.js`, blocking):** `[R-README]` status (§11) on every commit; coherent queues — no `Q-NNN` `done` without its `T-NNN`, `T-NNN` + APK only for a request or when the operator asks (`[R-APPIUMREQ]`); `PROJECT_CONTEXT.md` §10 in the same commit as any `testTag` change (`[R-SELECTOR]`).
 - **Message:** `[R-COMMIT]`.
 - **Branch policy:** `master` is the only branch; never create a branch or PR. Commit only when the operator asks; the request **includes** `git push origin master` in the same turn (`[R-PUSH]`).
-- **Blocking checks:** docs lint green; `./gradlew :shared:allTests :androidApp:testDebugUnitTest lint` green (once the Android project exists).
+- **Blocking checks:** docs lint green; `./gradlew :shared:allTests :androidApp:testDevDebugUnitTest lint` green (once the Android project exists).
 
 ---
 
@@ -185,7 +185,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 |---|---|
 | `adb logcat -s Forca` | app log on the phone (one line per Supabase call, never body/token) |
 | `scripts/listen-phone.sh` (R1) | keeps the filtered logcat recording to `logs-phone/phone.log`, reconnecting |
-| `scripts/publish-apk.sh` (R1) | publishes the test APK for a `T-NNN` (`[R-APK]`) |
+| `scripts/publish-apk.sh` (R1-07, **not created yet** — measured 2026-12-12) | publishes the test APK for a `T-NNN` (`[R-APK]`); create it before the first `T-NNN` |
 | Supabase dashboard (dev) | RPC logs, auth users (schema and migrations: `bd-jogo-forca`) |
 | Android Studio Layout Inspector · Appium Inspector · `uiautomator dump` | Compose tree; confirm a tag is visible as resource-id |
 
@@ -264,6 +264,9 @@ REPOSITORY
 - **Keyboard:** `adjustResize` on the Activity; IME handled once at the `NavHost` (`padding(padding).consumeWindowInsets(padding).imePadding()`); a text field inside a separate window (dialog/sheet) applies its own `.imePadding()` (nickname dialog in R2).
 - **App log:** every Supabase call writes one Logcat line with tag `Forca` (`RPC guess_letter -> 200 (115 ms)` or the exception). **Never** body, token, key or the word. "Error on the phone" → read `logs-phone/phone.log` before guessing.
 - **`catch` never swallows `CancellationException`**: every place that classifies an exception rethrows it first (prime-visita-3 `Q-003`).
+- **One request in flight is guarded before any suspension** (2026-12-12, plan 2): the controller writes the pending state synchronously; `viewModelScope` (Main.immediate) runs a tap's `launch` up to that write, so a second tap hits the guard. Navigation to a screen that starts work uses `launchSingleTop` (double tap stacked two Games).
+- **Static texts get ids too** (2026-12-12): titles, labels, row parts, dialog title/body (`StandardDialog` → `<prefix>_text_title`/`_text_body`). Audit: `uiautomator dump`, list nodes with `text`/`content-desc` and empty `resource-id`; the text inside a tagged button/key is fine.
+- **Phone checks** (2026-12-12): empty dump or focus `NotificationShade` = screen locked/dozing → ask the operator to unlock; `svc power stayon true` while checking, `false` after. USB gone (`device not found`) → `adb connect 192.168.1.108:5555`.
 - **Lists that grow are `LazyColumn`**, never `Column` + `verticalScroll` (ranking). A row tag below the fold exists in the tree only after scrolling.
 - **Chips in a `Row` wrap with `FlowRow`** (used keys, categories).
 - **Auto-scroll is per event, not per key**: `bringIntoView` fired by a flag set by the event, never by `LaunchedEffect(key)` on first composition.
@@ -296,7 +299,9 @@ REPOSITORY
   - (3) `T-NNN` format (there): ID, date/origin (`Q-NNN`/commit), what changed, **what to validate** (screen, tags from `PROJECT_CONTEXT.md` §10, expected scenario), status `open` → `running` → `passed`/`failed (A-NNN)`/`blocked: reason` — the status belongs to the suite; I never edit a `T-NNN` it has triaged.
   - (4) A `failed` `T-NNN` with `A-NNN` is app work: it becomes a `Q-NNN` (if the suite has not opened one) and follows the flow.
   - (5) I only check what the build proves (compiles, unit tests); I do **not** validate end-to-end flows by hand on the emulator — I request them with a `T-NNN`. In `appium-jogo-forca` I only write the `T-NNN` I open, always additive.
+  - (6) **A `Q-NNN` asking for something already planned is not handled** (operator, 2026-12-12): a feature/screen/item that exists in `ROADMAP.md` §2/§3 not yet delivered (e.g. login, ranking, word of the day) becomes `refused: already planned in <ID> (ROADMAP.md §2)` — it arrives with its release, never pulled forward by the suite. Only defects/testability of what is already delivered are handled.
 - **`[R-APK]` test APK:** every `T-NNN` that asks to validate a build ships with an APK published by `scripts/publish-apk.sh T-NNN[+T-MMM|T-AAA..T-ZZZ]` into **`appium-jogo-forca/docs/apk/`** (the suite's folder; the `.apk` never enters git) as `T-NNN_YYYYMMDD-HHmm.apk` — **immutable**, `devDebug` signed like the installed app (the suite installs over it with `adb install -r -d`), citing only `T-NNN` that **already exist** (open the `T-NNN` before publishing); 3+ consecutive requests are compacted into a range; the trail (commit, changes, SHA-256) goes to `docs/apk/MANIFEST.md` there. The suite reads only that folder, never Gradle's `build/outputs`. **My Gradle builds go only to the operator's phone** (`adb -s <serial> install -r …`) — the phone is a POCO X7 Pro (Android 16), USB serial `FQ9TZPT86H8DZ5Z5`, usually on Wi-Fi as `<phone-ip>:5555` (2026-12-11), never to the suite's emulator: installing there mid-scenario breaks its test.
+- **Local APK for the operator** (2026-12-12): asked "an APK of the current version" with no `T-NNN` → `assembleDevDebug` copied to this repo's `docs/apk/forca-dev_<commit>_<YYYYMMDD-HHmm>.apk` (git-ignored by `*.apk`), no `T-NNN`, no install.
 - **Queue entry format (§7 here, §6 there):** `- **ID:** \`Q-001\`` · `- **Date / origin:**` · `- **Request:**` (or `**What changed:**`) · `- **Validate:**` (T only) · `- **Status:** open | in triage | in progress | done on YYYY-MM-DD (… ) | refused: reason` (T: `passed | failed (A-NNN) | blocked: reason`). The `monitor-pedidos` skill parses these lines.
 
 ## 11. `README.md` — project status sync `[R-README]` (status)

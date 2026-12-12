@@ -63,6 +63,7 @@ Read the `B-NNN` (§6) or `Q-NNN` (§7) block in `.agents/ROADMAP.md` and decide
 - it is a screen adjustment, a missing/wrong `testTag`, adopting a contract the db already delivered, a revalidation or a confirmation the app can
   do with its own code and migrations;
 - it does not contradict a decision already taken (`ROADMAP.md` §8 `P0-01`) — if it does, it is `refused` with the reason, also automatic;
+- a `Q-NNN` that asks for something **already planned** and not yet delivered (`ROADMAP.md` §2/§3) is not handled: `refused: already planned in <ID> (ROADMAP.md §2)`, also automatic (`AGENTS.md` §10 `[R-APPIUMREQ]` (6));
 - it needs no product/UX decision nor a choice between alternatives with different costs;
 - it does not depend on a credential, account, store/publication or external action that does not exist yet.
 
