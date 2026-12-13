@@ -5,7 +5,7 @@
 ## 1. Status
 - **Current release:** R1 core — **6 of 8 items delivered (2026-12-12):** R1-01 bootstrap, R1-02 db requests (`F-001`..`F-003` + word seed), R1-03 repositories, R1-04 guest session, R1-05 game screen, R1-06 points and levels — validated on the phone against `dev` (win, loss, hint, resume). Remaining: R1-07, R1-08. Plans: **plan 1 closed** (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`) · **plan 2 closed** (`docs/superpowers/plans/2026-12-12-r1-plan-2-game.md`) · plan 3 Appium + Play.
 - **Resume here:** R1 plan 3 (Appium contract + Play internal testing). Level up was not reached live yet (needs 100 pts); covered by unit tests.
-- **6 screens · 85 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **6 screens · 88 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) none.
 - **Repository:** branch `master`, last commit `815083a`, remote `origin` (GitHub); `[R-PUSH]` active.
 

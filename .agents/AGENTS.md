@@ -185,7 +185,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 |---|---|
 | `adb logcat -s Forca` | app log on the phone (one line per Supabase call, never body/token) |
 | `scripts/listen-phone.sh` (R1) | keeps the filtered logcat recording to `logs-phone/phone.log`, reconnecting |
-| `scripts/publish-apk.sh` (R1-07, **not created yet** — measured 2026-12-12) | publishes the test APK for a `T-NNN` (`[R-APK]`); create it before the first `T-NNN` |
+| `scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM …]` (R1-07, 2026-12-13) | builds `devDebug`, copies it to the suite's `docs/apk/` (immutable name, range label for 3+ consecutive ids) and appends commit, changes and SHA-256 to `MANIFEST.md`; refuses unknown `T-NNN`, dirty tree, existing file; never calls `adb` (`[R-APK]`) |
 | Supabase dashboard (dev) | RPC logs, auth users (schema and migrations: `bd-jogo-forca`) |
 | Android Studio Layout Inspector · Appium Inspector · `uiautomator dump` | Compose tree; confirm a tag is visible as resource-id |
 

@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Publishes the devDebug test APK for one or more T-NNN requests into the Appium suite's docs/apk/ ([R-APK]).
+# The APK is immutable (T-NNN_YYYYMMDD-HHmm.apk) and traced in docs/apk/MANIFEST.md there. Never calls adb.
+# Usage: scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM ...]
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+suite="${SUITE_DIR:-$root/../appium-jogo-forca}"
+queue="$suite/.agents/ROADMAP.md"
+dest="$suite/docs/apk"
+manifest="$dest/MANIFEST.md"
+fail() { echo "publish-apk: $*" >&2; exit 1; }
+
+allow_dirty=0
+ids=()
+for a in "$@"; do
+  case "$a" in
+    --allow-dirty) allow_dirty=1 ;;
+    T-[0-9][0-9][0-9]) ids+=("$a") ;;
+    *) fail "invalid argument '$a' (usage: scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM ...])" ;;
+  esac
+done
+[ "${#ids[@]}" -gt 0 ] || fail "usage: scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM ...]"
+[ -f "$queue" ] || fail "suite queue not found: $queue"
+
+mapfile -t ids < <(printf '%s\n' "${ids[@]}" | sort -u)
+for id in "${ids[@]}"; do
+  grep -q -- "^- \*\*ID:\*\* \`$id\`" "$queue" || fail "$id not found in appium-jogo-forca ROADMAP §6 (open it first)"
+done
+
+cd "$root"
+commit="$(git rev-parse --short HEAD)"
+if [ -n "$(git status --porcelain)" ]; then
+  [ "$allow_dirty" -eq 1 ] || fail "working tree dirty (commit first or use --allow-dirty)"
+  commit="$commit+dirty"
+fi
+
+# Label: one id, a+b for two, first..last for 3+ consecutive, joined with + otherwise.
+nums=(); for id in "${ids[@]}"; do nums+=($((10#${id#T-}))); done
+n=${#ids[@]}
+if [ "$n" -ge 3 ] && [ $((nums[n-1] - nums[0])) -eq $((n - 1)) ]; then
+  label="${ids[0]}..${ids[n-1]}"
+else
+  label="$(IFS=+; echo "${ids[*]}")"
+fi
+stamp="$(date '+%Y%m%d-%H%M')"
+name="${label}_${stamp}.apk"
+target="$dest/$name"
+[ ! -e "$target" ] || fail "$name already exists (APKs are immutable; wait a minute or use another request)"
+
+./gradlew.bat :androidApp:assembleDevDebug -q >&2
+apk="$root/androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk"
+[ -f "$apk" ] || fail "build output not found: $apk"
+mkdir -p "$dest"
+cp "$apk" "$target"
+sha="$(sha256sum "$target" | cut -d' ' -f1)"
+version="$(grep -m1 'versionName' androidApp/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')"
+
+[ -f "$manifest" ] || printf '# Test APK manifest\n\n> Written by app-jogo-forca scripts/publish-apk.sh; one block per APK, newest last.\n' > "$manifest"
+previous="$(grep -oE '^- Commit: [0-9a-f]+' "$manifest" | tail -1 | sed 's/- Commit: //' || true)"
+if [ -n "$previous" ] && git cat-file -e "$previous" 2>/dev/null; then
+  changes="$(git log --oneline "$previous..HEAD" | sed 's/^/  - /')"
+  [ -n "$changes" ] || changes="  - (no new commits)"
+else
+  changes="  - first APK"
+fi
+{
+  printf '\n## %s\n' "$name"
+  printf -- '- Commit: %s · Built: %s · Flavor: devDebug · versionName %s\n' "$commit" "$(date '+%Y-%m-%d %H:%M')" "$version"
+  printf -- '- Requests: %s\n' "${ids[*]}"
+  printf -- '- Changes since previous APK:\n%s\n' "$changes"
+  printf -- '- SHA-256: %s\n' "$sha"
+} >> "$manifest"
+echo "$target"
