@@ -4,10 +4,10 @@
 
 ## 1. Status
 - **Current release:** R1 core — **closed 2026-12-13, 7 of 7 items** (R1-01..R1-07; R1-08 moved into R5 by D-33: Play publication is the very last release, everything on `dev` until then). Plans 1, 2 and 3 closed (`docs/superpowers/plans/2026-12-1{1,2,3}-r1-plan-*.md`). `T-001` (guest scenarios) **passed** on the suite 2026-12-13 with APK `T-001_20261213-1922.apk` (11 scenarios, operator's phone).
-- **Resume here:** R2 plan 1 (`docs/superpowers/plans/2026-12-13-r2-plan-1-qa-login-accounts.md`) in progress — Task 1 QA login (D-36) built, `T-003` + APK after the operator's commit; Task 2 account rules; Task 3 (Google UI) waits only for `forca.dev.googleWebClientId` in `secrets.properties` (`F-004`..`F-007` done, `B-006` in progress). Play publication only in R5. Level up, win breakdown and accented reveal still lack live validation (need `P-06`); covered by unit tests.
+- **Resume here:** R2 plan 1 (`docs/superpowers/plans/2026-12-13-r2-plan-1-qa-login-accounts.md`) in progress — Task 1 QA login (D-36) done, `T-003` + APK published (awaits the suite); Task 2 account rules; Task 3 (Google UI) waits only for `forca.dev.googleWebClientId` in `secrets.properties` (`F-004`..`F-007` done, `B-006` in progress). Play publication only in R5. Level up, win breakdown and accented reveal still lack live validation (need `P-06`); covered by unit tests.
 - **6 screens · 113 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite).
-- **Repository:** branch `master`, last commit `c869030`, remote `origin` (GitHub); `[R-PUSH]` active.
+- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite) · `T-003` open (QA login, APK `T-003_20261213-2048.apk`).
+- **Repository:** branch `master`, last commit `cea9eea`, remote `origin` (GitHub); `[R-PUSH]` active.
 
 ---
 
