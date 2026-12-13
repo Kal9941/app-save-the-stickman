@@ -50,19 +50,27 @@ target="$dest/$name"
 ./gradlew.bat :androidApp:assembleDevDebug -q >&2
 apk="$root/androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk"
 [ -f "$apk" ] || fail "build output not found: $apk"
-mkdir -p "$dest"
-cp "$apk" "$target"
-sha="$(sha256sum "$target" | cut -d' ' -f1)"
-version="$(grep -m1 'versionName' androidApp/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')"
 
-[ -f "$manifest" ] || printf '# Test APK manifest\n\n> Written by app-jogo-forca scripts/publish-apk.sh; one block per APK, newest last.\n' > "$manifest"
-previous="$(grep -oE '^- Commit: [0-9a-f]+' "$manifest" | tail -1 | sed 's/- Commit: //' || true)"
+# Everything the manifest needs is computed before the APK gets its final name, so a failure
+# never leaves an immutable APK without its manifest block.
+sha="$(sha256sum "$apk" | cut -d' ' -f1)"
+version="$(grep -m1 'versionName' androidApp/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')"
+previous=""
+[ ! -f "$manifest" ] || previous="$(grep -oE '^- Commit: [0-9a-f]+' "$manifest" | tail -1 | sed 's/- Commit: //' || true)"
 if [ -n "$previous" ] && git cat-file -e "$previous" 2>/dev/null; then
   changes="$(git log --oneline "$previous..HEAD" | sed 's/^/  - /')"
   [ -n "$changes" ] || changes="  - (no new commits)"
 else
   changes="  - first APK"
 fi
+
+mkdir -p "$dest"
+part="$target.part"
+trap 'rm -f "$part"' EXIT
+cp "$apk" "$part"
+# Never overwrite: another run may have created the same name during the build.
+[ ! -e "$target" ] || fail "$name appeared during the build (APKs are immutable)"
+[ -f "$manifest" ] || printf '# Test APK manifest\n\n> Written by app-jogo-forca scripts/publish-apk.sh; one block per APK, newest last.\n' > "$manifest"
 {
   printf '\n## %s\n' "$name"
   printf -- '- Commit: %s · Built: %s · Flavor: devDebug · versionName %s\n' "$commit" "$(date '+%Y-%m-%d %H:%M')" "$version"
@@ -70,4 +78,6 @@ fi
   printf -- '- Changes since previous APK:\n%s\n' "$changes"
   printf -- '- SHA-256: %s\n' "$sha"
 } >> "$manifest"
+mv -n "$part" "$target"
+[ -f "$target" ] && [ ! -e "$part" ] || fail "could not move $part to $name"
 echo "$target"

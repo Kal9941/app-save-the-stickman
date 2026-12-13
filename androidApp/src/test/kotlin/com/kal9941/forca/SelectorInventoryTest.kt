@@ -34,6 +34,34 @@ class SelectorInventoryTest {
     }
 
     @Test
+    fun picksUpTagsOfUnknownScreens() {
+        val dir = createTempDirectory().toFile()
+        File(dir, "A.kt").writeText("""val a = "login_button_google"; val b = "sans_serif"; val c = "nickname_field_name"""")
+        assertEquals(setOf("login_button_google", "nickname_field_name"), SelectorInventory.sourceTags(dir))
+    }
+
+    @Test
+    fun templatedSuffixesMustBeInventoried() {
+        val dir = createTempDirectory().toFile()
+        File(dir, "A.kt").writeText("""val a = "${'$'}{prefix}_text_score"; val b = "${'$'}{tagPrefix}_dialog"""")
+        assertEquals(setOf("_text_score", "_dialog"), SelectorInventory.templateSuffixes(dir))
+        val p = SelectorInventory.patterns(inventory.readText())
+        assertEquals(setOf("_text_score"), SelectorInventory.uncoveredSuffixes(setOf("_text_score", "_dialog"), p))
+        assertEquals(setOf("_label"), SelectorInventory.uncoveredSuffixes(setOf("_label"), p))
+        assertTrue(SelectorInventory.uncoveredSuffixes(setOf("_label"), p, setOf("result_text_base")).isEmpty())
+    }
+
+    @Test
+    fun everyTemplatedSuffixIsInventoried() {
+        val p = SelectorInventory.patterns(inventory.readText())
+        val suffixes = SelectorInventory.templateSuffixes(File("src/main/kotlin"))
+        assertTrue("_text_points" in suffixes && "_dialog" in suffixes, "templated suffixes not found: $suffixes")
+        val tags = SelectorInventory.sourceTags(File("src/main/kotlin"))
+        val missing = SelectorInventory.uncoveredSuffixes(suffixes, p, tags)
+        assertTrue(missing.isEmpty(), "templated tag suffixes missing from PROJECT_CONTEXT.md §10: $missing")
+    }
+
+    @Test
     fun everySourceTagIsInventoried() {
         val p = SelectorInventory.patterns(inventory.readText())
         val tags = SelectorInventory.sourceTags(File("src/main/kotlin"))
@@ -46,8 +74,15 @@ class SelectorInventoryTest {
 
 /** Reads the §10 selector tables into regexes and collects tag literals from Kotlin sources. */
 internal object SelectorInventory {
-    private val screens = "home|points|offline|game|hint|result|levelup|notice"
-    private val literal = Regex("\"((?:$screens)_[a-z0-9_]*)\"")
+    private val screens = listOf("home", "points", "offline", "game", "hint", "result", "levelup", "notice")
+
+    /** `<type>` segments of `<screen>_<type>_<name>`: a literal with one of them is a tag even on a new screen. */
+    private val types = setOf(
+        "button", "text", "image", "card", "progress", "loading", "row", "key", "dialog", "lives",
+        "field", "chip", "icon", "list", "tab", "switch", "input", "toggle",
+    )
+    private val literal = Regex("\"([a-z]+_[a-z0-9_]*)\"")
+    private val template = Regex("\"\\$\\{[A-Za-z_.]+\\}(_[a-z0-9_]+)\"")
     private val token = Regex("`([^`]+)`")
 
     /** `PrimaryButton` adds `<tag>_loading` to any button tag (§10.4 `<button tag>_loading`). */
@@ -91,10 +126,27 @@ internal object SelectorInventory {
     private fun toRegex(tag: String) =
         tag.split("_").joinToString("_") { if (it == "N" || it == "M") "\\d+" else Regex.escape(it) }
 
-    /** Complete tag literals in `*.kt` under [root]; templated (`$`) or open-ended (`_"`) ones are skipped. */
+    private fun kotlinTexts(root: File) =
+        root.walkTopDown().filter { it.isFile && it.extension == "kt" }.map { it.readText() }
+
+    /** Suffixes of tags built from a prefix variable, e.g. `"${prefix}_text_points"` → `_text_points`. */
+    fun templateSuffixes(root: File): Set<String> =
+        kotlinTexts(root).flatMap { t -> template.findAll(t).map { it.groupValues[1] } }.toSet()
+
+    /**
+     * Suffixes that no base turns into an inventoried tag. Bases = known screen prefixes (`"${prefix}_dialog"`)
+     * plus the full tag literals in [tags] (`"${tag}_label"` on `result_text_base`).
+     */
+    fun uncoveredSuffixes(suffixes: Set<String>, patterns: List<Regex>, tags: Set<String> = emptySet()): Set<String> =
+        suffixes.filterNot { s -> (screens + tags).any { base -> patterns.any { it.matches(base + s) } } }.toSet()
+
+    /**
+     * Complete tag literals in `*.kt` under [root]: a known screen prefix or a `<type>` second segment
+     * (catches new screens). Templated (`$`) or open-ended (`_"`) literals are skipped.
+     */
     fun sourceTags(root: File): Set<String> =
-        root.walkTopDown().filter { it.isFile && it.extension == "kt" }
-            .flatMap { f -> literal.findAll(f.readText()).map { it.groupValues[1] } }
+        kotlinTexts(root).flatMap { t -> literal.findAll(t).map { it.groupValues[1] } }
             .filterNot { it.endsWith("_") }
+            .filter { tag -> tag.substringBefore("_") in screens || tag.split("_").getOrNull(1) in types }
             .toSet()
 }

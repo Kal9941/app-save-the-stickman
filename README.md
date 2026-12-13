@@ -6,7 +6,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **88 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **91 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
@@ -46,8 +46,8 @@
 | `shared` — platform | 1 |
 | `shared` — game (parsing, repository, controller, keys, result) | 30 |
 | `androidApp` — theme (contrast, font files) | 7 |
-| `androidApp` — selector inventory contract | 3 |
-| **Total** | **88** |
+| `androidApp` — selector inventory contract | 6 |
+| **Total** | **91** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
@@ -72,12 +72,12 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `monitor-pedidos
 
 ## 🔮 Roadmap
 
-* [x] **P0 — Pre-code:** requirements (D-01…D-32), approved mockups, approved R1 design spec.
-* [ ] **R1 — Core (Play internal testing):** three plans, each one shippable and testable on its own.
+* [x] **P0 — Pre-code:** requirements (D-01…D-33), approved mockups, approved R1 design spec.
+* [x] **R1 — Core:** three plans, each one shippable and testable on its own.
   * [x] **Plan 1 — Foundation & Home:** KMP + Compose project, `dev`/`prod` flavors, notebook theme, guest session, Home with real level and points, Points screen with solved words, Offline screen. *Validated on a phone against `dev`.*
   * [x] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Validated on a phone against `dev`: win, loss, hint, resume.*
-  * [ ] **Plan 3 — Appium contract & Play:** full selector contract, deterministic seeded words, first test request + APK, Play internal testing.
-* [ ] **R2 — Launch (Play production):** Google login, nickname, word of the day, rankings, Play Store launch.
+  * [x] **Plan 3 — Appium contract:** selector inventory guarded by a unit test, APK publish script, first test request (guest scenarios) + APK. *Suite result pending; win, level-up and accent scenarios wait for the R2 test login.*
+* [ ] **R2 — Launch:** Google login, nickname, word of the day, rankings; Play Store launch last (signed AAB, internal then production track).
 * [ ] **R3 — Offline practice:** practice mode without internet (no points).
 * [ ] **R4 — Engagement:** streak, weekly ranking, ads decision.
 

@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Master Architecture and Domain Context · app-jogo-forca
 
-> **Updated:** 2026-12-11 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-13 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -17,13 +17,13 @@
 ---
 
 ## 1. Overview and Canonical Count
-Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §5 `P0-01` D-08). Phase: R1 plans 1 and 2 built (6 of 8 R1 items); plan 3 (Appium contract + Play) next. Releases R1–R4: `ROADMAP.md` §2.
+Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §5 `P0-01` D-08). Phase: R1 closed 2026-12-13 (plans 1–3; Play publication moved to the last stage, D-33); R2 next. Releases R1–R4: `ROADMAP.md` §2.
 
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 88 | `shared/src/commonTest` 78 · `androidApp/src/test` 10 | static count (`[R-COUNT]`) |
-| **Total tests** | **88** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 91 | `shared/src/commonTest` 78 · `androidApp/src/test` 13 | static count (`[R-COUNT]`) |
+| **Total tests** | **91** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 

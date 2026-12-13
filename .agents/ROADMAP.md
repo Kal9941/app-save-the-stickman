@@ -1,13 +1,13 @@
 # ROADMAP.md — Status, Release Plan, Backlog and Queues · app-jogo-forca
 
-> **Updated:** 2026-12-12 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-13 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R1 core — **6 of 8 items delivered (2026-12-12):** R1-01 bootstrap, R1-02 db requests (`F-001`..`F-003` + word seed), R1-03 repositories, R1-04 guest session, R1-05 game screen, R1-06 points and levels — validated on the phone against `dev` (win, loss, hint, resume). Remaining: R1-07, R1-08. Plans: **plan 1 closed** (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`) · **plan 2 closed** (`docs/superpowers/plans/2026-12-12-r1-plan-2-game.md`) · plan 3 Appium + Play.
-- **Resume here:** R1 plan 3 (Appium contract + Play internal testing). Level up was not reached live yet (needs 100 pts); covered by unit tests.
-- **6 screens · 88 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) none.
-- **Repository:** branch `master`, last commit `815083a`, remote `origin` (GitHub); `[R-PUSH]` active.
+- **Current release:** R1 core — **closed 2026-12-13, 7 of 7 items** (R1-01..R1-07; R1-08 moved into R2-05 by D-33: no Play publication until the last stage, everything on `dev`). Plans 1, 2 and 3 closed (`docs/superpowers/plans/2026-12-1{1,2,3}-r1-plan-*.md`). `T-001` (guest scenarios) **passed** on the suite 2026-12-13 with APK `T-001_20261213-1922.apk` (11 scenarios, operator's phone).
+- **Resume here:** R2 — needs a spec + plan (P0-03 flow); first item R2-01 Google login with the dev QA login `P-06`. Level up, win breakdown and accented reveal still lack live validation (need `P-06`); covered by unit tests.
+- **6 screens · 91 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` open (process notice `[R-APKUPDATE]`).
+- **Repository:** branch `master`, last commit `cfe7925`, remote `origin` (GitHub); `[R-PUSH]` active.
 
 ---
 
@@ -18,19 +18,11 @@
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
-| R1-01 | Project bootstrap | KMP `shared` + `androidApp`, Compose M3, API 26+, `dev`/`prod` flavors, scripts | §8 |
-| R1-02 | DB requests for R1 | `F-NNN` to `bd-jogo-forca`: schema, RLS, seed, game RPCs (built there) | §8 |
-| R1-03 | Supabase client + repositories | `supabase-kt` in `shared`; game repository over the db RPCs | §8 |
-| R1-04 | Guest session | Supabase anonymous auth on first open | §8 |
-| R1-05 | Game screen | A–Z keyboard, category, 3 paid hints, hangman erased in 5 parts | §8 |
-| R1-06 | Points and levels UI | Score, level and progress to next level | §8 |
-| R1-07 | Appium contract | Selector inventory, seeded words in `dev`, first `T-NNN` + APK | §8 |
-| R1-08 | Play internal testing | Signed AAB on the internal testing track | §8 |
 | R2-01 | Google login | Credential Manager + Supabase Auth; links the guest, keeps progress | §8 |
 | R2-02 | Nickname | Unique nickname 3–16 chars, profanity filter; real name never shown | §8 |
 | R2-03 | Word of the day | One attempt/day, double points, turns at 00:00 BRT, login only | §8 |
 | R2-04 | Rankings | Daily + overall, login only, read via RPC/view | §8 |
-| R2-05 | Play Store launch | Account deletion, privacy policy, Data safety, store listing | §8 |
+| R2-05 | Play Store launch (last stage, D-33) | Signed AAB, internal → production track, account deletion, privacy policy, Data safety, listing | §8 |
 | R3-01 | Offline practice mode | Local word pack, no score, no ranking | §8 |
 | R4-01 | Engagement | Streak, weekly ranking; ads decision revisited | §8 |
 
@@ -59,18 +51,18 @@
 - [x] Visual mockups approved (`P0-02`)
 - [ ] Design spec + implementation plan (`P0-03`)
 
-### R1 — Core (Play internal testing)
+### R1 — Core (dev only, D-33)
 - [x] Project bootstrap (`R1-01`) — validated on the phone 2026-12-12
 - [x] DB requests for R1 (`R1-02`) — `F-001`..`F-003` done, word seed live on `dev` (`B-005`) 2026-12-12
 - [x] Supabase client + repositories (`R1-03`) — adopts `B-001`/`B-002`; game RPCs 200 on the phone 2026-12-12
 - [x] Guest session (`R1-04`) — validated on the phone against `dev` 2026-12-12 (`B-003`)
 - [x] Game screen (`R1-05`) — phone 2026-12-12: resumed game, hint, win (LIMÃO 10+6−5=11) and loss (RIO, 0)
 - [x] Points and levels UI (`R1-06`) — Points + Result level footer on the phone; Level up screen only in unit tests so far
-- [ ] Appium contract (`R1-07`)
-- [ ] Play internal testing (`R1-08`)
+- [x] Appium contract (`R1-07`) — 2026-12-13: `SelectorInventoryTest`, `scripts/publish-apk.sh`, `T-001` passed on the suite 2026-12-13
+- Play internal testing (was `R1-08`) moved into `R2-05` (D-33, 2026-12-13)
 
 ### R2 — Launch (Play production)
-- [ ] Google login (`R2-01`) · Nickname (`R2-02`) · Word of the day (`R2-03`) · Rankings (`R2-04`) · Play Store launch (`R2-05`)
+- [ ] Google login (`R2-01`) · Nickname (`R2-02`) · Word of the day (`R2-03`) · Rankings (`R2-04`) · Play Store launch (`R2-05`, last stage: signed AAB + internal track, then production)
 
 ### R3 — Offline practice
 - [ ] Offline practice mode (`R3-01`)
@@ -165,6 +157,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-31 **P-05 accepted** (operator, 2026-12-11, recorded in `bd-jogo-forca`): two Supabase projects, `dev` (development + Appium) and `prod`.
 - D-29 **Appium queues like prime-visita-3:** `Q-NNN` (suite → app, §7 here), `T-NNN` (app → suite, its §6), APK published by script into the suite's `docs/apk/`, local skill `monitor-pedidos` (superseded in part by D-30: `B`/`F` queues now exist with the db repo).
 - D-32 **Name and id** (operator, 2026-12-11, closes Q-03): app name **"Salve o Boneco"** (pt-BR, store and launcher), English name **"Save the Stickman"** (README/docs and an en-US store listing name; UI stays pt-BR); store title may add "– Jogo da Forca"; `applicationId` and Kotlin root package **`com.kal9941.forca`** (permanent once on Play).
+- D-33 **No Play publication until the very last stage** (operator, 2026-12-13): everything runs on `dev`; `R1-08` (signed AAB, internal track) leaves R1 and joins `R2-05`. Keystore and Play Console account are created then (operator), not before.
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.
@@ -197,9 +190,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 
 #### R1-07 Appium contract
 - Selector inventory in `PROJECT_CONTEXT.md` §10; deterministic seeded words in `dev` (P-05); first `T-NNN` + APK when the operator asks (`[R-APPIUMREQ]`).
-
-#### R1-08 Play internal testing
-- Signing config, AAB, internal track.
+- 2026-12-13: delivered by plan 3 (`docs/superpowers/plans/2026-12-13-r1-plan-3-appium-contract.md`). Deterministic words through the app wait for `P-06` (R2-01); `T-001` covers guest scenarios only.
 
 #### R2-01 Google login
 - D-05, D-19; test login for Appium (P-06).
@@ -214,6 +205,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-22; Q-02.
 
 #### R2-05 Play Store launch
+- Last stage of the project (D-33). Release signing from a keystore outside the repo (path and passwords from git-ignored properties), signed AAB, internal track first (was `R1-08`), then production; `prod` Supabase project created before it (db).
 - In-app account deletion (Play policy), privacy policy URL, Data safety form, content rating, store listing assets.
 
 #### R3-01 Offline practice mode
