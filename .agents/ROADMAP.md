@@ -3,16 +3,16 @@
 > **Updated:** 2026-12-13 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R1 core — **closed 2026-12-13, 7 of 7 items** (R1-01..R1-07; R1-08 moved into R2-05 by D-33: no Play publication until the last stage, everything on `dev`). Plans 1, 2 and 3 closed (`docs/superpowers/plans/2026-12-1{1,2,3}-r1-plan-*.md`). `T-001` (guest scenarios) **passed** on the suite 2026-12-13 with APK `T-001_20261213-1922.apk` (11 scenarios, operator's phone).
-- **Resume here:** R2 — needs a spec + plan (P0-03 flow); first item R2-01 Google login with the dev QA login `P-06`. Level up, win breakdown and accented reveal still lack live validation (need `P-06`); covered by unit tests.
+- **Current release:** R1 core — **closed 2026-12-13, 7 of 7 items** (R1-01..R1-07; R1-08 moved into R5 by D-33: Play publication is the very last release, everything on `dev` until then). Plans 1, 2 and 3 closed (`docs/superpowers/plans/2026-12-1{1,2,3}-r1-plan-*.md`). `T-001` (guest scenarios) **passed** on the suite 2026-12-13 with APK `T-001_20261213-1922.apk` (11 scenarios, operator's phone).
+- **Resume here:** R2 — needs a spec + plan (P0-03 flow; Play publication only in R5, the last release); first item R2-01 Google login with the dev QA login `P-06`. Level up, win breakdown and accented reveal still lack live validation (need `P-06`); covered by unit tests.
 - **6 screens · 91 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` open (process notice `[R-APKUPDATE]`).
-- **Repository:** branch `master`, last commit `cfe7925`, remote `origin` (GitHub); `[R-PUSH]` active.
+- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite).
+- **Repository:** branch `master`, last commit `c869030`, remote `origin` (GitHub); `[R-PUSH]` active.
 
 ---
 
 ## 3. Prioritized backlog
-> One row per item. ID prefix = release (`P0` pre-code · `R1` core · `R2` launch · `R3` offline practice · `R4` engagement). Body in §8 (cold). A delivered item leaves this table, is `[x]` in §2 and becomes ≤ 3 lines in `LOGS.md` §2. Never write investigation notes here.
+> One row per item. ID prefix = release (`P0` pre-code · `R1` core · `R2` accounts and rankings · `R3` offline practice · `R4` engagement · `R5` Play Store launch, last). Body in §8 (cold). A delivered item leaves this table, is `[x]` in §2 and becomes ≤ 3 lines in `LOGS.md` §2. Never write investigation notes here.
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
@@ -22,9 +22,13 @@
 | R2-02 | Nickname | Unique nickname 3–16 chars, profanity filter; real name never shown | §8 |
 | R2-03 | Word of the day | One attempt/day, double points, turns at 00:00 BRT, login only | §8 |
 | R2-04 | Rankings | Daily + overall, login only, read via RPC/view | §8 |
-| R2-05 | Play Store launch (last stage, D-33) | Signed AAB, internal → production track, account deletion, privacy policy, Data safety, listing | §8 |
 | R3-01 | Offline practice mode | Local word pack, no score, no ranking | §8 |
 | R4-01 | Engagement | Streak, weekly ranking; ads decision revisited | §8 |
+| R5-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
+| R5-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
+| R5-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
+| R5-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR + en-US text | §8 |
+| R5-05 | Release tracks | Internal → closed testing (Play's tester rule) → production | §8 |
 
 ---
 
@@ -59,16 +63,19 @@
 - [x] Game screen (`R1-05`) — phone 2026-12-12: resumed game, hint, win (LIMÃO 10+6−5=11) and loss (RIO, 0)
 - [x] Points and levels UI (`R1-06`) — Points + Result level footer on the phone; Level up screen only in unit tests so far
 - [x] Appium contract (`R1-07`) — 2026-12-13: `SelectorInventoryTest`, `scripts/publish-apk.sh`, `T-001` passed on the suite 2026-12-13
-- Play internal testing (was `R1-08`) moved into `R2-05` (D-33, 2026-12-13)
+- Play internal testing (was `R1-08`) moved into R5, the last release (D-33, 2026-12-13)
 
-### R2 — Launch (Play production)
-- [ ] Google login (`R2-01`) · Nickname (`R2-02`) · Word of the day (`R2-03`) · Rankings (`R2-04`) · Play Store launch (`R2-05`, last stage: signed AAB + internal track, then production)
+### R2 — Accounts and rankings (dev only, D-33)
+- [ ] Google login (`R2-01`) · Nickname (`R2-02`) · Word of the day (`R2-03`) · Rankings (`R2-04`)
 
 ### R3 — Offline practice
 - [ ] Offline practice mode (`R3-01`)
 
 ### R4 — Engagement
 - [ ] Streak, weekly ranking, ads decision (`R4-01`)
+
+### R5 — Play Store launch (last release, D-33)
+- [ ] Production environment (`R5-01`) · Release build and signing (`R5-02`) · Play policy compliance (`R5-03`) · Store listing (`R5-04`) · Release tracks: internal → closed → production (`R5-05`)
 
 ## 6. Queue of requests from the database (`bd-jogo-forca`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them.
@@ -147,7 +154,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-24 **Offline**: a "no connection" screen with retry for ranked play, plus an **offline practice mode** (local word pack, no score/ranking) — scheduled for R3.
 - D-21 **Visual identity and screens are created as artifacts (mockups) before any code** (operator's instruction).
 
-**Releases (D-25)** — each adds to the previous: R1 core (internal testing) · R2 launch (production) · R3 offline practice · R4 engagement.
+**Releases (D-25, reordered by D-33)** — each adds to the previous: R1 core · R2 accounts and rankings · R3 offline practice · R4 engagement · R5 Play Store launch (last; all earlier releases run on `dev` only).
 
 **Process and architecture (adopted from `prime-visita-3`, 2026-12-11)**
 - D-26 **Two modules like prime-visita-3**: `shared` (Kotlin Multiplatform, Android target only for now; models, Supabase, game logic, tests) + `androidApp` (Compose UI only).
@@ -157,7 +164,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-31 **P-05 accepted** (operator, 2026-12-11, recorded in `bd-jogo-forca`): two Supabase projects, `dev` (development + Appium) and `prod`.
 - D-29 **Appium queues like prime-visita-3:** `Q-NNN` (suite → app, §7 here), `T-NNN` (app → suite, its §6), APK published by script into the suite's `docs/apk/`, local skill `monitor-pedidos` (superseded in part by D-30: `B`/`F` queues now exist with the db repo).
 - D-32 **Name and id** (operator, 2026-12-11, closes Q-03): app name **"Salve o Boneco"** (pt-BR, store and launcher), English name **"Save the Stickman"** (README/docs and an en-US store listing name; UI stays pt-BR); store title may add "– Jogo da Forca"; `applicationId` and Kotlin root package **`com.kal9941.forca`** (permanent once on Play).
-- D-33 **No Play publication until the very last stage** (operator, 2026-12-13): everything runs on `dev`; `R1-08` (signed AAB, internal track) leaves R1 and joins `R2-05`. Keystore and Play Console account are created then (operator), not before.
+- D-33 **No Play publication until the very last stage** (operator, 2026-12-13): everything runs on `dev`; `R1-08` (signed AAB, internal track) leaves R1; Play publication becomes R5, the last release, after R4 (operator: "the last of the last stage"). Keystore and Play Console account are created then (operator), not before.
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.
@@ -204,12 +211,27 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R2-04 Rankings
 - D-22; Q-02.
 
-#### R2-05 Play Store launch
-- Last stage of the project (D-33). Release signing from a keystore outside the repo (path and passwords from git-ignored properties), signed AAB, internal track first (was `R1-08`), then production; `prod` Supabase project created before it (db).
-- In-app account deletion (Play policy), privacy policy URL, Data safety form, content rating, store listing assets.
-
 #### R3-01 Offline practice mode
 - D-24: bundled word pack separate from the online pool (online words are never shipped in the APK); no score, no ranking.
 
 #### R4-01 Engagement
-- Daily streak with bonus, weekly ranking; monetization decision (D-12) revisited.
+- Daily streak with bonus, weekly ranking; monetization decision (D-12) revisited — it must be settled before R5-03 (ads change the Data safety form and the content rating).
+
+#### R5-01 Production environment
+- Last release (D-33); starts only when R2–R4 are done. `F-NNN` to `bd-jogo-forca`: create `prod` (sa-east-1), apply every migration and the word seed, anonymous sign-ins on, `enable_manual_linking` as in `dev` (R2-01).
+- Google OAuth client for the **Play app signing** certificate SHA-1 (not only the upload key); `forca.prod.*` values in git-ignored properties (operator); smoke run of the `prod` flavor on the phone.
+
+#### R5-02 Release build and signing
+- Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
+- App: `signingConfigs.release` from git-ignored properties (path, passwords, alias; never committed, `[R-IGNORE]`); release build type with R8 + keep rules for supabase-kt/serialization/Ktor, checked by a full game on the phone; `versionCode` bumped on every upload; `bundleProdRelease` AAB (was `R1-08`).
+
+#### R5-03 Play policy compliance
+- In-app account deletion plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`).
+- Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; no ads unless R4 decided otherwise); content rating questionnaire; target API level at the Play minimum of the upload date.
+
+#### R5-04 Store listing
+- Title "Salve o Boneco – Jogo da Forca" (D-32), short and full description in pt-BR plus an en-US listing "Save the Stickman"; 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
+
+#### R5-05 Release tracks
+- Internal testing (operator + agent devices) → closed testing → production. A new personal developer account must run a closed test with a minimum number of testers for a minimum period before production access: check the current numbers in the Play Console at R5 time (no fixed value recorded here).
+- Each upload: `T-NNN` + APK for the suite on the release candidate (`[R-APKUPDATE]`); `prod` crash/ANR review in Play Console before widening the rollout.

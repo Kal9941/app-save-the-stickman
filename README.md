@@ -77,9 +77,10 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `monitor-pedidos
   * [x] **Plan 1 — Foundation & Home:** KMP + Compose project, `dev`/`prod` flavors, notebook theme, guest session, Home with real level and points, Points screen with solved words, Offline screen. *Validated on a phone against `dev`.*
   * [x] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Validated on a phone against `dev`: win, loss, hint, resume.*
   * [x] **Plan 3 — Appium contract:** selector inventory guarded by a unit test, APK publish script, first test request (guest scenarios) + APK. *Suite result pending; win, level-up and accent scenarios wait for the R2 test login.*
-* [ ] **R2 — Launch:** Google login, nickname, word of the day, rankings; Play Store launch last (signed AAB, internal then production track).
+* [ ] **R2 — Accounts & rankings:** Google login (plus a dev-only test login for the suite), nickname, word of the day, daily and overall rankings.
 * [ ] **R3 — Offline practice:** practice mode without internet (no points).
 * [ ] **R4 — Engagement:** streak, weekly ranking, ads decision.
+* [ ] **R5 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks.
 
 ---
 
