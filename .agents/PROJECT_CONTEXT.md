@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 91 | `shared/src/commonTest` 78 · `androidApp/src/test` 13 | static count (`[R-COUNT]`) |
-| **Total tests** | **91** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 113 | `shared/src/commonTest` 100 · `androidApp/src/test` 13 | static count (`[R-COUNT]`) |
+| **Total tests** | **113** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -51,6 +51,7 @@ app-jogo-forca/
 
 ## 4. Environment Variables and Configuration
 - Planned: `SUPABASE_URL` and `SUPABASE_ANON_KEY` per flavor (`dev`, `prod`) as Gradle properties → `BuildConfig`; never committed. Service-role key never in this repository (`AGENTS.md` `[R-SEC]`).
+- **QA login (D-36, R2 plan 1):** `BuildConfig.QA_LOGIN_ENABLED` is `true` in `dev`, `false` in `prod`. Launch extras (strings): `qa_email` + `qa_password` → sign out, then email/password sign-in with the allow-listed QA account (failure → notice `error_qa_login`, continues as a new guest); `qa_guest=true` → sign out, then a fresh anonymous guest (wins over the login extras). Works on a cold start and when the suite relaunches the running app (`MainActivity` is `singleTop`: the extras arrive in `onNewIntent`, which restarts the task; checked on the phone 2026-12-13). A QA command that fails offline is kept for the retry. Note: `adbd` itself logs the `am start` command line (with the extras) in the device log — a system line, not the app's. Credentials never logged: Logcat shows `auth qaLogin -> 200` or the error. Example: `adb shell am start -n com.kal9941.forca.dev/com.kal9941.forca.MainActivity --es qa_guest true`.
 
 ---
 

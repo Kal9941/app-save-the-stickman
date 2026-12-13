@@ -1,0 +1,144 @@
+package com.kal9941.forca.shared.auth
+
+import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.profile.Profile
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+private class AccountGateway(
+    var linkThrows: Throwable? = null,
+    var googleThrows: Throwable? = null,
+    var signOutThrows: Throwable? = null,
+) : AuthGateway {
+    var links = 0
+    var googleSignIns = 0
+    var signOuts = 0
+    var signIns = 0
+    var lastGoogleToken: GoogleToken? = null
+    val events = mutableListOf<String>()
+    var anonDelayMs = 0L
+
+    override suspend fun awaitRestored() = true
+    override suspend fun signInAnonymously() { delay(anonDelayMs); signIns++; events += "anon" }
+    override suspend fun signOutLocally() {}
+    override suspend fun signOut() { signOutThrows?.let { throw it }; signOuts++ }
+    override suspend fun signInWithEmail(email: String, password: String) {}
+    override suspend fun isGuest() = true
+    override suspend fun linkGoogle(token: GoogleToken) { links++; linkThrows?.let { throw it } }
+    override suspend fun signInWithGoogle(token: GoogleToken) {
+        googleSignIns++
+        lastGoogleToken = token
+        events += "google"
+        googleThrows?.let { throw it }
+    }
+}
+
+/** Hands out tokens in order; `null` = the user cancelled the picker; a Throwable is thrown. */
+private class FakeTokenSource(vararg items: Any?) : GoogleIdTokenSource {
+    private val queue = ArrayDeque(items.toList())
+    var requests = 0
+    override suspend fun request(): GoogleToken? {
+        requests++
+        return when (val next = queue.removeFirstOrNull()) {
+            is Throwable -> throw next
+            else -> next as GoogleToken?
+        }
+    }
+}
+
+class AccountSessionTest {
+    private val t1 = GoogleToken("id-1", "n-1")
+    private val t2 = GoogleToken("id-2", "n-2")
+
+    private fun account(g: AccountGateway, profile: Profile = Profile(140, 2)) =
+        AccountSession(g, GuestSession(g)) { profile }
+
+    @Test
+    fun linkSucceeds() = runTest {
+        val g = AccountGateway()
+        assertEquals(GoogleOutcome.Linked, account(g).startGoogle(FakeTokenSource(t1)))
+        assertEquals(1, g.links)
+    }
+
+    @Test
+    fun cancelledPickerChangesNothing() = runTest {
+        val g = AccountGateway()
+        assertEquals(GoogleOutcome.Cancelled, account(g).startGoogle(FakeTokenSource(null)))
+        assertEquals(0, g.links)
+    }
+
+    @Test
+    fun noGoogleAccountOnDevice() = runTest {
+        assertEquals(GoogleOutcome.NoAccount, account(AccountGateway()).startGoogle(FakeTokenSource(NoGoogleAccount())))
+    }
+
+    @Test // D-34: never discard guest progress without asking
+    fun identityInUseWithPointsAsksToConfirm() = runTest {
+        val g = AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE))
+        assertEquals(GoogleOutcome.NeedsConfirm(140), account(g).startGoogle(FakeTokenSource(t1)))
+        assertEquals(0, g.googleSignIns)
+    }
+
+    @Test // Review Focus 5
+    fun openGameWithZeroPointsAsksToConfirm() = runTest {
+        val g = AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE))
+        val a = account(g, Profile(0, 1, hasOpenGame = true))
+        assertEquals(GoogleOutcome.NeedsConfirm(0), a.startGoogle(FakeTokenSource(t1)))
+    }
+
+    @Test
+    fun identityInUseWithoutProgressSwitches() = runTest {
+        val g = AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE))
+        assertEquals(GoogleOutcome.Switched, account(g, Profile(0, 1)).startGoogle(FakeTokenSource(t1, t2)))
+        assertEquals(1, g.googleSignIns)
+    }
+
+    @Test // Review Focus 3: the token may expire while the dialog is open
+    fun confirmSwitchRequestsFreshToken() = runTest {
+        val g = AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE))
+        val a = account(g)
+        val source = FakeTokenSource(t1, t2)
+        assertEquals(GoogleOutcome.NeedsConfirm(140), a.startGoogle(source))
+        assertEquals(GoogleOutcome.Switched, a.confirmSwitch(source))
+        assertEquals(2, source.requests)
+        assertEquals(t2, g.lastGoogleToken)
+    }
+
+    @Test
+    fun otherLinkErrorFails() = runTest {
+        val g = AccountGateway(linkThrows = AppError.Unknown("boom"))
+        assertEquals(GoogleOutcome.Failed(AppError.Unknown("boom")), account(g).startGoogle(FakeTokenSource(t1)))
+    }
+
+    @Test
+    fun signOutCreatesFreshGuest() = runTest {
+        val g = AccountGateway()
+        assertNull(account(g).signOut())
+        assertEquals(1, g.signOuts)
+        assertEquals(1, g.signIns)
+    }
+
+    @Test // Review Focus 4: never left without a session
+    fun signOutOfflineKeepsAccount() = runTest {
+        val g = AccountGateway(signOutThrows = AppError.Offline)
+        assertEquals(AppError.Offline, account(g).signOut())
+        assertEquals(0, g.signIns)
+    }
+
+    @Test // final review I3: a slow new-guest sign-in must not overwrite a Google switch that finished first
+    fun switchWaitsForPendingGuestSignIn() = runTest {
+        val g = AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE)).apply { anonDelayMs = 100 }
+        val session = GuestSession(g)
+        val a = AccountSession(g, session) { Profile(0, 1) }
+        session.resetToGuest()
+        val guest = async { session.ensure() }
+        val switch = async { a.startGoogle(FakeTokenSource(t1, t2)) }
+        guest.await()
+        assertEquals(GoogleOutcome.Switched, switch.await())
+        assertEquals("google", g.events.last())
+    }
+}

@@ -22,6 +22,7 @@ sealed interface PointsState {
         val rows: List<LevelRow>,
         val config: GameConfig,
         val wordsSolved: Int,
+        val isGuest: Boolean = true,
     ) : PointsState
     data class Failed(val error: AppError) : PointsState
 }
@@ -37,8 +38,8 @@ class PointsLoader(private val sources: AppSources) {
     suspend fun load() {
         _state.value = PointsState.Loading
         _state.value = try {
-            val (config, profile) = sources.withSession { config() to profile() }
-            PointsState.Ready(progressFor(profile, config.levels), pointsRows(profile, config), config, profile.wordsSolved)
+            val (config, profile, guest) = sources.withSession { Triple(config(), profile(), isGuest()) }
+            PointsState.Ready(progressFor(profile, config.levels), pointsRows(profile, config), config, profile.wordsSolved, guest)
         } catch (t: Throwable) {
             val error = classify(t)
             _events.trySend(error.toEvent())

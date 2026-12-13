@@ -67,6 +67,8 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val vm: HomeViewModel = viewModel(factory = viewModelFactory { initializer { HomeViewModel(container) } })
             val state by vm.state.collectAsStateWithLifecycle()
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_HOME)
+            val qaErrorText = stringResource(R.string.error_qa_login)
+            LaunchedEffect(state) { if (state is HomeState.Ready) vm.takeQaError()?.let { notices.error(qaErrorText) } }
             when (val s = state) {
                 HomeState.Loading -> LoadingScreen("home_loading_screen")
                 else -> HomeScreen(

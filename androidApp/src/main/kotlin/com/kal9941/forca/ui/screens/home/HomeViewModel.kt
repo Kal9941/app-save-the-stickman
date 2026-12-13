@@ -12,12 +12,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** Thin: exposes [HomeLoader] state and one-shot events, forwards reloads; logic lives in `shared`. */
-class HomeViewModel(container: AppContainer) : ViewModel() {
+class HomeViewModel(private val container: AppContainer) : ViewModel() {
     private val loader = HomeLoader(RepositoryAppSources(container.session, container.config, container.profile))
     val state: StateFlow<HomeState> = loader.state
     val events: ReceiveChannel<LoadEvent> = loader.events
 
     init { reload() }
+
+    /** The failure of a `dev` QA login (D-36), returned once for one notice. */
+    fun takeQaError() = container.session.takeQaError()
 
     fun reload() {
         viewModelScope.launch { loader.load() }

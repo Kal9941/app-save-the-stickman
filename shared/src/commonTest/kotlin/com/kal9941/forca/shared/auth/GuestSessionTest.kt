@@ -13,13 +13,28 @@ private class FakeGateway(
     private val restoreThrows: AppError? = null,
     private val signInThrows: AppError? = null,
     private val delayMs: Long = 0,
+    private val emailThrows: AppError? = null,
+    var signOutThrows: AppError? = null,
 ) : AuthGateway {
+    var emailSignIns = 0
+        private set
     var signIns = 0
         private set
     var signOuts = 0
         private set
 
     override suspend fun signOutLocally() { signOuts++ }
+
+    override suspend fun signOut() { signOutThrows?.let { throw it }; signOuts++ }
+
+    override suspend fun isGuest() = true
+    override suspend fun linkGoogle(token: GoogleToken) {}
+    override suspend fun signInWithGoogle(token: GoogleToken) {}
+
+    override suspend fun signInWithEmail(email: String, password: String) {
+        emailSignIns++
+        emailThrows?.let { throw it }
+    }
 
     override suspend fun awaitRestored(): Boolean {
         restoreThrows?.let { throw it }
@@ -102,5 +117,58 @@ class GuestSessionTest {
         val g = FakeGateway(restoreThrows = AppError.Offline)
         assertEquals(SessionState.Failed(AppError.Offline), GuestSession(g).ensure())
         assertEquals(0, g.signIns)
+    }
+
+    @Test // D-36: QA login replaces whatever session is stored
+    fun qaLoginReplacesStoredSession() = runTest {
+        val g = FakeGateway(restored = true)
+        val s = GuestSession(g)
+        s.request(QaCommand.Login("qa@x.y", "pw"))
+        assertEquals(SessionState.Ready, s.ensure())
+        assertEquals(1, g.signOuts)
+        assertEquals(1, g.emailSignIns)
+        assertEquals(0, g.signIns)
+    }
+
+    @Test
+    fun qaGuestCreatesFreshGuest() = runTest {
+        val g = FakeGateway(restored = true)
+        val s = GuestSession(g)
+        s.request(QaCommand.Guest)
+        assertEquals(SessionState.Ready, s.ensure())
+        assertEquals(1, g.signOuts)
+        assertEquals(1, g.signIns)
+    }
+
+    @Test // Review Focus 1: the suite relaunches a running app with new extras
+    fun qaCommandAppliesWhenAlreadyReady() = runTest {
+        val g = FakeGateway(restored = true)
+        val s = GuestSession(g)
+        s.ensure()
+        s.request(QaCommand.Login("qa@x.y", "pw"))
+        s.ensure()
+        assertEquals(1, g.emailSignIns)
+    }
+
+    @Test
+    fun qaLoginFailureFallsBackToGuest() = runTest {
+        val g = FakeGateway(restored = true, emailThrows = AppError.Unknown("boom"))
+        val s = GuestSession(g)
+        s.request(QaCommand.Login("qa@x.y", "pw"))
+        assertEquals(SessionState.Ready, s.ensure())
+        assertEquals(1, g.signIns)
+        assertEquals(AppError.Unknown("boom"), s.takeQaError())
+        assertEquals(null, s.takeQaError())
+    }
+
+    @Test // final review I1: a QA command that fails before signing in is kept for the retry
+    fun qaCommandSurvivesOfflineFailure() = runTest {
+        val g = FakeGateway(restored = true).apply { signOutThrows = AppError.Offline }
+        val s = GuestSession(g)
+        s.request(QaCommand.Login("qa@x.y", "pw"))
+        assertEquals(SessionState.Failed(AppError.Offline), s.ensure())
+        g.signOutThrows = null
+        assertEquals(SessionState.Ready, s.ensure())
+        assertEquals(1, g.emailSignIns)
     }
 }

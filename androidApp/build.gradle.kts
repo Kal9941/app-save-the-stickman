@@ -43,10 +43,13 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "Salve o Boneco dev")
+            // D-36: test-only QA login through intent extras; never in prod.
+            buildConfigField("boolean", "QA_LOGIN_ENABLED", "true")
         }
         create("prod") {
             dimension = "env"
             resValue("string", "app_name", "Salve o Boneco")
+            buildConfigField("boolean", "QA_LOGIN_ENABLED", "false")
         }
     }
 

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 
 sealed interface SessionState {
     data object Loading : SessionState
@@ -24,10 +25,61 @@ class GuestSession(private val gateway: AuthGateway) {
     private val _state = MutableStateFlow<SessionState>(SessionState.Loading)
     val state: StateFlow<SessionState> = _state.asStateFlow()
 
-    suspend fun ensure(): SessionState = mutex.withLock {
-        if (_state.value == SessionState.Ready) return@withLock SessionState.Ready
+    @Volatile private var pending: QaCommand? = null
+    @Volatile private var qaError: AppError? = null
+    @Volatile private var freshGuest = false
+
+    /** After a sign-out: the next [ensure] creates a new anonymous guest without trying to restore. */
+    fun resetToGuest() {
+        freshGuest = true
+    }
+
+    /**
+     * Runs a sign-in that replaces the session (Google switch, D-34) under the session lock, so a guest
+     * sign-in still in flight cannot overwrite it afterwards.
+     */
+    suspend fun switchTo(signIn: suspend () -> Unit) = mutex.withLock {
+        signIn()
+        freshGuest = false
+        _state.value = SessionState.Ready
+    }
+
+    /** Runs [signOut] under the session lock; on success the next [ensure] creates a brand-new guest. */
+    suspend fun signOutToGuest(signOut: suspend () -> Unit) = mutex.withLock {
+        signOut()
+        freshGuest = true
         _state.value = SessionState.Loading
+    }
+
+    suspend fun isGuest(): Boolean = gateway.isGuest()
+
+    /**
+     * Queues a QA command (D-36) applied by the next [ensure], even when a session is already ready.
+     * Never blocks: the Activity calls it on the main thread while an [ensure] may be on the network.
+     */
+    fun request(command: QaCommand) {
+        pending = command
+    }
+
+    /** The failure of the last QA login, returned once (the UI shows one notice), then cleared. */
+    fun takeQaError(): AppError? = qaError.also { qaError = null }
+
+    suspend fun ensure(): SessionState = mutex.withLock {
+        if (_state.value == SessionState.Ready && pending == null && !freshGuest) return@withLock SessionState.Ready
+        _state.value = SessionState.Loading
+        val command = pending.also { pending = null }
         val result = try {
+            if (command != null) {
+                applyQa(command)
+                _state.value = SessionState.Ready
+                return@withLock SessionState.Ready
+            }
+            if (freshGuest) {
+                gateway.signInAnonymously()
+                freshGuest = false
+                _state.value = SessionState.Ready
+                return@withLock SessionState.Ready
+            }
             val restored = try {
                 gateway.awaitRestored()
             } catch (t: Throwable) {
@@ -38,10 +90,24 @@ class GuestSession(private val gateway: AuthGateway) {
             if (!restored) gateway.signInAnonymously()
             SessionState.Ready
         } catch (t: Throwable) {
+            if (command != null && pending == null) pending = command // keep the QA command for the retry
             SessionState.Failed(classify(t))
         }
         _state.value = result
         result
+    }
+
+    private suspend fun applyQa(command: QaCommand) {
+        gateway.signOut()
+        when (command) {
+            QaCommand.Guest -> gateway.signInAnonymously()
+            is QaCommand.Login -> try {
+                gateway.signInWithEmail(command.email, command.password)
+            } catch (t: Throwable) {
+                qaError = classify(t) // rethrows cancellation; `timed` already logged `auth qaLogin -> <error>`
+                gateway.signInAnonymously() // fall back to the normal guest flow
+            }
+        }
     }
 
     /** The server rejected the session (401 or no profile): forget it so the next [ensure] signs in again. */

@@ -12,7 +12,7 @@ class ProfileRepository(private val client: SupabaseClient) {
      * user the db no longer knows (e.g. dev reset): reported as [AppError.Unauthorized] so it is replaced.
      */
     suspend fun mine(): Profile = timed("select", "profiles") {
-        client.from("profiles").select(Columns.list("total_points", "level", "words_solved")).decodeSingleOrNull<Profile>()
+        client.from("profiles").select(Columns.list("total_points", "level", "words_solved", "has_open_game")).decodeSingleOrNull<Profile>()
             ?: throw AppError.Unauthorized
     }
 }

@@ -53,4 +53,10 @@ class ErrorClassifierTest {
     @Test
     fun unknownKeepsOnlyTheClassName() =
         assertEquals(AppError.Unknown("IllegalStateException"), classify(IllegalStateException("secret word")))
+
+    @Test // final review C1: the auth error code must survive `timed` (D-34 depends on it)
+    fun authErrorCodeIsContract() = runTest {
+        val e = io.github.jan.supabase.auth.exception.AuthRestException("identity_already_exists", "Identity is already linked", response(422))
+        assertEquals(AppError.Contract("identity_already_exists"), classify(e))
+    }
 }

@@ -105,4 +105,14 @@ class HomeLoaderTest {
         loader.load()
         assertNull(loader.events.tryReceive().getOrNull())
     }
+
+    @Test // R2: Home and Points switch guest/signed variants on this flag
+    fun readyCarriesGuestFlag() = runTest {
+        val sources = object : AppSources by Sources() {
+            override suspend fun isGuest() = false
+        }
+        val loader = HomeLoader(sources)
+        loader.load()
+        assertEquals(false, (loader.state.value as HomeState.Ready).isGuest)
+    }
 }

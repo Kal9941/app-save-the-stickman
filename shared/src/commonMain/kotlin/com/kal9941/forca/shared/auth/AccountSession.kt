@@ -1,0 +1,70 @@
+package com.kal9941.forca.shared.auth
+
+import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.core.classify
+import com.kal9941.forca.shared.profile.Profile
+
+/** What happened after "Entrar com Google" (spec §6.2). */
+sealed interface GoogleOutcome {
+    /** The guest became the Google user: same id, progress kept. */
+    data object Linked : GoogleOutcome
+
+    /** Signed in as the Google account that already existed; the guest was left behind. */
+    data object Switched : GoogleOutcome
+
+    data object Cancelled : GoogleOutcome
+    data object NoAccount : GoogleOutcome
+
+    /** D-34: the account is in use and the guest has progress; ask before discarding [guestPoints]. */
+    data class NeedsConfirm(val guestPoints: Int) : GoogleOutcome
+
+    data class Failed(val error: AppError) : GoogleOutcome
+}
+
+/** Google link, account switch (D-34) and sign-out over [AuthGateway]; [GuestSession] keeps a session alive. */
+class AccountSession(
+    private val gateway: AuthGateway,
+    private val session: GuestSession,
+    private val profile: suspend () -> Profile,
+) {
+    suspend fun startGoogle(source: GoogleIdTokenSource): GoogleOutcome = attempt {
+        val token = source.request() ?: return@attempt GoogleOutcome.Cancelled
+        try {
+            gateway.linkGoogle(token)
+            GoogleOutcome.Linked
+        } catch (e: AppError.Contract) {
+            if (e.code != IDENTITY_IN_USE) throw e
+            val guest = profile()
+            if (guest.totalPoints > 0 || guest.hasOpenGame) GoogleOutcome.NeedsConfirm(guest.totalPoints)
+            else switchWithFreshToken(source)
+        }
+    }
+
+    /** The player confirmed the D-34 warning. Always asks for a new token: the first may have expired. */
+    suspend fun confirmSwitch(source: GoogleIdTokenSource): GoogleOutcome = attempt { switchWithFreshToken(source) }
+
+    /** Signs out and starts a brand-new guest. Returns the error only when the sign-out did not happen (e.g. offline). */
+    suspend fun signOut(): AppError? {
+        try {
+            session.signOutToGuest { gateway.signOut() }
+        } catch (t: Throwable) {
+            return classify(t) // rethrows cancellation
+        }
+        session.ensure() // a failure here is Home's to show (offline/retry); the sign-out itself is done
+        return null
+    }
+
+    private suspend fun switchWithFreshToken(source: GoogleIdTokenSource): GoogleOutcome {
+        val token = source.request() ?: return GoogleOutcome.Cancelled
+        session.switchTo { gateway.signInWithGoogle(token) }
+        return GoogleOutcome.Switched
+    }
+
+    private inline fun attempt(block: () -> GoogleOutcome): GoogleOutcome = try {
+        block()
+    } catch (e: NoGoogleAccount) {
+        GoogleOutcome.NoAccount
+    } catch (t: Throwable) {
+        GoogleOutcome.Failed(classify(t)) // rethrows cancellation
+    }
+}

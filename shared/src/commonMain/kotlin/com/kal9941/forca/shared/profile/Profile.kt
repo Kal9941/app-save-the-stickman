@@ -10,4 +10,6 @@ data class Profile(
     val level: Int,
     /** Words won so far (`B-004`); 0 for a new guest. */
     @SerialName("words_solved") val wordsSolved: Int = 0,
+    /** A normal game in progress (F-004/`B-006`): a guest with one is warned before a D-34 switch. */
+    @SerialName("has_open_game") val hasOpenGame: Boolean = false,
 )

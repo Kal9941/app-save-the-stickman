@@ -1,5 +1,6 @@
 package com.kal9941.forca.shared.core
 
+import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -17,6 +18,8 @@ fun classify(t: Throwable): AppError {
         is HttpRequestTimeoutException, is UnresolvedAddressException, is kotlinx.io.IOException -> AppError.Offline
         is RestException -> when {
             t.statusCode == 401 -> AppError.Unauthorized
+            // Auth errors carry a stable code (e.g. `identity_already_exists`, D-34): keep it, never the message.
+            t is AuthRestException -> AppError.Contract(t.errorCode?.value ?: t.error)
             t is PostgrestRestException && t.code != null -> AppError.Contract(t.code!!)
             else -> AppError.Unknown("HTTP ${t.statusCode}")
         }

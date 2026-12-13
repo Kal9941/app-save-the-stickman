@@ -116,4 +116,5 @@
     <string name="notice_offline">Sem conexão. Tente de novo.</string>
     <string name="error_generic">Não deu pra carregar: tente de novo.</string>
     <string name="error_session">Não deu pra entrar: tente de novo.</string>
+    <string name="error_qa_login">Não deu pra entrar na conta de teste: tente de novo.</string>
 </resources>

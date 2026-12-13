@@ -4,8 +4,8 @@
 
 ## 1. Status
 - **Current release:** R1 core — **closed 2026-12-13, 7 of 7 items** (R1-01..R1-07; R1-08 moved into R5 by D-33: Play publication is the very last release, everything on `dev` until then). Plans 1, 2 and 3 closed (`docs/superpowers/plans/2026-12-1{1,2,3}-r1-plan-*.md`). `T-001` (guest scenarios) **passed** on the suite 2026-12-13 with APK `T-001_20261213-1922.apk` (11 scenarios, operator's phone).
-- **Resume here:** R2 — needs a spec + plan (P0-03 flow; Play publication only in R5, the last release); first item R2-01 Google login with the dev QA login `P-06`. Level up, win breakdown and accented reveal still lack live validation (need `P-06`); covered by unit tests.
-- **6 screens · 91 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Resume here:** R2 plan 1 (`docs/superpowers/plans/2026-12-13-r2-plan-1-qa-login-accounts.md`) in progress — Task 1 QA login (D-36) built, `T-003` + APK after the operator's commit; Task 2 account rules; Task 3 (Google UI) waits only for `forca.dev.googleWebClientId` in `secrets.properties` (`F-004`..`F-007` done, `B-006` in progress). Play publication only in R5. Level up, win breakdown and accented reveal still lack live validation (need `P-06`); covered by unit tests.
+- **6 screens · 113 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite).
 - **Repository:** branch `master`, last commit `c869030`, remote `origin` (GitHub); `[R-PUSH]` active.
 
@@ -107,6 +107,12 @@
 - **Type:** data (no contract change)
 - **Request:** the word pool is live on `dev`: 300 pt-BR words, categories Animais, Frutas, Comidas, Profissões, Objetos da casa, Esportes, Países, Corpo humano, Natureza, Instrumentos musicais (10 easy/10 medium/10 hard each, 3 hints vaguest → clearest). `start_or_resume_game` no longer answers `JF008` on `dev`; please play a full game on the phone (guest) and close this item. Words with spaces or hyphens exist (e.g. `BAIÃO DE DOIS`, `LOUVA-A-DEUS`): those characters come already revealed in `masked`. Review: `bd-jogo-forca/docs/words/2026-12-12-r1-word-review.md`.
 - **Status:** done — 2026-12-12: full games on the phone (guest, `dev`): resumed game, `use_hint` ("Fruta azeda"), win LIMÃO (+11 = 10+6−5) and loss RIO (0, lose note); every RPC 200. See `LOGS.md` §2.
+- **ID:** `B-006`
+- **Date / origin:** 2026-12-13 · `bd-jogo-forca` R2 db (answers `F-004`..`F-007`)
+- **Type:** contract (new RPCs + additive fields)
+- **Request:** live on `dev`, contract in `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8: `set_nickname(p_nickname)` → `{totalPoints, level, wordsSolved, nickname}`; `start_daily()` → `GameState` + `resumed`; `daily_status()` → `{state, gameId, errorsLeft, won, points, position, word}` (`state`: `available`/`unavailable`/`in_progress`/`done`; `unavailable` = no word of the day left in the pool, show the card without a play button); `get_ranking(p_kind, p_limit default 50)` → `{rows, me}`. `profiles.nickname` and `profiles.has_open_game` in the own-row select. `GameState` gains `kind` (`normal`/`daily`); daily `breakdown` gains `dailyMultiplier` (`total` already ×2). `start_or_resume_game` never returns a daily game.
+- **New codes:** `JF011` daily expired (guess/hint on a past day's game; `daily_status`/`get_game` then show it lost) · `JF012` nickname invalid · `JF013` taken · `JF014` not allowed · `JF015` login required (guest) · `JF016` invalid ranking argument. The word of the day never comes up again in normal games. Google provider + manual linking are on in `dev` (operator, 2026-12-13; `F-004` done); `identity_already_exists` is Supabase's standard error. Manual linking confirmed on by the operator.
+- **Status:** in progress — 2026-12-13: `has_open_game` adopted in the profile select (R2 plan 1, MockEngine test; phone: `select profiles -> 200`); `kind`/`dailyMultiplier`, `set_nickname`, `get_ranking`, `start_daily`/`daily_status` and `JF011`–`JF016` adopted by R2 plans 2 (nickname + rankings) and 3 (word of the day). Becomes `done` with plan 3.
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`.

@@ -14,6 +14,9 @@ interface AppSources {
     suspend fun invalidateSession()
     suspend fun config(): GameConfig
     suspend fun profile(): Profile
+
+    /** True for an anonymous guest (Home/Points show the guest variant). */
+    suspend fun isGuest(): Boolean = true
 }
 
 class RepositoryAppSources(
@@ -25,6 +28,7 @@ class RepositoryAppSources(
     override suspend fun invalidateSession() = session.invalidate()
     override suspend fun config() = config.load()
     override suspend fun profile() = profile.mine()
+    override suspend fun isGuest() = session.isGuest()
 }
 
 /** One-shot outcome of a failed load, consumed once by navigation/notices (never replayed by state). */

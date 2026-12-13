@@ -60,5 +60,16 @@ class ProfileRepositoryTest {
         }
         assertEquals(23, r.mine().wordsSolved)
         assertTrue("words_solved" in select, select)
+        assertTrue("has_open_game" in select, select) // B-006 delivered the column (F-004), D-34 rule
+    }
+
+    @Test // F-004: open-game flag for the D-34 rule; absent until the db delivers it
+    fun readsHasOpenGameWhenPresent() = runTest {
+        val with = repo { respond("""[{"total_points":0,"level":1,"has_open_game":true}]""", HttpStatusCode.OK,
+            headersOf(HttpHeaders.ContentType, "application/json")) }
+        assertTrue(with.mine().hasOpenGame)
+        val without = repo { respond("""[{"total_points":0,"level":1}]""", HttpStatusCode.OK,
+            headersOf(HttpHeaders.ContentType, "application/json")) }
+        assertEquals(false, without.mine().hasOpenGame)
     }
 }

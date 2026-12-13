@@ -5,6 +5,9 @@ import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.core.timed
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.Google
+import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 
 /** The Auth operations the guest flow needs; a seam so [GuestSession] is testable without a server. */
@@ -21,6 +24,24 @@ interface AuthGateway {
 
     /** Drops the local session without calling the server (it was rejected or has no profile). */
     suspend fun signOutLocally()
+
+    /**
+     * Signs out on the server. Offline → throws [AppError.Offline] and keeps the session (the player stays
+     * signed in); any other failure still drops the local session.
+     */
+    suspend fun signOut()
+
+    /** True when there is no session or the current user is anonymous (a guest). */
+    suspend fun isGuest(): Boolean
+
+    /** Turns the anonymous user into the Google user (same id). Throws `AppError.Contract(IDENTITY_IN_USE)` when that Google identity has its own user. */
+    suspend fun linkGoogle(token: GoogleToken)
+
+    /** Signs in as the Google user, replacing the current session (D-34 switch). */
+    suspend fun signInWithGoogle(token: GoogleToken)
+
+    /** Email/password sign-in, used only by the `dev` QA login (D-36). */
+    suspend fun signInWithEmail(email: String, password: String)
 }
 
 class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
@@ -52,5 +73,35 @@ class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
 
     override suspend fun signOutLocally() {
         client.auth.clearSession()
+    }
+
+    override suspend fun signOut() {
+        try {
+            timed("auth", "signOut") { client.auth.signOut() }
+        } catch (t: Throwable) {
+            if (classify(t) == AppError.Offline) throw AppError.Offline // rethrows cancellation too
+            client.auth.clearSession()
+        }
+    }
+
+    override suspend fun isGuest(): Boolean = client.auth.currentUserOrNull()?.isAnonymous ?: true
+
+    override suspend fun linkGoogle(token: GoogleToken) = timed("auth", "linkGoogle") {
+        client.auth.linkIdentityWithIdToken(Google, token.idToken) { nonce = token.rawNonce }
+    }
+
+    override suspend fun signInWithGoogle(token: GoogleToken) = timed("auth", "signInGoogle") {
+        client.auth.signInWith(IDToken) {
+            idToken = token.idToken
+            provider = Google
+            nonce = token.rawNonce
+        }
+    }
+
+    override suspend fun signInWithEmail(email: String, password: String) = timed("auth", "qaLogin") {
+        client.auth.signInWith(Email) {
+            this.email = email
+            this.password = password
+        }
     }
 }
