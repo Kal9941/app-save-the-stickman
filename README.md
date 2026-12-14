@@ -6,7 +6,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **113 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **118 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
@@ -38,7 +38,7 @@
 | Suite | Tests |
 |---|---|
 | `shared` — core (error classification) | 8 |
-| `shared` — auth (guest session, QA login, Google account) | 28 |
+| `shared` — auth (guest session, QA login, Google account) | 29 |
 | `shared` — config parsing | 3 |
 | `shared` — profile (progress, repository) | 12 |
 | `shared` — home loader | 11 |
@@ -47,11 +47,12 @@
 | `shared` — game (parsing, repository, controller, keys, result) | 30 |
 | `androidApp` — theme (contrast, font files) | 7 |
 | `androidApp` — selector inventory contract | 6 |
-| **Total** | **113** |
+| `androidApp` — dialog actions, Google nonce | 4 |
+| **Total** | **118** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
-2. Copy `secrets.properties.example` to `secrets.properties` (git-ignored) and fill in `forca.dev.supabaseUrl` and `forca.dev.supabaseAnonKey` (the anon key only). `-P` or `~/.gradle/gradle.properties` values take precedence.
+2. Copy `secrets.properties.example` to `secrets.properties` (git-ignored) and fill in `forca.dev.supabaseUrl` and `forca.dev.supabaseAnonKey` (the anon key only); for Google sign-in (R2) also `forca.dev.googleWebClientId` — steps in `docs/GOOGLE_SIGN_IN_SETUP.md`. `-P` or `~/.gradle/gradle.properties` values take precedence.
 3. `./gradlew :shared:allTests :androidApp:testDevDebugUnitTest :androidApp:assembleDevDebug lint`
 4. Install on a phone: `adb -s <serial> install -r androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk`; `ANDROID_SERIAL=<serial> scripts/listen-phone.sh` keeps the app log.
 

@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.kal9941.forca.R
 import com.kal9941.forca.shared.profile.LevelProgress
+import com.kal9941.forca.ui.components.GoogleButton
 import com.kal9941.forca.ui.components.HangmanFigure
 import com.kal9941.forca.ui.components.LoadingSection
 import com.kal9941.forca.ui.components.PrimaryButton
@@ -33,9 +34,21 @@ import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
 import androidx.compose.ui.unit.dp
 
-/** Home (P0-02 artboard `Main`). [progress] null = still loading. */
+/**
+ * Home (P0-02 artboard `Main`; R2 artboards 11 guest / 14 signed in). [progress] null = still loading.
+ * [isGuest] shows "Entrar com Google" and the guest footer; signed in shows the account footer.
+ */
 @Composable
-fun HomeScreen(progress: LevelProgress?, failed: Boolean, onRetry: () -> Unit, onPlay: () -> Unit, onPoints: () -> Unit) {
+fun HomeScreen(
+    progress: LevelProgress?,
+    failed: Boolean,
+    onRetry: () -> Unit,
+    onPlay: () -> Unit,
+    onPoints: () -> Unit,
+    isGuest: Boolean = true,
+    googleBusy: Boolean = false,
+    onGoogle: () -> Unit = {},
+) {
     RuledPaper {
         Column(
             Modifier
@@ -67,15 +80,19 @@ fun HomeScreen(progress: LevelProgress?, failed: Boolean, onRetry: () -> Unit, o
             }
             Spacer(Modifier.weight(1f))
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                PrimaryButton(stringResource(R.string.home_play), onPlay, "home_button_play", enabled = !failed)
-                SecondaryButton(stringResource(R.string.home_points), onPoints, "home_button_points")
+                // while Google finishes, the session may change: no game or screen starts under the old user
+                PrimaryButton(stringResource(R.string.home_play), onPlay, "home_button_play", enabled = !failed && !googleBusy)
+                SecondaryButton(stringResource(R.string.home_points), { if (!googleBusy) onPoints() }, "home_button_points")
+                if (isGuest && progress != null) {
+                    GoogleButton(stringResource(R.string.home_google), onGoogle, "home_button_google", loading = googleBusy)
+                }
             }
             Text(
-                stringResource(R.string.home_guest),
+                stringResource(if (isGuest) R.string.home_guest else R.string.home_account),
                 style = MaterialTheme.typography.bodySmall,
                 color = ForcaThemeExt.colors.muted,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().testTag("home_text_guest"),
+                modifier = Modifier.fillMaxWidth().testTag(if (isGuest) "home_text_guest" else "home_text_account"),
             )
         }
     }

@@ -13,7 +13,7 @@ val localSecrets = Properties().apply {
 }
 
 /**
- * Reads a required per-flavor Supabase property: `-P`/`~/.gradle/gradle.properties` first, then
+ * Reads a required per-flavor property (Supabase keys, Google Web client id): `-P`/`~/.gradle/gradle.properties` first, then
  * `secrets.properties`. Fails only the build of that flavor.
  */
 fun supabaseProperty(flavor: String, name: String): Provider<String> {
@@ -76,6 +76,11 @@ androidComponents {
             "SUPABASE_ANON_KEY",
             supabaseProperty(flavor, "supabaseAnonKey").map { com.android.build.api.variant.BuildConfigField("String", "\"$it\"", null) }
         )
+        // R2 Google sign-in: OAuth client id of type Web (docs/GOOGLE_SIGN_IN_SETUP.md); never the client secret.
+        variant.buildConfigFields?.put(
+            "GOOGLE_WEB_CLIENT_ID",
+            supabaseProperty(flavor, "googleWebClientId").map { com.android.build.api.variant.BuildConfigField("String", "\"$it\"", null) }
+        )
     }
 }
 
@@ -96,6 +101,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.core)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(kotlin("test-junit"))

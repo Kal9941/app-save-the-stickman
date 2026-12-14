@@ -4,6 +4,8 @@ import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.profile.Profile
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,7 +27,8 @@ private class AccountGateway(
     override suspend fun awaitRestored() = true
     override suspend fun signInAnonymously() { delay(anonDelayMs); signIns++; events += "anon" }
     override suspend fun signOutLocally() {}
-    override suspend fun signOut() { signOutThrows?.let { throw it }; signOuts++ }
+    var signOutDelayMs = 0L
+    override suspend fun signOut() { delay(signOutDelayMs); signOutThrows?.let { throw it }; signOuts++ }
     override suspend fun signInWithEmail(email: String, password: String) {}
     override suspend fun isGuest() = true
     override suspend fun linkGoogle(token: GoogleToken) { links++; linkThrows?.let { throw it } }
@@ -140,5 +143,17 @@ class AccountSessionTest {
         guest.await()
         assertEquals(GoogleOutcome.Switched, switch.await())
         assertEquals("google", g.events.last())
+    }
+
+    @Test // review of Task 3: leaving Points mid sign-out must not stop it halfway
+    fun signOutSurvivesCallerCancellation() = runTest {
+        val g = AccountGateway().apply { signOutDelayMs = 100; anonDelayMs = 100 }
+        val a = account(g)
+        val job = launch { a.signOut() }
+        delay(50)
+        job.cancel()
+        advanceUntilIdle()
+        assertEquals(1, g.signOuts)
+        assertEquals(1, g.signIns)
     }
 }

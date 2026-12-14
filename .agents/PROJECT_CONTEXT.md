@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 113 | `shared/src/commonTest` 100 · `androidApp/src/test` 13 | static count (`[R-COUNT]`) |
-| **Total tests** | **113** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 118 | `shared/src/commonTest` 101 · `androidApp/src/test` 17 | static count (`[R-COUNT]`) |
+| **Total tests** | **118** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -31,7 +31,7 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 
 ## 2. Technology Stack
 - Decided (`ROADMAP.md` `P0-01` D-02, D-26): Kotlin, Kotlin Multiplatform `shared` module (Android target only) + `androidApp`, Jetpack Compose (Material 3), min SDK 26, MVVM + `StateFlow`, `supabase-kt` (Auth, Postgrest), Credential Manager (Google sign-in), Gradle Kotlin DSL. Backend-as-a-service: Supabase (Postgres, Auth, RLS, RPC).
-- Pinned (2026-12-11): Gradle wrapper 9.9.3 · AGP 9.5.3 (`com.android.application`, `com.android.kotlin.multiplatform.library`) · Kotlin 2.5.0 · Compose BOM 2026.12.00 · activity-compose 1.13.0 · lifecycle 2.11.1 · navigation-compose 2.10.2 · supabase-kt BOM 3.9.0 · Ktor 3.6.2 · kotlinx-serialization 1.13.0 · coroutines 1.11.0 · JUnit 4.13.2 · Turbine 1.2.1. compileSdk **37.1** (Compose BOM requires it), targetSdk 37, minSdk 26, JVM 21. Fonts: Fredoka + Nunito as **static** TTF instances per weight (OFL), cut from the Google Fonts variable files with `fontTools.varLib.instancer` — variable fonts lose their weight on Android 15+ (`FontFilesTest`).
+- Pinned (2026-12-11): Gradle wrapper 9.9.3 · AGP 9.5.3 (`com.android.application`, `com.android.kotlin.multiplatform.library`) · Kotlin 2.5.0 · Compose BOM 2026.12.00 · activity-compose 1.13.0 · lifecycle 2.11.1 · navigation-compose 2.10.2 · supabase-kt BOM 3.9.0 · Ktor 3.6.2 · kotlinx-serialization 1.13.0 · coroutines 1.11.0 · JUnit 4.13.2 · Turbine 1.2.1. compileSdk **37.1** (Compose BOM requires it), targetSdk 37, minSdk 26, JVM 21. Fonts: Fredoka + Nunito as **static** TTF instances per weight (OFL), cut from the Google Fonts variable files with `fontTools.varLib.instancer` — variable fonts lose their weight on Android 15+ (`FontFilesTest`). · R2 (2026-12-13): `androidx.credentials` 1.6.0 (+ `credentials-play-services-auth`) · `googleid` 1.2.1
 - Dev machine toolchain (installed 2026-12-11): JDK 21 (Temurin), Android Studio 2026.2.3, Android SDK in `%LOCALAPPDATA%/Android/Sdk` (`ANDROID_HOME`; platform-tools, platforms android-37.0 and 37.1, build-tools 37.0.0), Gradle 9.9.3 (wrapper generation only), Node (docs lint). No emulator: builds run on the operator's phone (`AGENTS.md` `[R-APK]`).
 
 ---
@@ -87,13 +87,14 @@ app-jogo-forca/
 ### 10.0 Index `[HOT]`
 | Screen · file | Tag prefix | Tags | Release | RPCs |
 |---|---|---|---|---|
-| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 14 | R1 | `select profiles`, config tables |
-| Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 11 + 5 per level | R1 | same |
+| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 16 | R1, R2 | `select profiles`, config tables |
+| Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 16 + 5 per level | R1, R2 | same |
 | Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
 | Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 19 + 26 keys + 1 per hint | R1 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` |
 | Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 18 | R1 | — (post-game state in memory) |
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
+| Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
 | Tag | Type | What it is / state exposed |
@@ -111,7 +112,9 @@ app-jogo-forca/
 | `home_button_retry` | button | shown instead of the card after a failed load |
 | `home_button_play` | button | "Jogar" → Game (disabled only while Home failed to load) |
 | `home_button_points` | button | "Ver pontos e níveis" → Points |
-| `home_text_guest` | text | "Jogando como convidado" |
+| `home_text_guest` | text | "Jogando como convidado" (guest only) |
+| `home_button_google` | button | "Entrar com Google" (guest only, after the first load; `home_button_google_loading` while the picker/server call runs) → Google sheet; outcomes: notice "Conta conectada." · `account_dialog` (D-34) · info "Nenhuma conta Google neste aparelho." · error "Não deu pra entrar com Google: tente de novo." |
+| `home_text_account` | text | "Jogando com sua conta Google" (signed in, replaces `home_text_guest`; nickname arrives in R2 plan 2) |
 
 ### 10.2 Points (route `PointsRoute`)
 | Tag | Type | What it is / state exposed |
@@ -125,6 +128,9 @@ app-jogo-forca/
 | `points_text_state_1`..`_5` | text | "Concluído" / "Atual" / "Bloqueado" |
 | `points_text_how_title` | text | "Como ganhar pontos" |
 | `points_text_how` | text | "Como ganhar pontos" body built from `game_rules`/`difficulty_points` |
+| `points_card_account`, `points_image_account` | card / image | signed in only (QA or Google account), after "Como ganhar pontos": Google "G" mark |
+| `points_text_account_name` / `points_text_account_state` | text | "Sua conta" / "Conta Google conectada" |
+| `points_button_logout` | button | "Sair da conta" (signed in only; `points_button_logout_loading` while signing out) → `logout_dialog` |
 
 ### 10.3 Offline (route `OfflineRoute`)
 | Tag | Type | What it is / state exposed |
@@ -184,3 +190,13 @@ app-jogo-forca/
 | `levelup_text_mix_title` | text | "Palavras neste nível" |
 | `levelup_card_mix`, `levelup_text_mix_easy` / `_medium` / `_hard` | card / text | word mix of the new level (only non-zero) |
 | `levelup_button_continue` | button | "Continuar jogando" → Result |
+
+### 10.8 Account and logout dialogs (`StandardDialog`, R2 plan 1)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `account_dialog` | dialog | D-34 on Home: Google account already has progress and this guest has points or an open game |
+| `account_text_title` / `account_text_body` | text | "Essa conta já tem progresso" / "Entrar nela descarta o progresso deste convidado (N pts). O progresso da conta Google continua como está." |
+| `account_button_confirm` / `account_button_cancel` | button | "Entrar e descartar" (error color, stacked on top) → switch to the Google account / "Cancelar" |
+| `logout_dialog` | dialog | on Points after `points_button_logout` |
+| `logout_text_title` / `logout_text_body` | text | "Sair da conta?" / "Você volta a jogar como um convidado novo. Seu progresso continua salvo na conta Google." |
+| `logout_button_confirm` / `logout_button_cancel` | button | "Sair" (error color) → Home as a fresh guest + notice "Você saiu da conta." (offline: notice, stays) / "Ficar" |

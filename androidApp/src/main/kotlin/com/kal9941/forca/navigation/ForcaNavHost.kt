@@ -1,5 +1,12 @@
 package com.kal9941.forca.navigation
 
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.remember
+import com.kal9941.forca.BuildConfig
+import com.kal9941.forca.auth.CredentialManagerTokenSource
+import com.kal9941.forca.shared.auth.GoogleOutcome
+import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.ui.components.StandardDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,6 +76,10 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_HOME)
             val qaErrorText = stringResource(R.string.error_qa_login)
             LaunchedEffect(state) { if (state is HomeState.Ready) vm.takeQaError()?.let { notices.error(qaErrorText) } }
+            val google by vm.google.collectAsStateWithLifecycle()
+            val activity = LocalActivity.current
+            val tokens = remember(activity) { activity?.let { CredentialManagerTokenSource(it, BuildConfig.GOOGLE_WEB_CLIENT_ID) } }
+            ConsumeGoogleEvents(vm.googleEvents, notices)
             when (val s = state) {
                 HomeState.Loading -> LoadingScreen("home_loading_screen")
                 else -> HomeScreen(
@@ -77,6 +88,21 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     onRetry = vm::reload,
                     onPlay = { nav.navigate(GameRoute) { launchSingleTop = true } },
                     onPoints = { nav.navigate(PointsRoute) },
+                    isGuest = (s as? HomeState.Ready)?.isGuest ?: true,
+                    googleBusy = google.busy,
+                    onGoogle = { tokens?.let(vm::startGoogle) },
+                )
+            }
+            google.confirmPoints?.let { points ->
+                StandardDialog(
+                    tagPrefix = "account",
+                    title = stringResource(R.string.account_in_use_title),
+                    body = stringResource(R.string.account_in_use_body, points),
+                    confirmText = stringResource(R.string.account_in_use_confirm),
+                    cancelText = stringResource(R.string.account_in_use_cancel),
+                    confirmDanger = true,
+                    onConfirm = { tokens?.let(vm::confirmSwitch) },
+                    onDismiss = vm::dismissSwitch,
                 )
             }
         }
@@ -84,7 +110,22 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val vm: PointsViewModel = viewModel(factory = viewModelFactory { initializer { PointsViewModel(container) } })
             val state by vm.state.collectAsStateWithLifecycle()
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_POINTS)
-            PointsScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::reload)
+            val signingOut by vm.signingOut.collectAsStateWithLifecycle()
+            val loggedOut = stringResource(R.string.notice_logged_out)
+            val offline = stringResource(R.string.notice_offline)
+            LaunchedEffect(vm) {
+                for (error in vm.signOutResults) {
+                    when (error) {
+                        null -> {
+                            nav.navigate(HomeRoute) { popUpTo<HomeRoute> { inclusive = true } }
+                            notices.success(loggedOut)
+                        }
+                        AppError.Offline -> notices.offline(offline)
+                        else -> notices.error(errorText)
+                    }
+                }
+            }
+            PointsScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::reload, signingOut = signingOut, onSignOut = vm::signOut)
         }
         composable<GameRoute> {
             val vm: GameViewModel = viewModel(factory = viewModelFactory { initializer { GameViewModel(container) } })
@@ -155,6 +196,25 @@ private fun ConsumeEvents(
                     launchSingleTop = true
                 }
                 is LoadEvent.Failed -> notices.error(errorText)
+            }
+        }
+    }
+}
+
+/** Google sign-in outcomes as notices (spec §6.2); NeedsConfirm is the D-34 dialog, Cancelled is silent. */
+@Composable
+private fun ConsumeGoogleEvents(events: ReceiveChannel<GoogleOutcome>, notices: NoticeState) {
+    val linked = stringResource(R.string.notice_account_linked)
+    val noAccount = stringResource(R.string.notice_no_google_account)
+    val offline = stringResource(R.string.notice_offline)
+    val failed = stringResource(R.string.error_google)
+    LaunchedEffect(events) {
+        for (outcome in events) {
+            when (outcome) {
+                GoogleOutcome.Linked, GoogleOutcome.Switched -> notices.success(linked)
+                GoogleOutcome.NoAccount -> notices.info(noAccount)
+                is GoogleOutcome.Failed -> if (outcome.error == AppError.Offline) notices.offline(offline) else notices.error(failed)
+                GoogleOutcome.Cancelled, is GoogleOutcome.NeedsConfirm -> Unit
             }
         }
     }

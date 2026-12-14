@@ -1,6 +1,10 @@
 package com.kal9941.forca.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
@@ -174,6 +178,8 @@ fun StandardDialog(
     onDismiss: () -> Unit,
     body: String? = null,
     cancelText: String? = null,
+    /** Destructive confirm (discard progress, sign out): filled with the theme's error color. */
+    confirmDanger: Boolean = false,
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -189,16 +195,92 @@ fun StandardDialog(
             if (body != null) {
                 Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("${tagPrefix}_text_body"))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                if (cancelText != null) {
-                    SecondaryButton(cancelText, onDismiss, "${tagPrefix}_button_cancel", Modifier.weight(1f))
-                }
+            val colors = if (confirmDanger) {
+                ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
+            } else {
+                ButtonDefaults.buttonColors()
+            }
+            val confirm: @Composable (Modifier) -> Unit = { m ->
                 Button(
                     onClick = onConfirm,
                     shape = RoundedCornerShape(Buttons.radius),
-                    modifier = Modifier.weight(1f).height(Buttons.compact).testTag("${tagPrefix}_button_confirm"),
+                    colors = colors,
+                    modifier = m.height(Buttons.compact).testTag("${tagPrefix}_button_confirm"),
                 ) { Text(confirmText, style = MaterialTheme.typography.labelMedium) }
             }
+            if (stackDialogActions(confirmText, cancelText)) {
+                // long labels: confirm on top, full width (R2 artboard 13)
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    confirm(Modifier.fillMaxWidth())
+                    if (cancelText != null) SecondaryButton(cancelText, onDismiss, "${tagPrefix}_button_cancel")
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    if (cancelText != null) {
+                        SecondaryButton(cancelText, onDismiss, "${tagPrefix}_button_cancel", Modifier.weight(1f))
+                    }
+                    confirm(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** Dialog actions stack (confirm on top) when either label would not fit half the dialog width. */
+fun stackDialogActions(confirmText: String, cancelText: String?): Boolean =
+    cancelText != null && maxOf(confirmText.length, cancelText.length) > DIALOG_LABEL_MAX
+
+private const val DIALOG_LABEL_MAX = 12
+
+/** Destructive action outside a dialog ("Sair da conta"): outlined in the theme's error color. */
+@Composable
+fun DangerButton(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier, loading: Boolean = false) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = !loading,
+        shape = RoundedCornerShape(Buttons.radius),
+        border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.error),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.error,
+        ),
+        modifier = modifier.fillMaxWidth().height(Buttons.height).testTag(tag),
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(Spacing.lg).testTag("${tag}_loading"),
+                color = MaterialTheme.colorScheme.error,
+                strokeWidth = Spacing.xs / 2,
+            )
+        } else {
+            Text(text, style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+/** "Entrar com Google": outlined, Google "G" mark before the label (Google branding); spinner while busy. */
+@Composable
+fun GoogleButton(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier, loading: Boolean = false) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = !loading,
+        shape = RoundedCornerShape(Buttons.radius),
+        border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outline),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        modifier = modifier.fillMaxWidth().height(Buttons.height).testTag(tag),
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(Spacing.lg).testTag("${tag}_loading"),
+                strokeWidth = Spacing.xs / 2,
+            )
+        } else {
+            Image(painterResource(R.drawable.ic_google_g), contentDescription = null, modifier = Modifier.size(Spacing.lg))
+            Spacer(Modifier.width(Spacing.sm))
+            Text(text, style = MaterialTheme.typography.labelMedium)
         }
     }
 }

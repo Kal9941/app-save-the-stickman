@@ -3,6 +3,8 @@ package com.kal9941.forca.shared.auth
 import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.profile.Profile
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /** What happened after "Entrar com Google" (spec §6.2). */
 sealed interface GoogleOutcome {
@@ -44,14 +46,16 @@ class AccountSession(
     suspend fun confirmSwitch(source: GoogleIdTokenSource): GoogleOutcome = attempt { switchWithFreshToken(source) }
 
     /** Signs out and starts a brand-new guest. Returns the error only when the sign-out did not happen (e.g. offline). */
-    suspend fun signOut(): AppError? {
+    suspend fun signOut(): AppError? = withContext(NonCancellable) {
+        // Runs to the end even if the screen that asked goes away: a half sign-out would leave
+        // the old Home showing the account while the session is already gone.
         try {
             session.signOutToGuest { gateway.signOut() }
         } catch (t: Throwable) {
-            return classify(t) // rethrows cancellation
+            return@withContext classify(t)
         }
         session.ensure() // a failure here is Home's to show (offline/retry); the sign-out itself is done
-        return null
+        null
     }
 
     private suspend fun switchWithFreshToken(source: GoogleIdTokenSource): GoogleOutcome {
