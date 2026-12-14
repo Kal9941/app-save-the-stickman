@@ -57,6 +57,8 @@ fun HomeScreen(
     googleBusy: Boolean = false,
     onGoogle: () -> Unit = {},
     onSettings: () -> Unit = {},
+    nickname: String? = null,
+    onNickname: () -> Unit = {},
 ) {
     RuledPaper {
         Box(Modifier.fillMaxSize()) {
@@ -97,13 +99,27 @@ fun HomeScreen(
                         GoogleButton(stringResource(R.string.home_google), onGoogle, "home_button_google", loading = googleBusy)
                     }
                 }
-                if (isGuest) {
-                    Text(
+                when {
+                    isGuest -> Text(
                         stringResource(R.string.home_guest),
                         style = MaterialTheme.typography.bodySmall,
                         color = ForcaThemeExt.colors.muted,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().testTag("home_text_guest"),
+                    )
+                    progress == null -> Unit
+                    nickname != null -> Text(
+                        stringResource(R.string.home_nickname, nickname),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ForcaThemeExt.colors.muted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().testTag("home_text_nickname"),
+                    )
+                    else -> TextButtonStd(
+                        stringResource(R.string.home_choose_nickname),
+                        { if (!googleBusy) onNickname() },
+                        "home_button_nickname",
+                        Modifier.fillMaxWidth(),
                     )
                 }
             }

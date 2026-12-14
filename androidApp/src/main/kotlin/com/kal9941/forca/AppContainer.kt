@@ -9,6 +9,7 @@ import com.kal9941.forca.shared.config.ConfigRepository
 import com.kal9941.forca.shared.core.createSupabase
 import com.kal9941.forca.shared.game.GameRepository
 import com.kal9941.forca.shared.game.GameState
+import com.kal9941.forca.shared.profile.NicknameEditor
 import com.kal9941.forca.shared.profile.ProfileRepository
 import com.kal9941.forca.shared.settings.ThemeSettings
 
@@ -19,6 +20,9 @@ class AppContainer(context: Context) {
     val session = GuestSession(auth)
     val config = ConfigRepository(supabase)
     val profile = ProfileRepository(supabase)
+
+    /** Public nickname (`set_nickname`), set from Settings, Home or Ranking. */
+    val nicknames = NicknameEditor(profile)
 
     /** Google link / D-34 switch / sign-out (R2). Every account change also clears [lastResult] (spec §6.1). */
     val account = AccountSession(auth, session) { profile.mine() }

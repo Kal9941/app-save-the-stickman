@@ -67,6 +67,7 @@ fun SettingsScreen(
     onGoogle: () -> Unit,
     onSwitchAccount: () -> Unit,
     onSignOut: () -> Unit,
+    onNickname: () -> Unit = {},
 ) {
     var askLogout by rememberSaveable { mutableStateOf(false) }
     // stay until the sign-out or Google switch finishes: leaving would cancel it half-way
@@ -115,6 +116,7 @@ fun SettingsScreen(
                         }
                         else -> {
                             AccountButton(account.info, googleBusy, onSwitchAccount)
+                            if (account.nicknameKnown) NicknameRow(account.nickname) { if (!googleBusy && !signingOut) onNickname() }
                             DangerButton(
                                 stringResource(R.string.settings_logout),
                                 { if (!googleBusy) askLogout = true },
@@ -178,6 +180,43 @@ private fun DarkModeRow(on: Boolean, onChange: (Boolean) -> Unit) {
                 )
             }
             Switch(checked = on, onCheckedChange = null, modifier = Modifier.testTag("settings_switch_dark"))
+        }
+    }
+}
+
+/** "Apelido" row: the public nickname (or "Escolha seu apelido"); tapping opens the nickname dialog. */
+@Composable
+private fun NicknameRow(nickname: String?, onClick: () -> Unit) {
+    val label = stringResource(R.string.settings_nickname)
+    val value = nickname ?: stringResource(R.string.settings_nickname_none)
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(Buttons.cardRadius),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .semantics(mergeDescendants = true) { contentDescription = "$label, $value" }
+            .testTag("settings_button_nickname"),
+    ) {
+        Row(
+            Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (nickname == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("settings_text_nickname"),
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
     }
 }

@@ -1,5 +1,11 @@
 package com.kal9941.forca.ui.components
 
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Spacer
@@ -180,6 +186,10 @@ fun StandardDialog(
     cancelText: String? = null,
     /** Destructive confirm (discard progress, sign out): filled with the theme's error color. */
     confirmDanger: Boolean = false,
+    /** Confirm shows a spinner (tag `<prefix>_button_confirm_loading`) and both actions are disabled. */
+    confirmLoading: Boolean = false,
+    /** Extra content between the body and the actions (e.g. a [TextInput]). */
+    content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -195,6 +205,7 @@ fun StandardDialog(
             if (body != null) {
                 Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("${tagPrefix}_text_body"))
             }
+            content?.invoke(this)
             val colors = if (confirmDanger) {
                 ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
             } else {
@@ -203,27 +214,79 @@ fun StandardDialog(
             val confirm: @Composable (Modifier) -> Unit = { m ->
                 Button(
                     onClick = onConfirm,
+                    enabled = !confirmLoading,
                     shape = RoundedCornerShape(Buttons.radius),
                     colors = colors,
                     modifier = m.height(Buttons.compact).testTag("${tagPrefix}_button_confirm"),
-                ) { Text(confirmText, style = MaterialTheme.typography.labelMedium) }
+                ) {
+                    if (confirmLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(Spacing.lg).testTag("${tagPrefix}_button_confirm_loading"),
+                            strokeWidth = Spacing.xs / 2,
+                        )
+                    } else {
+                        Text(confirmText, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
             }
             if (stackDialogActions(confirmText, cancelText)) {
                 // long labels: confirm on top, full width (R2 artboard 13)
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     confirm(Modifier.fillMaxWidth())
-                    if (cancelText != null) SecondaryButton(cancelText, onDismiss, "${tagPrefix}_button_cancel")
+                    if (cancelText != null) SecondaryButton(cancelText, { if (!confirmLoading) onDismiss() }, "${tagPrefix}_button_cancel")
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     if (cancelText != null) {
-                        SecondaryButton(cancelText, onDismiss, "${tagPrefix}_button_cancel", Modifier.weight(1f))
+                        SecondaryButton(cancelText, { if (!confirmLoading) onDismiss() }, "${tagPrefix}_button_cancel", Modifier.weight(1f))
                     }
                     confirm(Modifier.weight(1f))
                 }
             }
         }
     }
+}
+
+/**
+ * The standard text field ([R-UISTD] §9): full width, label, one line. Under it the error (tag
+ * `<prefix>_text_error`) or else the support text (`<prefix>_text_support`); `<prefix>` = [tag] before
+ * its first `_` (`nickname_field_name` → `nickname`).
+ */
+@Composable
+fun TextInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    tag: String,
+    modifier: Modifier = Modifier,
+    support: String? = null,
+    error: String? = null,
+    enabled: Boolean = true,
+    onDone: () -> Unit = {},
+) {
+    val prefix = tag.substringBefore('_')
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = true,
+        enabled = enabled,
+        isError = error != null,
+        shape = RoundedCornerShape(Buttons.radius),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        supportingText = when {
+            error != null -> { { Text(error, modifier = Modifier.testTag("${prefix}_text_error")) } }
+            support != null -> { { Text(support, modifier = Modifier.testTag("${prefix}_text_support")) } }
+            else -> null
+        },
+        modifier = modifier.fillMaxWidth().testTag(tag),
+    )
 }
 
 /** Dialog actions stack (confirm on top) when either label would not fit half the dialog width. */

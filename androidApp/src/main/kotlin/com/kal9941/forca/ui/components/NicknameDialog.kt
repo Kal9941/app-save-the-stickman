@@ -1,0 +1,39 @@
+package com.kal9941.forca.ui.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.kal9941.forca.R
+import com.kal9941.forca.ui.screens.nickname.NicknameUi
+import com.kal9941.forca.ui.screens.nickname.nicknameErrorRes
+
+/** "Escolha seu apelido" / "Trocar apelido" (R2 artboard 19). Shown while [ui] is open. */
+@Composable
+fun NicknameDialog(ui: NicknameUi, onSave: (String) -> Unit, onEdited: () -> Unit, onDismiss: () -> Unit) {
+    if (!ui.open) return
+    var text by rememberSaveable(ui.initial) { mutableStateOf(ui.initial.orEmpty()) }
+    StandardDialog(
+        tagPrefix = "nickname",
+        title = stringResource(if (ui.initial == null) R.string.nickname_title else R.string.nickname_title_change),
+        body = stringResource(R.string.nickname_body),
+        confirmText = stringResource(R.string.nickname_save),
+        cancelText = stringResource(R.string.nickname_cancel),
+        confirmLoading = ui.saving,
+        onConfirm = { onSave(text) },
+        onDismiss = onDismiss,
+    ) {
+        TextInput(
+            value = text,
+            onValueChange = { text = it; if (ui.error != null) onEdited() },
+            label = stringResource(R.string.nickname_label),
+            tag = "nickname_field_name",
+            support = stringResource(R.string.nickname_support),
+            error = ui.error?.let(::nicknameErrorRes)?.let { stringResource(it) },
+            enabled = !ui.saving,
+            onDone = { onSave(text) },
+        )
+    }
+}

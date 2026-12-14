@@ -11,6 +11,11 @@
 | `notice_no_google_account` | Nenhuma conta Google neste aparelho. | info | Google sheet: no account on the device |
 | `error_google` | Não deu pra entrar com Google: tente de novo. | error | Google sign-in failure (not offline, not cancelled) |
 | `notice_logged_out` | Você saiu da conta. | success | sign-out done (Settings → Home as a new guest) |
+| `notice_nickname_saved` | Apelido salvo. | success | nickname dialog saved (Settings, Home footer, Ranking) |
+| `error_nickname` | Não deu pra salvar o apelido: tente de novo. | error | `set_nickname` failure (not offline, not a field error) |
+| `nickname_error_invalid` | Use 3 a 16 caracteres: letras, números, ponto ou _. | field | nickname dialog: local check or `JF012` |
+| `nickname_error_taken` | Esse apelido já está em uso. | field | nickname dialog: `JF013` |
+| `nickname_error_not_allowed` | Esse apelido não é permitido. Escolha outro. | field | nickname dialog: `JF014` |
 | `error_qa_login` | Não deu pra entrar na conta de teste: tente de novo. | error | `dev` QA login (D-36) failed; the app continues as a new guest |
 | `notice_resumed` | Partida retomada | info | Game opened on a game left in progress (`resumed`) |
 | `error_letter` | Não deu pra enviar a letra: tente de novo. | error | `guess_letter` failure (not offline, after the quiet `JF007` retry) |

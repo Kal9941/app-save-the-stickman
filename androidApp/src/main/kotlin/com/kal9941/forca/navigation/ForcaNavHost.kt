@@ -1,5 +1,8 @@
 package com.kal9941.forca.navigation
 
+import com.kal9941.forca.ui.screens.nickname.NicknameNotice
+import com.kal9941.forca.ui.screens.nickname.NicknameFlow
+import com.kal9941.forca.ui.components.NicknameDialog
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.remember
 import com.kal9941.forca.BuildConfig
@@ -87,6 +90,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val vm: HomeViewModel = viewModel(factory = viewModelFactory { initializer { HomeViewModel(container) } })
             val state by vm.state.collectAsStateWithLifecycle()
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_HOME)
+            LaunchedEffect(vm) { vm.onShown() } // the entry leaves composition while away: runs again on return
             val qaErrorText = stringResource(R.string.error_qa_login)
             LaunchedEffect(state) { if (state is HomeState.Ready) vm.takeQaError()?.let { notices.error(qaErrorText) } }
             val google by vm.google.ui.collectAsStateWithLifecycle()
@@ -104,9 +108,12 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     googleBusy = google.busy,
                     onGoogle = { tokens?.let(vm.google::start) },
                     onSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
+                    nickname = (s as? HomeState.Ready)?.nickname,
+                    onNickname = { vm.nickname.open(null) },
                 )
             }
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
+            NicknameDialogHost(vm.nickname, notices)
         }
         composable<SettingsRoute> {
             val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
@@ -139,8 +146,10 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onGoogle = { tokens?.let(vm.google::start) },
                 onSwitchAccount = { tokens?.let(vm.google::switchAccount) },
                 onSignOut = vm::signOut,
+                onNickname = { vm.nickname.open(account.nickname) },
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
+            NicknameDialogHost(vm.nickname, notices)
         }
         composable<PointsRoute> {
             val vm: PointsViewModel = viewModel(factory = viewModelFactory { initializer { PointsViewModel(container) } })
@@ -249,6 +258,25 @@ private fun AccountInUseDialog(points: Int?, onConfirm: () -> Unit, onDismiss: (
  * Google sign-in outcomes as notices (spec §6.2); NeedsConfirm is the D-34 dialog, Cancelled is silent.
  * [onChanged] runs after Linked/Switched, before the notice (Settings leaves to a fresh Home).
  */
+/** The nickname dialog of a screen plus its one-shot notices (saved / offline / error). */
+@Composable
+private fun NicknameDialogHost(flow: NicknameFlow, notices: NoticeState) {
+    val ui by flow.ui.collectAsStateWithLifecycle()
+    NicknameDialog(ui, onSave = flow::save, onEdited = flow::edited, onDismiss = flow::dismiss)
+    val saved = stringResource(R.string.notice_nickname_saved)
+    val offline = stringResource(R.string.notice_offline)
+    val failed = stringResource(R.string.error_nickname)
+    LaunchedEffect(flow) {
+        for (notice in flow.events) {
+            when (notice) {
+                NicknameNotice.Saved -> notices.success(saved)
+                NicknameNotice.Offline -> notices.offline(offline)
+                NicknameNotice.Failed -> notices.error(failed)
+            }
+        }
+    }
+}
+
 @Composable
 private fun ConsumeGoogleEvents(events: ReceiveChannel<GoogleOutcome>, notices: NoticeState, onChanged: () -> Unit = {}) {
     val linked = stringResource(R.string.notice_account_linked)

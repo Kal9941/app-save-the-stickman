@@ -13,6 +13,22 @@
     <string name="home_play">Jogar</string>
     <string name="home_points">Ver pontos e níveis</string>
     <string name="home_guest">Jogando como convidado</string>
+    <string name="home_nickname">Jogando como %1$s</string>
+    <string name="home_choose_nickname">Escolha seu apelido</string>
+    <!-- Nickname dialog (R2 artboard 19) -->
+    <string name="nickname_title">Escolha seu apelido</string>
+    <string name="nickname_title_change">Trocar apelido</string>
+    <string name="nickname_body">É assim que você aparece no ranking. Seu nome do Google nunca aparece.</string>
+    <string name="nickname_label">Apelido</string>
+    <string name="nickname_support">3 a 16 caracteres: letras, números, ponto ou _</string>
+    <string name="nickname_error_invalid">Use 3 a 16 caracteres: letras, números, ponto ou _.</string>
+    <string name="nickname_error_taken">Esse apelido já está em uso.</string>
+    <string name="nickname_error_not_allowed">Esse apelido não é permitido. Escolha outro.</string>
+    <string name="nickname_save">Salvar</string>
+    <string name="nickname_cancel">Agora não</string>
+    <string name="notice_nickname_saved">Apelido salvo.</string>
+    <string name="settings_nickname">Apelido</string>
+    <string name="settings_nickname_none">Escolha seu apelido</string>
     <string name="home_google">Entrar com Google</string>
     <string name="account_in_use_title">Essa conta já tem progresso</string>
     <string name="account_in_use_body">Entrar nela descarta o progresso deste convidado (%1$d pts). O progresso da conta Google continua como está.</string>
@@ -140,4 +156,5 @@
     <string name="error_generic">Não deu pra carregar: tente de novo.</string>
     <string name="error_session">Não deu pra entrar: tente de novo.</string>
     <string name="error_qa_login">Não deu pra entrar na conta de teste: tente de novo.</string>
+    <string name="error_nickname">Não deu pra salvar o apelido: tente de novo.</string>
 </resources>

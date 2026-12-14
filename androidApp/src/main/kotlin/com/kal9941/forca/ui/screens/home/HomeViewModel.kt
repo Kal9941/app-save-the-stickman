@@ -3,6 +3,7 @@ package com.kal9941.forca.ui.screens.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kal9941.forca.AppContainer
+import com.kal9941.forca.ui.screens.nickname.NicknameFlow
 import com.kal9941.forca.auth.GoogleFlow
 import com.kal9941.forca.shared.home.HomeLoader
 import com.kal9941.forca.shared.home.HomeState
@@ -24,6 +25,9 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         loader.load()
     }
 
+    /** Footer "Escolha seu apelido": a saved nickname reloads Home ("Jogando como …"). */
+    val nickname = NicknameFlow(viewModelScope, container.nicknames) { loader.load() }
+
     init { reload() }
 
     /** The failure of a `dev` QA login (D-36), returned once for one notice. */
@@ -32,4 +36,18 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun reload() {
         viewModelScope.launch { loader.load() }
     }
+
+    private val returns = ReturnGate()
+
+    /** Home shown again (back from Settings/Points): refresh quietly; Ready stays on screen meanwhile. */
+    fun onShown() {
+        if (returns.shown()) reload()
+    }
+}
+
+/** False on the first showing (init already loads), true on every return. */
+class ReturnGate {
+    private var seen = false
+
+    fun shown(): Boolean = seen.also { seen = true }
 }

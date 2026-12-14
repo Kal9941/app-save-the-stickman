@@ -1,0 +1,86 @@
+package com.kal9941.forca.ui.screens.nickname
+
+import androidx.annotation.StringRes
+import com.kal9941.forca.R
+import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.profile.NicknameEditor
+import com.kal9941.forca.shared.profile.NicknameResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Text under the "Apelido" field for a result that keeps the dialog open; null for the rest. */
+@StringRes
+fun nicknameErrorRes(result: NicknameResult): Int? = when (result) {
+    is NicknameResult.Invalid -> R.string.nickname_error_invalid
+    NicknameResult.Taken -> R.string.nickname_error_taken
+    NicknameResult.NotAllowed -> R.string.nickname_error_not_allowed
+    is NicknameResult.Saved, NicknameResult.LoginRequired, is NicknameResult.Failed -> null
+}
+
+/** One-shot outcome shown as a notice; field errors stay in [NicknameUi.error]. */
+enum class NicknameNotice { Saved, Offline, Failed }
+
+/**
+ * The nickname dialog (spec §6.4, artboard 19) for Settings, Home and Ranking: one save at a time;
+ * field errors keep it open, anything else closes it with a notice.
+ */
+class NicknameFlow(
+    private val scope: CoroutineScope,
+    private val editor: NicknameEditor,
+    private val onSaved: suspend (String) -> Unit,
+) {
+    private val _ui = MutableStateFlow(NicknameUi())
+    val ui: StateFlow<NicknameUi> = _ui.asStateFlow()
+
+    private val _events = Channel<NicknameNotice>(Channel.BUFFERED)
+    val events: ReceiveChannel<NicknameNotice> = _events
+
+    /** [current] pre-fills the field and switches the title to "Trocar apelido". */
+    fun open(current: String?) {
+        if (!_ui.value.open) _ui.value = NicknameUi(open = true, initial = current)
+    }
+
+    /** The field changed: the old field error no longer applies. */
+    fun edited() = _ui.update { it.copy(error = null) }
+
+    fun dismiss() {
+        if (!_ui.value.saving) _ui.value = NicknameUi()
+    }
+
+    fun save(raw: String) {
+        if (_ui.value.saving || !_ui.value.open) return
+        _ui.update { it.copy(saving = true, error = null) }
+        scope.launch {
+            when (val result = editor.save(raw)) {
+                is NicknameResult.Saved -> {
+                    _ui.value = NicknameUi()
+                    onSaved(result.nickname)
+                    _events.trySend(NicknameNotice.Saved)
+                }
+                is NicknameResult.Failed -> {
+                    _ui.update { it.copy(saving = false) } // keep what was typed: try again
+                    _events.trySend(if (result.error == AppError.Offline) NicknameNotice.Offline else NicknameNotice.Failed)
+                }
+                NicknameResult.LoginRequired -> { // session became a guest: nothing to save here
+                    _ui.value = NicknameUi()
+                    _events.trySend(NicknameNotice.Failed)
+                }
+                else -> _ui.update { it.copy(saving = false, error = result) }
+            }
+        }
+    }
+}
+
+/** [error] is a result with a field message ([nicknameErrorRes] not null). */
+data class NicknameUi(
+    val open: Boolean = false,
+    val initial: String? = null,
+    val saving: Boolean = false,
+    val error: NicknameResult? = null,
+)

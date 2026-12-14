@@ -87,7 +87,7 @@ app-jogo-forca/
 ### 10.0 Index `[HOT]`
 | Screen · file | Tag prefix | Tags | Release | RPCs |
 |---|---|---|---|---|
-| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 16 | R1, R2 | `select profiles`, config tables |
+| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 18 | R1, R2 | `select profiles`, config tables |
 | Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 11 + 5 per level | R1 | same |
 | Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
 | Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 19 + 26 keys + 1 per hint | R1 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` |
@@ -95,7 +95,8 @@ app-jogo-forca/
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
-| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 17 | R2 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`) |
+| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 19 | R2 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
+| Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 9 | R2 | `set_nickname` |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
 | Tag | Type | What it is / state exposed |
@@ -113,7 +114,9 @@ app-jogo-forca/
 | `home_button_retry` | button | shown instead of the card after a failed load |
 | `home_button_play` | button | "Jogar" → Game (disabled only while Home failed to load) |
 | `home_button_points` | button | "Ver pontos e níveis" → Points |
-| `home_text_guest` | text | "Jogando como convidado" (guest only; signed in shows no footer: the account appears only in Settings) |
+| `home_text_guest` | text | "Jogando como convidado" (guest only; the Google account appears only in Settings) |
+| `home_text_nickname` | text | signed in with a nickname: "Jogando como <apelido>" (public nickname, never the Google name) |
+| `home_button_nickname` | button | signed in without a nickname: "Escolha seu apelido" → `nickname_dialog`; saved → footer shows the nickname |
 | `home_button_google` | button | "Entrar com Google" (guest only, after the first load; `home_button_google_loading` while the picker/server call runs) → Google sheet; outcomes: notice "Conta conectada." · `account_dialog` (D-34) · info "Nenhuma conta Google neste aparelho." · error "Não deu pra entrar com Google: tente de novo." |
 | `home_button_settings` | button | gear, top right (content description "Configurações") → Settings; ignored while Google sign-in runs |
 
@@ -213,5 +216,16 @@ app-jogo-forca/
 | `settings_image_account` | image | avatar circle with the initial of the name (else email) |
 | `settings_text_account_name` / `settings_text_account_email` | text | Google name (falls back to the email, then "Conta Google") / email (only when a name exists) |
 | `settings_text_account_state` | text | "Conta Google conectada" |
+| `settings_button_nickname` / `settings_text_nickname` | button / text | signed in only (hidden when the profile cannot be read): row "Apelido" with the nickname, or "Escolha seu apelido" when none → `nickname_dialog` ("Trocar apelido", pre-filled); saved → the row shows it |
 | `settings_button_logout` | button | signed in only: "Sair da conta" (`settings_button_logout_loading` while signing out) → `logout_dialog` |
 | `settings_text_version` | text | "Salve o Boneco · versão X" (`versionName`) |
+
+### 10.10 Nickname dialog (`StandardDialog` + `TextInput`, R2 artboard 19; from Settings, Home footer and Ranking)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `nickname_dialog` | dialog | opened by `settings_button_nickname`, `home_button_nickname` or Ranking |
+| `nickname_text_title` / `nickname_text_body` | text | "Escolha seu apelido" (no nickname yet) or "Trocar apelido" (pre-filled) / "É assim que você aparece no ranking. Seu nome do Google nunca aparece." |
+| `nickname_field_name` | field | "Apelido"; keyboard Done = save |
+| `nickname_text_support` | text | "3 a 16 caracteres: letras, números, ponto ou _" (hidden while an error shows) |
+| `nickname_text_error` | text | under the field, dialog stays open: invalid (local check, or `JF012`) "Use 3 a 16 caracteres: letras, números, ponto ou _." · `JF013` "Esse apelido já está em uso." · `JF014` "Esse apelido não é permitido. Escolha outro."; cleared when the field changes |
+| `nickname_button_confirm` / `nickname_button_cancel` | button | "Salvar" (`nickname_button_confirm_loading` while saving; both disabled) → closes + notice "Apelido salvo." (offline: notice, stays open; other errors: notice "Não deu pra salvar o apelido: tente de novo.") / "Agora não" |
