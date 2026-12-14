@@ -192,6 +192,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 | `scripts/listen-phone.sh` (R1) | keeps the filtered logcat recording to `logs-phone/phone.log`, reconnecting |
 | `scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM …]` (R1-07, 2026-12-13) | builds `devDebug`, copies it to the suite's `docs/apk/` (immutable name, range label for 3+ consecutive ids) and appends commit, changes and SHA-256 to `MANIFEST.md`; refuses unknown `T-NNN`, dirty tree, existing file; never calls `adb` (`[R-APK]`) |
 | Supabase dashboard (dev) | RPC logs, auth users (schema and migrations: `bd-jogo-forca`) |
+| Firebase MCP `crashlytics_*` (2026-12-14) | read/close crashes by app id (`dev` `1:623808745381:android:ae522151d4af8dd5e7a24c`); no key, uses the Firebase login; needs the Crashlytics API enabled (403 otherwise) |
 | Android Studio Layout Inspector · Appium Inspector · `uiautomator dump` | Compose tree; confirm a tag is visible as resource-id |
 
 ### 2.3 Failure signatures (Grep the log/error)
@@ -202,7 +203,9 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 ### 3.7 Architecture and implementation lessons `[R-ARCH]`
 | Layer / topic | Rule | Why |
 |---|---|---|
-| (no lessons recorded yet) | | |
+| Compose slot parameters (`StandardDialog`) | the `content` slot stays the **last** parameter and callers pass slots by name; a new optional slot goes before it | 2026-12-14: `confirmSlot` added after `content` made the nickname dialog's trailing lambda (the field) replace the confirm button — "Salvar" vanished, no unit test caught it (operator report) |
+| Selector inventory (`SelectorInventoryTest`) | any string literal shaped `x_y` in `src/main` is read as a test tag: name non-tag keys without `_` (e.g. saved-state `rankingTab`) | 2026-12-14: key `"ranking_tab"` failed `everySourceTagIsInventoried` |
+| Phone checks after a suite run | the suite leaves the app signed in to its QA account (email/password, `qa_reset_player` points): read Settings before trusting what the phone shows, and restore the operator's Google account at the end | 2026-12-14: Ranking showed "Klismam" 99 pts (QA) beside kal_9 — read as a duplicate of the operator's account |
 
 ## 4. System heuristics `[R-UI]`
 ### 4.1 Game screen
@@ -339,6 +342,7 @@ The README `🔮 Roadmap` section lists every release as a checkbox (`* [x]`/`* 
 | Light and dark theme | Follows the system; every new element is checked in both themes (P0-02 palette). |
 | Touch target | Every clickable ≥ 48 dp, keyboard keys included; a repeated button in a list carries the item name in its `contentDescription`. |
 | Automation id | `[R-SELECTOR]` (§8). |
+| Word of the day (R2 plan 3) | `DailyBadge(tag)` (`ui/components/DailyBadge.kt`): the "Palavra do dia · ×2" pill on the daily Game and Result; Home card in `ui/screens/home/DailyCard.kt` (one clickable `Surface` per state, dashed + lock for guests); warm tint only via `ForcaThemeExt.colors.dailyContainer` (text on it: `points`). |
 | Game elements (plan 2) | `LetterKeyboard` (7-column A–Z, `GameDims.keyHeight` 50 dp, hit/miss colors from `ForcaColors.key*`, miss struck through), `MaskedWord` (slots sized to fit, underline per hidden letter, screen-reader text "Palavra: …"), `LivesRow` (errors left as dots), `HangmanFigure`. |
 
 When an element fits no row above: create the standard component in `ui/components/` and add the row here, in the same commit.

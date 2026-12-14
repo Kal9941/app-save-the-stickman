@@ -6,7 +6,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **174 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **207 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
@@ -41,17 +41,18 @@
 | `shared` — auth (guest session, QA login, Google account, account info, session events) | 39 |
 | `shared` — config parsing | 3 |
 | `shared` — profile (progress, repository) | 15 |
-| `shared` — home loader | 13 |
+| `shared` — home loader | 18 |
 | `shared` — points (rows, loader) | 7 |
 | `shared` — platform | 1 |
 | `shared` — settings (dark mode) | 4 |
 | `shared` — nickname (rules, editor) | 5 |
 | `shared` — ranking (repository, view, loader) | 16 |
-| `shared` — game (parsing, repository, controller, keys, result) | 30 |
+| `shared` — game (parsing, repository, controller, keys, result) | 42 |
+| `shared` — word of the day (repository, card, position) | 13 |
 | `androidApp` — theme (contrast, font files) | 7 |
 | `androidApp` — selector inventory contract | 6 |
-| `androidApp` — dialog actions, Google nonce, credential log, log history, crash line, screen names, nickname messages and flow, ranking text, Home return, ranking tap, version file | 17 |
-| **Total** | **174** |
+| `androidApp` — dialog actions, Google nonce, credential log, log history, crash line, screen names, nickname messages and flow, ranking text, Home return, ranking tap, daily card tap, version file | 20 |
+| **Total** | **207** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
@@ -81,10 +82,10 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `monitor-pedidos
   * [x] **Plan 1 — Foundation & Home:** KMP + Compose project, `dev`/`prod` flavors, notebook theme, guest session, Home with real level and points, Points screen with solved words, Offline screen. *Validated on a phone against `dev`.*
   * [x] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Validated on a phone against `dev`: win, loss, hint, resume.*
   * [x] **Plan 3 — Appium contract:** selector inventory guarded by a unit test, APK publish script, first test request (guest scenarios) + APK. *Suite result pending; win, level-up and accent scenarios wait for the R2 test login.*
-* [ ] **R2 — Accounts & rankings:** Google login (plus a dev-only test login for the suite), nickname, word of the day, daily and overall rankings.
+* [x] **R2 — Accounts & rankings:** Google login (plus a dev-only test login for the suite), nickname, word of the day, daily and overall rankings.
   * [x] **Plan 1 — Accounts:** dev QA login, Google sign-in that keeps the guest progress, sign-out, Settings (dark mode, account).
   * [x] **Plan 2 — Nickname & rankings:** nickname dialog, Ranking Diário/Geral with the pinned own row, guest login dialog.
-  * [ ] **Plan 3 — Word of the day:** one shared word a day, double points, Home card, daily result.
+  * [x] **Plan 3 — Word of the day:** one shared word a day, double points, Home card, daily result.
 * [ ] **R3 — Offline practice:** practice mode without internet (no points).
 * [ ] **R4 — Engagement:** streak, weekly ranking, ads decision.
 * [ ] **R5 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks.

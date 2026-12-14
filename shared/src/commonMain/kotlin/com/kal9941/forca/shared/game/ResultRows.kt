@@ -20,6 +20,9 @@ data class ResultSummary(
     val progress: LevelProgress?,
     val leveledUp: Boolean,
     val newLevel: Int?,
+    /** Word of the day: the Result shows the badge, the ×[multiplier] row and today's position. */
+    val daily: Boolean = false,
+    val multiplier: Int? = null,
 )
 
 fun resultSummary(game: GameState, levels: List<LevelConfig>): ResultSummary {
@@ -39,5 +42,7 @@ fun resultSummary(game: GameState, levels: List<LevelConfig>): ResultSummary {
         progress = p?.let { progressFor(Profile(it.totalPoints, it.level, it.wordsSolved), levels) },
         leveledUp = p?.leveledUp == true,
         newLevel = p?.takeIf { it.leveledUp }?.level,
+        daily = game.isDaily,
+        multiplier = b?.dailyMultiplier,
     )
 }

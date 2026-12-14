@@ -2,7 +2,10 @@ package com.kal9941.forca.shared.home
 
 import com.kal9941.forca.shared.config.LevelConfig
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.shared.core.classify
+import com.kal9941.forca.shared.daily.DailyCardState
+import com.kal9941.forca.shared.daily.toCard
 import com.kal9941.forca.shared.profile.LevelProgress
 import com.kal9941.forca.shared.profile.Profile
 import com.kal9941.forca.shared.profile.levelProgress
@@ -14,7 +17,12 @@ import kotlinx.coroutines.flow.asStateFlow
 
 sealed interface HomeState {
     data object Loading : HomeState
-    data class Ready(val progress: LevelProgress, val isGuest: Boolean = true, val nickname: String? = null) : HomeState
+    data class Ready(
+        val progress: LevelProgress,
+        val isGuest: Boolean = true,
+        val nickname: String? = null,
+        val daily: DailyCardState = DailyCardState.Locked,
+    ) : HomeState
     data object Offline : HomeState
     data class Error(val error: AppError) : HomeState
 }
@@ -33,13 +41,30 @@ class HomeLoader(private val sources: AppSources) {
         if (shown !is HomeState.Ready) _state.value = HomeState.Loading
         _state.value = try {
             val (config, profile, guest) = sources.withSession { Triple(config(), profile(), isGuest()) }
-            HomeState.Ready(progressFor(profile, config.levels), guest, profile.nickname)
+            HomeState.Ready(progressFor(profile, config.levels), guest, profile.nickname, if (guest) DailyCardState.Locked else dailyCard())
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
             if (quiet && shown is HomeState.Ready) return
             _events.trySend(error.toEvent())
             if (error == AppError.Offline) HomeState.Offline else HomeState.Error(error)
         }
+    }
+
+    /** Re-reads only the word-of-the-day card (Home shown again, app back to the foreground, 00:00 BRT). */
+    suspend fun refreshDaily() {
+        val shown = _state.value
+        if (shown !is HomeState.Ready || shown.isGuest) return
+        val card = dailyCard()
+        val now = _state.value // a full load may have replaced it meanwhile (account change)
+        if (now is HomeState.Ready && !now.isGuest) _state.value = now.copy(daily = card)
+    }
+
+    /** A `daily_status` failure never fails Home (Review Focus 1): the card offers a retry instead. */
+    private suspend fun dailyCard(): DailyCardState = try {
+        sources.dailyStatus().also { ForcaLog.event("daily", it.state) }.toCard()
+    } catch (t: Throwable) {
+        classify(t) // rethrows cancellation
+        DailyCardState.Failed
     }
 }
 

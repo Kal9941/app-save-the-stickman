@@ -198,4 +198,71 @@ class GameControllerTest {
         assertEquals(2, games.starts)
         assertFalse(c.state.value.pendingHint)
     }
+
+    /** Daily side of [DailyGameSource]: counts `start_daily` calls. */
+    private class FakeDaily(private val answer: Any) : com.kal9941.forca.shared.daily.DailySource {
+        var starts = 0
+        override suspend fun start(): GameState { starts++; return (answer as? Throwable)?.let { throw it } ?: answer as GameState }
+        override suspend fun status() = error("not used")
+    }
+
+    @Test
+    fun dailyStartUsesStartDaily() = runTest {
+        val games = FakeGames(inProgress)
+        val daily = FakeDaily(state(GameFixtures.dailyInProgress()))
+        val c = GameController(Sources, com.kal9941.forca.shared.daily.DailyGameSource(games, daily)).also { it.start() }
+        assertEquals(1, daily.starts)
+        assertEquals(0, games.starts)
+        assertTrue(c.state.value.game!!.isDaily)
+    }
+
+    @Test
+    fun guessOnExpiredDailyEmitsDailyExpired() = runTest {
+        val games = FakeGames(state(GameFixtures.dailyInProgress())).apply { guessAnswers += AppError.Contract("JF011") }
+        val c = started(games)
+        c.guess('L')
+        assertEquals(GameEvent.DailyExpired, c.events.tryReceive().getOrNull())
+        assertEquals(0, games.gets)
+        assertNull(c.state.value.pendingLetter)
+        assertNull(c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun hintOnExpiredDailyEmitsDailyExpired() = runTest {
+        val games = FakeGames(state(GameFixtures.dailyInProgress())).apply { hintAnswers += AppError.Contract("JF011") }
+        val c = started(games)
+        c.requestHint()
+        c.confirmHint()
+        assertEquals(GameEvent.DailyExpired, c.events.tryReceive().getOrNull())
+        assertEquals(0, games.gets)
+        assertFalse(c.state.value.pendingHint)
+    }
+
+    @Test
+    fun startAsGuestEmitsLoginRequired() = runTest {
+        val c = started(FakeGames(AppError.Contract("JF015")))
+        assertEquals(GameEvent.LoginRequired, c.events.tryReceive().getOrNull())
+        assertNull(c.state.value.game)
+    }
+
+    @Test
+    fun finishedDailyOnStartEmitsFinished() = runTest {
+        val done = state(GameFixtures.dailyWon)
+        val c = started(FakeGames(done))
+        assertEquals(done, c.state.value.game)
+        assertEquals(GameEvent.Finished(done), c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun movesAfterDailyExpiredAreIgnored() = runTest {
+        val games = FakeGames(state(GameFixtures.dailyInProgress())).apply { guessAnswers += AppError.Contract("JF011") }
+        val c = started(games)
+        c.guess('L')
+        assertEquals(GameEvent.DailyExpired, c.events.tryReceive().getOrNull())
+        c.guess('Z') // a fast second tap during the exit animation: no call, no second event (no double pop)
+        c.requestHint()
+        assertEquals(listOf('L'), games.guesses)
+        assertFalse(c.state.value.hintDialog)
+        assertNull(c.events.tryReceive().getOrNull())
+    }
 }

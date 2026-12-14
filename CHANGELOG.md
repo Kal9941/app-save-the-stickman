@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.3.0.1 · 2026-12-14 · code 3
+- R2 plan 3: word of the day — Home card (locked for guests, play, continue, done with position, unavailable, retry), the daily game on the Game screen with the "Palavra do dia · ×2" badge, daily Result with the ×2 row, today's position and "Ver ranking", nickname prompt on a win without one, "A palavra do dia acabou" at the day turn; the card is re-read when Home comes back.
+
 ## 0.2.0.1 · 2026-12-14 · code 2
 - R2 plan 1: dev QA login, Google sign-in (link keeps the guest progress, D-34 switch), sign-out, Settings screen with dark mode and the account.
 - R2 plan 2: nickname (Settings row, Home footer, Ranking), Ranking Diário/Geral with the pinned own row, guest login dialog; Home "Ver ranking" beside "Ver pontos".

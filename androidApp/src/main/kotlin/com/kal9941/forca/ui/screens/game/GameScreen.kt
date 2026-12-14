@@ -36,6 +36,7 @@ import com.kal9941.forca.ui.components.StandardDialog
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.GameDims
 import com.kal9941.forca.ui.theme.Spacing
+import com.kal9941.forca.ui.components.DailyBadge
 
 /** The game (P0-02 artboard `Game`); renders [GameViewState], never computes game rules. */
 @Composable
@@ -64,6 +65,7 @@ fun GameScreen(
                 }
             }
             val game = view.game
+            if (game?.isDaily == true) DailyBadge("game_text_daily_badge", Modifier.align(Alignment.CenterHorizontally))
             if (game == null) {
                 LoadingSection("game_loading")
             } else {

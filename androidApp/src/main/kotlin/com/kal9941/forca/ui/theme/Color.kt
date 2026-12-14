@@ -17,6 +17,8 @@ val Surface = Color(0xFFFFFFFF)
 val Track = Color(0xFFE6EAF3)
 val Primary = Color(0xFF2F5BD3)
 val Points = Color(0xFFA2480A)
+/** Word-of-the-day highlight (R2 artboards 15/16): warm tint behind the ×2 card and badge. */
+val DailyContainer = Color(0xFFFFF4E8)
 val Success = Color(0xFF1E7B4C)
 val Error = Color(0xFFB3261E)
 val CurrentTint = Color(0xFFEAF0FF)

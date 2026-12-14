@@ -158,3 +158,11 @@ Open `F-004`..`F-007` right after this spec is approved, so the db can work in p
 
 - **Operator:** Google Cloud OAuth Web client + Android client (`com.kal9941.forca.dev`, debug SHA-1); Google provider and its client id on Supabase `dev`; fill `forca.dev.googleWebClientId` in `secrets.properties`.
 - **Db:** cleanup policy for abandoned anonymous users after a D-34 switch (its call).
+
+## 14. Plan 3 addendum — word of the day (approved by the operator, 2026-12-14)
+
+- **Approaches considered:** (a) reuse `GameRoute`/`ResultRoute` with a `daily` argument and let `GameState.kind` drive the variant — **chosen**: one game screen, one result screen, no duplicated controller; (b) separate `DailyGameRoute`/`DailyResultRoute` — duplicates screens for a badge and two rows; (c) a daily-only controller — contradicts §6.5 ("the R1 `GameController` plays it unchanged").
+- **Fifth card state `unavailable`** (db `daily_status`, not in §5): card disabled with "Sem palavra do dia hoje" *(agent's call)*.
+- **Daily result:** no "Próxima palavra"; primary "Ver ranking", secondary "Voltar ao início"; a Signed player without a nickname gets the nickname dialog on arrival (§6.4 b); a level-up goes through Level up first, as R1.
+- **Day turn (`JF011`):** notice "A palavra do dia acabou. Amanhã tem outra." and back to Home; the card is re-read on every Home resume.
+- **Delivery:** version 0.3.0.1 (`[R-VERSION]`, new feature); installed and checked on the operator's phone (flow exception 2026-12-14); commit only with the operator's approval (`[R-COMMITOK]`).

@@ -1,0 +1,166 @@
+package com.kal9941.forca.ui.screens.home
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.kal9941.forca.R
+import com.kal9941.forca.shared.daily.DailyCardState
+import com.kal9941.forca.ui.components.SecondaryButton
+import com.kal9941.forca.ui.components.TextButtonStd
+import com.kal9941.forca.ui.theme.Buttons
+import com.kal9941.forca.ui.theme.ForcaThemeExt
+import com.kal9941.forca.ui.theme.Spacing
+
+/**
+ * Word-of-the-day card on Home (R2 artboard 15, spec §14). The whole card is one clickable node carrying
+ * `home_card_daily` ([R-SELECTOR] §8: never a tagged child under a same-size clickable sibling); the state
+ * line is `home_text_daily_state`. [onTap] follows [dailyTap]; [onRetry] only for [DailyCardState.Failed].
+ */
+@Composable
+fun DailyCard(state: DailyCardState, onTap: () -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    when (state) {
+        DailyCardState.Locked -> LockedCard(onTap, modifier)
+        DailyCardState.Available -> HighlightCard(onTap, modifier, stringResource(R.string.daily_available_body)) {
+            SecondaryButton(stringResource(R.string.daily_play), onTap, "home_button_daily", Modifier.width(ActionWidth))
+        }
+        is DailyCardState.InProgress -> HighlightCard(
+            onTap, modifier,
+            pluralStringResource(R.plurals.daily_in_progress_body, state.errorsLeft, state.errorsLeft),
+        ) {
+            SecondaryButton(stringResource(R.string.daily_continue), onTap, "home_button_daily", Modifier.width(ActionWidth))
+        }
+        is DailyCardState.Done -> DoneCard(state, onTap, modifier)
+        DailyCardState.Unavailable -> PlainCard(null, modifier) {
+            Lines(stringResource(R.string.daily_title), stringResource(R.string.daily_unavailable_body))
+        }
+        DailyCardState.Failed -> PlainCard(null, modifier) {
+            Column(Modifier.weight(1f)) {
+                Lines(stringResource(R.string.daily_title), stringResource(R.string.daily_failed_body))
+                TextButtonStd(stringResource(R.string.retry), onRetry, "home_button_daily_retry")
+            }
+        }
+    }
+}
+
+private val ActionWidth = 132.dp
+
+@Composable
+private fun LockedCard(onTap: () -> Unit, modifier: Modifier) {
+    val dash = ForcaThemeExt.colors.muted
+    val shape = RoundedCornerShape(Buttons.cardRadius)
+    Surface(
+        onClick = onTap,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val w = Buttons.border.toPx()
+                drawRoundRect(
+                    color = dash,
+                    cornerRadius = CornerRadius(Buttons.cardRadius.toPx()),
+                    style = Stroke(width = w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+                )
+            }
+            .testTag("home_card_daily"),
+    ) {
+        CardRow {
+            Icon(Icons.Filled.Lock, contentDescription = null, tint = dash, modifier = Modifier.size(28.dp))
+            Lines(stringResource(R.string.daily_locked_title), stringResource(R.string.daily_locked_body))
+        }
+    }
+}
+
+@Composable
+private fun HighlightCard(onTap: () -> Unit, modifier: Modifier, body: String, action: @Composable () -> Unit) {
+    Surface(
+        onClick = onTap,
+        shape = RoundedCornerShape(Buttons.cardRadius),
+        color = ForcaThemeExt.colors.dailyContainer,
+        border = BorderStroke(Buttons.border, ForcaThemeExt.colors.points),
+        modifier = modifier.fillMaxWidth().testTag("home_card_daily"),
+    ) {
+        CardRow {
+            Column(Modifier.weight(1f)) { Lines(stringResource(R.string.daily_title), body) }
+            action()
+        }
+    }
+}
+
+@Composable
+private fun DoneCard(state: DailyCardState.Done, onTap: () -> Unit, modifier: Modifier) {
+    PlainCard(onTap, modifier) {
+        if (state.position != null) {
+            Text(
+                stringResource(R.string.daily_position, state.position!!),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("home_text_daily_position"),
+            )
+        }
+        val body = when {
+            !state.won -> stringResource(R.string.daily_done_lost_body, state.word)
+            state.position == null -> stringResource(R.string.daily_done_body, state.word, state.points) +
+                "\n" + stringResource(R.string.daily_done_no_nickname)
+            else -> stringResource(R.string.daily_done_body, state.word, state.points)
+        }
+        Column(Modifier.weight(1f)) { Lines(stringResource(R.string.daily_done_title), body) }
+    }
+}
+
+/** White card with a light border; clickable only when [onTap] is set. */
+@Composable
+private fun PlainCard(onTap: (() -> Unit)?, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+    val shape = RoundedCornerShape(Buttons.cardRadius)
+    val border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outlineVariant)
+    val m = modifier.fillMaxWidth().testTag("home_card_daily")
+    if (onTap != null) {
+        Surface(onClick = onTap, shape = shape, color = MaterialTheme.colorScheme.surface, border = border, modifier = m) { CardRow(content) }
+    } else {
+        Surface(shape = shape, color = MaterialTheme.colorScheme.surface, border = border, modifier = m) { CardRow(content) }
+    }
+}
+
+@Composable
+private fun CardRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        Modifier.heightIn(min = 64.dp).padding(horizontal = Spacing.md, vertical = Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        content = content,
+    )
+}
+
+@Composable
+private fun Lines(title: String, body: String, bodyColor: Color = ForcaThemeExt.colors.muted) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("home_text_daily_title"))
+        Text(body, style = MaterialTheme.typography.bodySmall, color = bodyColor, modifier = Modifier.testTag("home_text_daily_state"))
+    }
+}

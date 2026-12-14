@@ -4,6 +4,8 @@ import com.kal9941.forca.shared.auth.SessionState
 import com.kal9941.forca.shared.config.ConfigFixtures
 import com.kal9941.forca.shared.config.GameConfig
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.daily.DailyCardState
+import com.kal9941.forca.shared.daily.DailyStatus
 import com.kal9941.forca.shared.profile.Profile
 import com.kal9941.forca.shared.profile.levelProgress
 import kotlinx.coroutines.test.runTest
@@ -17,8 +19,13 @@ class HomeLoaderTest {
         var session: SessionState = SessionState.Ready,
         var config: () -> GameConfig = { ConfigFixtures.config },
         var profile: () -> Profile = { Profile(140, 2) },
+        var guest: Boolean = true,
+        var daily: () -> DailyStatus = { error("daily_status must not be called") },
     ) : AppSources {
         var invalidations = 0
+        var dailyCalls = 0
+        override suspend fun isGuest() = guest
+        override suspend fun dailyStatus(): DailyStatus { dailyCalls++; return daily.invoke() }
         override suspend fun ensureSession() = session
         override suspend fun invalidateSession() { invalidations++ }
         override suspend fun config() = config.invoke()
@@ -133,5 +140,52 @@ class HomeLoaderTest {
         loader.load(quiet = true)
         assertEquals(ready, loader.state.value)
         assertEquals(null, loader.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun guestGetsLockedCardWithoutCallingDailyStatus() = runTest {
+        val sources = Sources()
+        val loader = HomeLoader(sources)
+        loader.load()
+        assertEquals(DailyCardState.Locked, (loader.state.value as HomeState.Ready).daily)
+        assertEquals(0, sources.dailyCalls)
+    }
+
+    @Test
+    fun signedGetsCardFromDailyStatus() = runTest {
+        val loader = HomeLoader(Sources(guest = false, daily = { DailyStatus("done", 9, 4, true, 52, 3, "LIMÃO") }))
+        loader.load()
+        assertEquals(DailyCardState.Done(true, "LIMÃO", 52, 3), (loader.state.value as HomeState.Ready).daily)
+    }
+
+    @Test
+    fun dailyFailureKeepsHomeReadyWithFailedCard() = runTest {
+        val loader = HomeLoader(Sources(guest = false, daily = { throw AppError.Offline }))
+        loader.load()
+        assertEquals(DailyCardState.Failed, (loader.state.value as HomeState.Ready).daily)
+        assertNull(loader.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun refreshDailyUpdatesOnlyTheCard() = runTest {
+        var status = DailyStatus("available")
+        val sources = Sources(guest = false, daily = { status })
+        val loader = HomeLoader(sources)
+        loader.load()
+        val before = loader.state.value as HomeState.Ready
+        status = DailyStatus("in_progress", 9, 3)
+        loader.refreshDaily()
+        assertEquals(before.copy(daily = DailyCardState.InProgress(3)), loader.state.value)
+        assertEquals(2, sources.dailyCalls)
+    }
+
+    @Test
+    fun refreshDailyAsGuestDoesNothing() = runTest {
+        val sources = Sources()
+        val loader = HomeLoader(sources)
+        loader.load()
+        loader.refreshDaily()
+        assertEquals(0, sources.dailyCalls)
+        assertEquals(DailyCardState.Locked, (loader.state.value as HomeState.Ready).daily)
     }
 }

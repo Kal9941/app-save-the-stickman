@@ -16,6 +16,28 @@
     <string name="home_choose_nickname">Escolha seu apelido</string>
     <string name="home_ranking">Ver ranking</string>
     <string name="home_points_short">Ver pontos</string>
+    <string name="daily_title">Palavra do dia · ×2</string>
+    <string name="daily_locked_title">Palavra do dia · pontos em dobro</string>
+    <string name="daily_locked_body">Entre com Google para jogar e aparecer no ranking.</string>
+    <string name="daily_available_body">Uma tentativa. Troca à meia-noite.</string>
+    <plurals name="daily_in_progress_body">
+        <item quantity="one">%1$d erro restante. Vale até a meia-noite.</item>
+        <item quantity="other">%1$d erros restantes. Vale até a meia-noite.</item>
+    </plurals>
+    <string name="daily_play">Jogar agora</string>
+    <string name="daily_continue">Continuar</string>
+    <string name="daily_done_title">Palavra do dia feita</string>
+    <string name="daily_done_body">%1$s · +%2$d pts. Volta à meia-noite.</string>
+    <string name="daily_done_lost_body">%1$s · não pontuou. Volta à meia-noite.</string>
+    <string name="daily_done_no_nickname">Escolha um apelido para entrar no ranking de hoje</string>
+    <string name="daily_unavailable_body">Sem palavra do dia hoje. Volta à meia-noite.</string>
+    <string name="daily_failed_body">Não deu pra carregar a palavra do dia.</string>
+    <string name="daily_position">%1$dº</string>
+    <string name="result_daily_multiplier">Palavra do dia</string>
+    <string name="result_daily_multiplier_value">×%1$d</string>
+    <string name="result_daily_position">no ranking de hoje. A próxima palavra chega à meia-noite.</string>
+    <string name="result_daily_not_scored">Você não pontuou hoje. A próxima palavra chega à meia-noite.</string>
+    <string name="notice_daily_expired">A palavra do dia acabou. Amanhã tem outra.</string>
     <!-- Ranking (R2 artboards 17/18) -->
     <string name="ranking_title">Ranking</string>
     <string name="ranking_tab_daily">Diário</string>

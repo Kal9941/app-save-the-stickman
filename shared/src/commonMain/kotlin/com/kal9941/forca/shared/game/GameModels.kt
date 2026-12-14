@@ -18,11 +18,25 @@ enum class Difficulty {
     @SerialName("hard") Hard,
 }
 
+/** Normal game or the word of the day (F-006); R1 states carry no `kind` → normal. */
+@Serializable
+enum class GameKind {
+    @SerialName("normal") Normal,
+    @SerialName("daily") Daily,
+}
+
 @Serializable
 data class GuessedLetter(val letter: String, val hit: Boolean)
 
 @Serializable
-data class Breakdown(val base: Int, val errorBonus: Int, val hintPenalty: Int, val total: Int)
+data class Breakdown(
+    val base: Int,
+    val errorBonus: Int,
+    val hintPenalty: Int,
+    val total: Int,
+    /** Daily games only (×2 from `game_rules`); [total] already includes it — the client never multiplies. */
+    val dailyMultiplier: Int? = null,
+)
 
 /** Profile after the finishing call (and `get_game`); `leveledUp` only from the call that ended the game. */
 @Serializable
@@ -37,6 +51,7 @@ data class PostGameProfile(
 @Serializable
 data class GameState(
     val gameId: Long,
+    val kind: GameKind = GameKind.Normal,
     val status: GameStatus,
     val masked: String,
     val category: String,
@@ -53,4 +68,5 @@ data class GameState(
     val resumed: Boolean = false,
 ) {
     val finished: Boolean get() = status != GameStatus.InProgress
+    val isDaily: Boolean get() = kind == GameKind.Daily
 }

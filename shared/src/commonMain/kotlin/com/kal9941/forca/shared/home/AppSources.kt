@@ -5,6 +5,8 @@ import com.kal9941.forca.shared.auth.SessionState
 import com.kal9941.forca.shared.config.ConfigRepository
 import com.kal9941.forca.shared.config.GameConfig
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.daily.DailySource
+import com.kal9941.forca.shared.daily.DailyStatus
 import com.kal9941.forca.shared.profile.Profile
 import com.kal9941.forca.shared.profile.ProfileRepository
 
@@ -17,18 +19,23 @@ interface AppSources {
 
     /** True for an anonymous guest (Home/Points show the guest variant). */
     suspend fun isGuest(): Boolean = true
+
+    /** `daily_status()` for the Home card; only for a signed-in player (a guest gets `JF015`). */
+    suspend fun dailyStatus(): DailyStatus = throw UnsupportedOperationException("daily_status not wired")
 }
 
 class RepositoryAppSources(
     private val session: GuestSession,
     private val config: ConfigRepository,
     private val profile: ProfileRepository,
+    private val daily: DailySource? = null,
 ) : AppSources {
     override suspend fun ensureSession() = session.ensure()
     override suspend fun invalidateSession() = session.invalidate()
     override suspend fun config() = config.load()
     override suspend fun profile() = profile.mine()
     override suspend fun isGuest() = session.isGuest()
+    override suspend fun dailyStatus() = daily?.status() ?: super.dailyStatus()
 }
 
 /** One-shot outcome of a failed load, consumed once by navigation/notices (never replayed by state). */

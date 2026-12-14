@@ -3,11 +3,11 @@
 > **Updated:** 2026-12-14 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R1 core — **closed 2026-12-13, 7 of 7 items** (R1-01..R1-07; R1-08 moved into R5 by D-33: Play publication is the very last release, everything on `dev` until then). Plans 1, 2 and 3 closed (`docs/superpowers/plans/2026-12-1{1,2,3}-r1-plan-*.md`). `T-001` (guest scenarios) **passed** on the suite 2026-12-13 with APK `T-001_20261213-1922.apk` (11 scenarios, operator's phone).
-- **Resume here:** R2-01, R2-02 and R2-04 done (plans 1 and 2; 2026-12-14). Next: R2 plan 3 word of the day (`R2-03`: `start_daily`/`daily_status`, Home card, daily result, nickname prompts on the daily result). Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there until told otherwise. Play publication only in R5.
-- **8 screens · 174 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite) · `T-003` passed (QA login; suite scenarios 4.1–4.4 + R1 regression green) · `T-004` blocked partially (Google UI: items 1, 2, 5 passed; Google link and D-34 kept manual by the operator — need a Google test user and a deterministic way to give a guest points) · `T-005` open (Settings screen; APK `T-005_20261214-0020.apk`, also installed on the operator's phone by exception) · `T-006` open (Google sheet log line; APK `T-006_20261214-0023.apk`).
-- **Repository:** branch `master`, last commit `2b69ac3`, remote `origin` (GitHub); `[R-PUSH]` active.
+- **Current release:** R2 accounts and rankings — **closed 2026-12-14, 4 of 4 items** (R2-01..R2-04, plans 1–3, all on `dev`, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
+- **Resume here:** R2 closed with plan 3 (word of the day), app version **0.3.0.1** (`[R-VERSION]`, `CHANGELOG.md`), uncommitted until the operator approves (`[R-COMMITOK]`). Next: R3-01 offline practice, after the operator asks. Waiting on the suite: `T-007`/`T-008`. Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there. Play publication only in R5.
+- **8 screens · 207 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite) · `T-003` passed (QA login; suite scenarios 4.1–4.4 + R1 regression green) · `T-004` blocked partially (Google UI: items 1, 2, 5 passed; Google link and D-34 kept manual by the operator — need a Google test user and a deterministic way to give a guest points) · `T-005` passed (Settings) · `T-006` passed (Google sheet log line) · `T-007` in triage on the suite (R2 plan 2; ranking 6.1–6.3 green, 4.10 red — the APK lacked the nickname "Salvar") · `T-008` open (0.2.0.1: Salvar fix, version, review minors, Google login retest without D-34, QA nickname `qa_teste`; APK `T-008_20261214-0210.apk`).
+- **Repository:** branch `master`, last commit `7f0d9a4`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
 
@@ -18,7 +18,6 @@
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
-| R2-03 | Word of the day | One attempt/day, double points, turns at 00:00 BRT, login only | §8 |
 | R3-01 | Offline practice mode | Local word pack, no score, no ranking | §8 |
 | R4-01 | Engagement | Streak, weekly ranking; ads decision revisited | §8 |
 | R5-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
@@ -64,7 +63,7 @@
 ### R2 — Accounts and rankings (dev only, D-33)
 - [x] Google login (`R2-01`) — 2026-12-14: plan 1 delivered (QA login, Google link/switch, D-34, sign-out) + Settings screen; see `LOGS.md` §2
 - [x] Nickname (`R2-02`) · Rankings (`R2-04`) — 2026-12-14: plan 2 delivered (nickname dialog in Settings/Home/Ranking, Ranking Diário/Geral, guest login dialog; `B-006` `set_nickname`/`get_ranking` adopted); see `LOGS.md` §2
-- [ ] Word of the day (`R2-03`) — plan 3
+- [x] Word of the day (`R2-03`) — 2026-12-14: plan 3 delivered (Home card, daily game with the ×2 badge, daily Result with position, `JF011` day turn; `B-006` done), version 0.3.0.1, checked on the operator's phone; see `LOGS.md` §2
 
 ### R3 — Offline practice
 - [ ] Offline practice mode (`R3-01`)
@@ -111,7 +110,7 @@
 - **Type:** contract (new RPCs + additive fields)
 - **Request:** live on `dev`, contract in `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8: `set_nickname(p_nickname)` → `{totalPoints, level, wordsSolved, nickname}`; `start_daily()` → `GameState` + `resumed`; `daily_status()` → `{state, gameId, errorsLeft, won, points, position, word}` (`state`: `available`/`unavailable`/`in_progress`/`done`; `unavailable` = no word of the day left in the pool, show the card without a play button); `get_ranking(p_kind, p_limit default 50)` → `{rows, me}`. `profiles.nickname` and `profiles.has_open_game` in the own-row select. `GameState` gains `kind` (`normal`/`daily`); daily `breakdown` gains `dailyMultiplier` (`total` already ×2). `start_or_resume_game` never returns a daily game.
 - **New codes:** `JF011` daily expired (guess/hint on a past day's game; `daily_status`/`get_game` then show it lost) · `JF012` nickname invalid · `JF013` taken · `JF014` not allowed · `JF015` login required (guest) · `JF016` invalid ranking argument. The word of the day never comes up again in normal games. Google provider + manual linking are on in `dev` (operator, 2026-12-13; `F-004` done); `identity_already_exists` is Supabase's standard error. Manual linking confirmed on by the operator.
-- **Status:** in progress — 2026-12-13: `has_open_game` adopted in the profile select (R2 plan 1, MockEngine test; phone: `select profiles -> 200`); `kind`/`dailyMultiplier`, `set_nickname`, `get_ranking`, `start_daily`/`daily_status` and `JF011`–`JF016` adopted by R2 plans 2 (nickname + rankings) and 3 (word of the day). Becomes `done` with plan 3.
+- **Status:** done on 2026-12-14 (LOGS.md §2) — `has_open_game` (plan 1), `set_nickname`/`get_ranking` (plan 2), `start_daily`/`daily_status`, `kind`, `dailyMultiplier`, `JF011`, `JF015` (plan 3) adopted; checked on the operator's phone. No `T-NNN`: flow exception 2026-12-14 (operator).
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`.
@@ -218,9 +217,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 
 #### R2-02 Nickname
 - D-23.
-
-#### R2-03 Word of the day
-- D-20; RPCs `start_daily` and resume.
 
 #### R2-04 Rankings
 - D-22; Q-02.

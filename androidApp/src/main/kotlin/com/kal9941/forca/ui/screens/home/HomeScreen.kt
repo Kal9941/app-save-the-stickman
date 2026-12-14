@@ -2,6 +2,10 @@ package com.kal9941.forca.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -28,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.kal9941.forca.R
+import com.kal9941.forca.shared.daily.DailyCardState
 import com.kal9941.forca.shared.profile.LevelProgress
 import com.kal9941.forca.ui.components.GoogleButton
 import com.kal9941.forca.ui.components.HangmanFigure
@@ -60,13 +65,20 @@ fun HomeScreen(
     nickname: String? = null,
     onNickname: () -> Unit = {},
     onRanking: () -> Unit = {},
+    daily: DailyCardState? = null,
+    onDaily: () -> Unit = {},
+    onDailyRetry: () -> Unit = {},
 ) {
     RuledPaper {
         Box(Modifier.fillMaxSize()) {
+            // scrolls on short screens or large fonts (the daily card made Home taller); on a tall screen the
+            // min height keeps the buttons at the bottom through the weighted spacer
+            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
                 Modifier
-                    .fillMaxSize()
-                    .safeDrawingPadding()
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
                     .padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.xxl, bottom = Spacing.xxl),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xl),
             ) {
@@ -90,6 +102,9 @@ fun HomeScreen(
                     progress != null -> ProgressCard(progress, "home")
                     failed -> TextButtonStd(stringResource(R.string.retry), onRetry, "home_button_retry", Modifier.fillMaxWidth())
                     else -> LoadingSection("home_loading")
+                }
+                if (daily != null && progress != null) {
+                    DailyCard(daily, onTap = { if (!googleBusy) onDaily() }, onRetry = onDailyRetry)
                 }
                 Spacer(Modifier.weight(1f))
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -126,6 +141,7 @@ fun HomeScreen(
                         Modifier.fillMaxWidth(),
                     )
                 }
+            }
             }
             IconButton(
                 onClick = { if (!googleBusy) onSettings() },

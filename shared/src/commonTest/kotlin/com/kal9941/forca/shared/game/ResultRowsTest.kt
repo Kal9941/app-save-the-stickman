@@ -45,4 +45,28 @@ class ResultRowsTest {
         val noProfile = state(GameFixtures.won.substringBefore(""","profile"""") + "}")
         assertNull(resultSummary(noProfile, levels).progress)
     }
+
+    @Test
+    fun dailyWinSummaryCarriesMultiplier() {
+        val s = resultSummary(state(GameFixtures.dailyWon), levels)
+        assertTrue(s.daily)
+        assertEquals(2, s.multiplier)
+        assertEquals(52, s.total) // as returned: never multiplied on the client
+    }
+
+    @Test
+    fun normalSummaryHasNoMultiplier() {
+        val s = resultSummary(state(GameFixtures.won), levels)
+        assertFalse(s.daily)
+        assertNull(s.multiplier)
+    }
+
+    @Test
+    fun dailyLossSummary() {
+        val s = resultSummary(state(GameFixtures.dailyLost), levels)
+        assertTrue(s.daily)
+        assertFalse(s.won)
+        assertEquals(0, s.total)
+        assertEquals(2, s.multiplier)
+    }
 }

@@ -1,7 +1,12 @@
 package com.kal9941.forca.navigation
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.createSavedStateHandle
+import com.kal9941.forca.ui.screens.home.DailyTap
+import com.kal9941.forca.ui.screens.result.DailyResultViewModel
 import com.kal9941.forca.ui.screens.home.RankingTap
+import com.kal9941.forca.ui.screens.home.dailyTap
 import com.kal9941.forca.ui.screens.home.rankingTap
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,7 +73,8 @@ import kotlinx.serialization.Serializable
 
 /** [tab] `daily` | `overall` (spec §5 `RankingRoute(tab)`). */
 @Serializable data class RankingRoute(val tab: String = "daily")
-@Serializable data object GameRoute
+/** [daily] = the word of the day (`start_daily`, R2 plan 3); the screen is the same. */
+@Serializable data class GameRoute(val daily: Boolean = false)
 @Serializable data object ResultRoute
 @Serializable data object LevelUpRoute
 
@@ -78,6 +84,7 @@ import kotlinx.serialization.Serializable
 private const val FROM_HOME = "home"
 private const val FROM_POINTS = "points"
 private const val FROM_GAME = "game"
+private const val FROM_DAILY = "daily"
 
 /** App navigation; every transition comes from [Transitions] ([R-UISTD]). */
 @Composable
@@ -105,6 +112,8 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_HOME)
             // the entry leaves composition while away: runs again on return (and on rotation, which onLeft skips)
             LaunchedEffect(vm) { vm.onShown() }
+            // back from the background (e.g. after 00:00 BRT): the card is re-read without a restart
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshDaily() }
             val activity = LocalActivity.current
             DisposableEffect(vm) { onDispose { if (activity?.isChangingConfigurations != true) vm.onLeft() } }
             val qaErrorText = stringResource(R.string.error_qa_login)
@@ -119,7 +128,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     progress = (s as? HomeState.Ready)?.progress,
                     failed = s is HomeState.Error || s is HomeState.Offline,
                     onRetry = vm::reload,
-                    onPlay = { nav.navigate(GameRoute) { launchSingleTop = true } },
+                    onPlay = { nav.navigate(GameRoute()) { launchSingleTop = true } },
                     onPoints = { nav.navigate(PointsRoute) },
                     isGuest = (s as? HomeState.Ready)?.isGuest ?: true,
                     googleBusy = google.busy,
@@ -127,6 +136,15 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     onSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                     nickname = (s as? HomeState.Ready)?.nickname,
                     onNickname = { vm.nickname.open(null) },
+                    daily = (s as? HomeState.Ready)?.daily,
+                    onDaily = {
+                        when (dailyTap(s)) {
+                            DailyTap.Play -> nav.navigate(GameRoute(daily = true)) { launchSingleTop = true }
+                            DailyTap.Login -> askLogin = true
+                            DailyTap.None -> Unit
+                        }
+                    },
+                    onDailyRetry = vm::refreshDaily,
                     onRanking = {
                         when (rankingTap(s)) {
                             RankingTap.Open -> nav.navigate(RankingRoute()) { launchSingleTop = true }
@@ -217,10 +235,11 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_POINTS)
             PointsScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::reload)
         }
-        composable<GameRoute> {
-            val vm: GameViewModel = viewModel(factory = viewModelFactory { initializer { GameViewModel(container) } })
+        composable<GameRoute> { entry ->
+            val daily = entry.toRoute<GameRoute>().daily
+            val vm: GameViewModel = viewModel(factory = viewModelFactory { initializer { GameViewModel(container, daily) } })
             val view by vm.state.collectAsStateWithLifecycle()
-            ConsumeGameEvents(vm.events, nav, notices, container)
+            ConsumeGameEvents(vm.events, nav, notices, container, daily, entry.id)
             GameScreen(
                 view = view,
                 onKey = vm::guess,
@@ -244,18 +263,30 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val game = container.lastResult
             val levels = rememberLevels(container)
             if (game == null) { GoHome(nav); return@composable }
+            val dailyVm: DailyResultViewModel? = if (game.isDaily) {
+                viewModel(factory = viewModelFactory { initializer { DailyResultViewModel(container) } })
+            } else {
+                null
+            }
+            val place = dailyVm?.place?.collectAsStateWithLifecycle()?.value
             ResultScreen(
                 summary = resultSummary(game, levels),
-                onNext = { nav.navigate(GameRoute) { popUpTo<ResultRoute> { inclusive = true }; launchSingleTop = true } },
+                onNext = { nav.navigate(GameRoute()) { popUpTo<ResultRoute> { inclusive = true }; launchSingleTop = true } },
                 onHome = { nav.navigate(HomeRoute) { popUpTo<HomeRoute> { inclusive = true } } },
+                place = place,
+                // Result leaves the stack: back from Ranking goes Home, as from the Result itself
+                onRanking = { nav.navigate(RankingRoute(RankingKind.Daily.arg)) { popUpTo<HomeRoute>(); launchSingleTop = true } },
+                onNickname = { dailyVm?.nickname?.open(null) },
             )
+            dailyVm?.let { NicknameDialogHost(it.nickname, notices) }
         }
         composable<OfflineRoute> { entry ->
             val from = entry.toRoute<OfflineRoute>().from
             OfflineScreen(onRetry = {
                 val target: Any = when (from) {
                     FROM_POINTS -> PointsRoute
-                    FROM_GAME -> GameRoute
+                    FROM_GAME -> GameRoute()
+                    FROM_DAILY -> GameRoute(daily = true)
                     else -> HomeRoute
                 }
                 nav.navigate(target) { popUpTo<OfflineRoute> { inclusive = true }; launchSingleTop = true }
@@ -362,8 +393,13 @@ private fun ConsumeGameEvents(
     nav: NavHostController,
     notices: NoticeState,
     container: AppContainer,
+    daily: Boolean,
+    entryId: String,
 ) {
+    // pop only this Game entry, once: a late event during the exit animation must not pop Home (as Ranking, 7944ded)
+    val leave = { if (nav.currentBackStackEntry?.id == entryId) nav.popBackStack() }
     val resumed = stringResource(R.string.notice_resumed)
+    val expired = stringResource(R.string.notice_daily_expired)
     val letter = stringResource(R.string.error_letter)
     val hint = stringResource(R.string.error_hint)
     val start = stringResource(R.string.error_start)
@@ -372,7 +408,9 @@ private fun ConsumeGameEvents(
         for (event in events) {
             when (event) {
                 GameEvent.Resumed -> notices.info(resumed)
-                GameEvent.Offline -> nav.navigate(OfflineRoute(FROM_GAME)) {
+                GameEvent.DailyExpired -> { notices.info(expired); leave() }
+                GameEvent.LoginRequired -> leave()
+                GameEvent.Offline -> nav.navigate(OfflineRoute(if (daily) FROM_DAILY else FROM_GAME)) {
                     popUpTo<GameRoute> { inclusive = true }
                     launchSingleTop = true
                 }

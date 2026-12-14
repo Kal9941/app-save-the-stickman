@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.kal9941.forca.AppContainer
 import com.kal9941.forca.ui.screens.nickname.NicknameFlow
 import com.kal9941.forca.auth.GoogleFlow
+import com.kal9941.forca.shared.daily.DailyCardState
 import com.kal9941.forca.shared.home.HomeLoader
 import com.kal9941.forca.shared.home.HomeState
 import com.kal9941.forca.shared.home.LoadEvent
@@ -15,7 +16,7 @@ import kotlinx.coroutines.launch
 
 /** Thin: exposes [HomeLoader] state and one-shot events, forwards reloads; logic lives in `shared`. */
 class HomeViewModel(private val container: AppContainer) : ViewModel() {
-    private val loader = HomeLoader(RepositoryAppSources(container.session, container.config, container.profile))
+    private val loader = HomeLoader(RepositoryAppSources(container.session, container.config, container.profile, container.daily))
     val state: StateFlow<HomeState> = loader.state
     val events: ReceiveChannel<LoadEvent> = loader.events
 
@@ -46,6 +47,21 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun onShown() {
         if (returns.shown()) viewModelScope.launch { loader.load(quiet = true) }
     }
+
+    /** App back to the foreground, or the card's "Tentar de novo": re-reads only the daily card (00:00 BRT). */
+    fun refreshDaily() {
+        viewModelScope.launch { loader.refreshDaily() }
+    }
+}
+
+/** What a tap on the word-of-the-day card does (spec §6.5): login for a guest, the daily game when it can open. */
+enum class DailyTap { Login, Play, None }
+
+fun dailyTap(state: HomeState): DailyTap = when {
+    state !is HomeState.Ready -> DailyTap.None
+    state.isGuest -> DailyTap.Login
+    state.daily is DailyCardState.Available || state.daily is DailyCardState.InProgress || state.daily is DailyCardState.Done -> DailyTap.Play
+    else -> DailyTap.None
 }
 
 /** What "Ver ranking" does: only a known session decides (a failed Home offers nothing). */

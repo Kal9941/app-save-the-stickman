@@ -30,12 +30,15 @@ data class ForcaColors(
     val keyMissContainer: Color,
     val keyMissText: Color,
     val keyMissBorder: Color,
+    /** Word-of-the-day card and ×2 badge background; text on it uses [points]. */
+    val dailyContainer: Color,
 )
 
 private val LightForca = ForcaColors(
     Ruled, Muted, Points, Surface, Success, Surface, Track, CurrentTint, Ink,
     keyBorder = Ink, keyHitContainer = KeyHitContainer, keyHitText = KeyHitText, keyHitBorder = Success,
     keyMissContainer = KeyMissContainer, keyMissText = KeyMissText, keyMissBorder = KeyMissBorder,
+    dailyContainer = DailyContainer,
 )
 private val DarkForca = ForcaColors(
     RuledDark, MutedDark, PointsTextDark, PointsContainerDark, SuccessTextDark, SuccessContainerDark,
@@ -43,6 +46,7 @@ private val DarkForca = ForcaColors(
     keyBorder = OutlineDark, keyHitContainer = SuccessContainerDark, keyHitText = SuccessTextDark,
     keyHitBorder = SuccessBorderDark, keyMissContainer = KeyMissContainerDark, keyMissText = KeyMissTextDark,
     keyMissBorder = KeyMissBorderDark,
+    dailyContainer = PointsContainerDark,
 )
 
 val LocalForcaColors = staticCompositionLocalOf { LightForca }

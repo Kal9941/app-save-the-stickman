@@ -26,4 +26,21 @@ object GameFixtures {
         """"profile":{"totalPoints":164,"level":2,"leveledUp":false,"wordsSolved":23}""",
         """"profile":{"totalPoints":312,"level":3,"leveledUp":true,"wordsSolved":30}""",
     )
+
+    /** Daily game won (F-006): `kind` daily, `dailyMultiplier` 2, `total` already multiplied ((20 + 6 - 0) × 2). */
+    val dailyWon =
+        """{"gameId":9,"kind":"daily","status":"won","masked":"LIMÃO","category":"Fruta","difficulty":"medium","errorsLeft":4,""" +
+            """"maxErrors":5,"guessedLetters":[],"hintsShown":[],"hintsAvailable":3,"hintCost":5,"word":"LIMÃO",""" +
+            """"breakdown":{"base":20,"errorBonus":6,"hintPenalty":0,"dailyMultiplier":2,"total":52},""" +
+            """"profile":{"totalPoints":216,"level":2,"leveledUp":false,"wordsSolved":24}}"""
+
+    /** Daily game lost: zero breakdown, multiplier still present. */
+    val dailyLost =
+        """{"gameId":10,"kind":"daily","status":"lost","masked":"LIM_O","category":"Fruta","difficulty":"medium","errorsLeft":0,""" +
+            """"maxErrors":5,"guessedLetters":[],"hintsShown":[],"hintsAvailable":3,"hintCost":5,"word":"LIMÃO",""" +
+            """"breakdown":{"base":0,"errorBonus":0,"hintPenalty":0,"dailyMultiplier":2,"total":0},""" +
+            """"profile":{"totalPoints":164,"level":2,"leveledUp":false,"wordsSolved":23}}"""
+
+    /** Daily game in progress, as `start_daily` returns it. */
+    fun dailyInProgress(resumed: Boolean = false) = inProgress(resumed).replace("{\"gameId\":7,", "{\"gameId\":9,\"kind\":\"daily\",")
 }

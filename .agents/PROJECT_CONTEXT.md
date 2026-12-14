@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 174 | `shared/src/commonTest` 144 · `androidApp/src/test` 30 | static count (`[R-COUNT]`) |
-| **Total tests** | **174** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 207 | `shared/src/commonTest` 174 · `androidApp/src/test` 33 | static count (`[R-COUNT]`) |
+| **Total tests** | **207** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -77,6 +77,7 @@ app-jogo-forca/
 | `select level_config`, `game_rules` (single row), `difficulty_points` | `shared/config/ConfigRepository.load()` (cached per launch) | db `PROJECT_CONTEXT.md` §5/§7 · `B-001` |
 | `select profiles` (`total_points`, `level`, `words_solved`; RLS = own row) | `shared/profile/ProfileRepository.mine()` | db §5/§7 · `B-001` · `B-004` |
 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`) | db §8 · `F-001` done · `B-002` |
+| `start_daily`, `daily_status` (non-anonymous; `JF011` day turn, `JF015` guest) | `shared/daily/DailyRepository`; `DailyGameSource` (daily start, same moves through `GameController`), `HomeLoader` (card), `DailyResultViewModel` (position) | db §8 · `F-006` · `B-006` |
 
 ## 9. Supabase environments
 - Database repo: `bd-jogo-forca` (schema, RLS, RPCs, seed, test data for the suite). Proposed (`ROADMAP.md` P-05): `dev` project (development + Appium) and `prod` project; flavor `dev` → dev, `prod` → prod.
@@ -87,11 +88,11 @@ app-jogo-forca/
 ### 10.0 Index `[HOT]`
 | Screen · file | Tag prefix | Tags | Release | RPCs |
 |---|---|---|---|---|
-| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 19 | R1, R2 | `select profiles`, config tables |
+| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 25 | R1, R2 | `select profiles`, config tables, `daily_status` (card) |
 | Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 11 + 5 per level | R1 | same |
 | Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
-| Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 19 + 26 keys + 1 per hint | R1 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` |
-| Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 18 | R1 | — (post-game state in memory) |
+| Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 20 + 26 keys + 1 per hint | R1, R2 | `start_or_resume_game` or `start_daily` (`GameRoute(daily)`), `guess_letter`, `use_hint`, `get_game` |
+| Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 25 | R1, R2 | — (post-game state in memory); daily: `daily_status` (position), `set_nickname` |
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
@@ -122,6 +123,12 @@ app-jogo-forca/
 | `home_button_nickname` | button | signed in without a nickname: "Escolha seu apelido" → `nickname_dialog`; saved → footer shows the nickname |
 | `home_button_google` | button | "Entrar com Google" (guest only, after the first load; `home_button_google_loading` while the picker/server call runs) → Google sheet; outcomes: notice "Conta conectada." · `account_dialog` (D-34) · info "Nenhuma conta Google neste aparelho." · error "Não deu pra entrar com Google: tente de novo." |
 | `home_button_settings` | button | gear, top right (content description "Configurações") → Settings; ignored while Google sign-in runs |
+| `home_card_daily` | card | word of the day (R2 plan 3, after the progress card); one clickable node · guest: dashed + lock → `login_dialog` · available/in progress/done → daily Game (`start_daily`; done opens its Result) · unavailable: not clickable · failed: retry |
+| `home_text_daily_title` | text | "Palavra do dia · ×2" / "Palavra do dia · pontos em dobro" (guest) / "Palavra do dia feita" (done) |
+| `home_text_daily_state` | text | state line: "Uma tentativa. Troca à meia-noite." · "N erros restantes. Vale até a meia-noite." · "<PALAVRA> · +N pts. Volta à meia-noite." (+ nickname prompt when won without one) · "<PALAVRA> · não pontuou. …" · "Sem palavra do dia hoje. …" · "Não deu pra carregar a palavra do dia." |
+| `home_button_daily` | button | "Jogar agora" (available) / "Continuar" (in progress) → daily Game |
+| `home_text_daily_position` | text | done with a position: "Nº" (today's daily ranking) |
+| `home_button_daily_retry` | button | "Tentar de novo" when `daily_status` failed (Home itself stays loaded) |
 
 ### 10.2 Points (route `PointsRoute`)
 | Tag | Type | What it is / state exposed |
@@ -156,6 +163,7 @@ app-jogo-forca/
 | `game_button_back` | button | back to Home (the game stays in progress on the server and resumes) |
 | `game_text_title` | text | "Partida" |
 | `game_text_level` | text | "Nível N · P pts" |
+| `game_text_daily_badge` | text | daily game only (`GameRoute(daily = true)`, R2 plan 3): pill "Palavra do dia · ×2" under the header |
 | `game_loading` | progress | starting or resuming |
 | `game_text_category` | text | "Categoria: X" |
 | `game_image_hangman` | image | stickman, content description "Boneco com N partes restantes" (= errors left) |
@@ -183,6 +191,12 @@ app-jogo-forca/
 | `result_text_category`, `result_text_lose_note` | text | lose only |
 | `result_button_next` | button | "Próxima palavra" / "Tentar outra palavra" → new Game |
 | `result_button_home` | button | "Voltar ao início" |
+| `result_text_daily_badge` | text | daily Result only: pill "Palavra do dia · ×2" above the title |
+| `result_text_daily_multiplier` (+ `_label`) | text | daily win: row "Palavra do dia" · "×2" (`breakdown.dailyMultiplier`); the total is the server's, already multiplied |
+| `result_text_daily_position` | text | daily: "Nº no ranking de hoje…" (with the number beside it) · "Escolha um apelido para entrar no ranking de hoje" · "Você não pontuou hoje…" (lost); hidden if `daily_status` fails |
+| `result_text_daily_rank` | text | daily win with a position: "Nº" beside `result_text_daily_position` (today's daily ranking) |
+| `result_button_nickname` | button | daily win without a nickname: "Escolher apelido" → `nickname_dialog` (also opened once on arrival); saved → the position appears |
+| `result_button_ranking` | button | daily only, replaces `result_button_next`: "Ver ranking" → Ranking (Diário); back from there goes Home |
 
 ### 10.7 Level up (route `LevelUpRoute`, before Result when `leveledUp`)
 | Tag | Type | What it is / state exposed |
@@ -221,7 +235,7 @@ app-jogo-forca/
 | `settings_text_account_state` | text | "Conta Google conectada" |
 | `settings_button_nickname` / `settings_text_nickname` | button / text | signed in only (hidden when the profile cannot be read): row "Apelido" with the nickname, or "Escolha seu apelido" when none → `nickname_dialog` ("Trocar apelido", pre-filled); saved → the row shows it |
 | `settings_button_logout` | button | signed in only: "Sair da conta" (`settings_button_logout_loading` while signing out) → `logout_dialog` |
-| `settings_text_version` | text | "Salve o Boneco · versão 0.2.0.1" (`versionName`, 4 parts, from `version.properties`) |
+| `settings_text_version` | text | "Salve o Boneco · versão 0.3.0.1" (`versionName`, 4 parts, from `version.properties`) |
 
 ### 10.10 Nickname dialog (`StandardDialog` + `TextInput`, R2 artboard 19; from Settings, Home footer and Ranking)
 | Tag | Type | What it is / state exposed |

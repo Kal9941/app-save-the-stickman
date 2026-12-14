@@ -30,10 +30,25 @@ import com.kal9941.forca.ui.components.SecondaryButton
 import com.kal9941.forca.ui.components.StandardCard
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import com.kal9941.forca.shared.daily.DailyPlace
+import com.kal9941.forca.ui.components.DailyBadge
+import com.kal9941.forca.ui.components.TextButtonStd
+import com.kal9941.forca.ui.theme.Buttons
 
 /** Win and lose results (P0-02 artboards `Win`, `Lose`); numbers exactly as the server scored them. */
 @Composable
-fun ResultScreen(summary: ResultSummary, onNext: () -> Unit, onHome: () -> Unit) {
+fun ResultScreen(
+    summary: ResultSummary,
+    onNext: () -> Unit,
+    onHome: () -> Unit,
+    place: DailyPlace? = null,
+    onRanking: () -> Unit = {},
+    onNickname: () -> Unit = {},
+) {
     BackHandler(onBack = onHome)
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
@@ -41,6 +56,7 @@ fun ResultScreen(summary: ResultSummary, onNext: () -> Unit, onHome: () -> Unit)
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Spacer(Modifier.height(Spacing.xl))
+            if (summary.daily) DailyBadge("result_text_daily_badge", Modifier.align(Alignment.CenterHorizontally))
             Text(
                 stringResource(if (summary.won) R.string.result_win_title else R.string.result_lose_title),
                 style = MaterialTheme.typography.headlineLarge,
@@ -54,12 +70,18 @@ fun ResultScreen(summary: ResultSummary, onNext: () -> Unit, onHome: () -> Unit)
             )
             Text(summary.word, style = MaterialTheme.typography.displayMedium, modifier = Modifier.testTag("result_text_word"))
             if (summary.won) WinCard(summary) else LoseCard(summary)
+            if (summary.daily && place != null) PlaceCard(place, onNickname)
             Spacer(Modifier.weight(1f))
-            PrimaryButton(
-                stringResource(if (summary.won) R.string.result_next else R.string.result_retry),
-                onNext,
-                "result_button_next",
-            )
+            if (summary.daily) {
+                // one attempt per day: no "Próxima palavra"; the ranking of today is the next step (artboard 16)
+                PrimaryButton(stringResource(R.string.home_ranking), onRanking, "result_button_ranking")
+            } else {
+                PrimaryButton(
+                    stringResource(if (summary.won) R.string.result_next else R.string.result_retry),
+                    onNext,
+                    "result_button_next",
+                )
+            }
             SecondaryButton(stringResource(R.string.back_to_home), onHome, "result_button_home")
         }
     }
@@ -84,6 +106,13 @@ private fun WinCard(s: ResultSummary) {
                 pluralStringResource(R.plurals.hints_used, s.hintsUsed, s.hintsUsed),
                 stringResource(R.string.value_minus, s.hintPenalty),
                 "result_text_hints",
+            )
+        }
+        s.multiplier?.let { m ->
+            ScoreRow(
+                stringResource(R.string.result_daily_multiplier),
+                stringResource(R.string.result_daily_multiplier_value, m),
+                "result_text_daily_multiplier",
             )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -122,6 +151,45 @@ private fun LoseCard(s: ResultSummary) {
             modifier = Modifier.testTag("result_text_lose_note"),
         )
     }
+}
+
+/** Today's position (artboard 16): "Nº no ranking de hoje", the nickname prompt, or "não pontuou". */
+@Composable
+private fun PlaceCard(place: DailyPlace, onNickname: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(Buttons.cardRadius),
+        color = ForcaThemeExt.colors.currentTint,
+        border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.primary),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            when (place) {
+                is DailyPlace.Ranked -> {
+                    Text(
+                        stringResource(R.string.daily_position, place.position),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("result_text_daily_rank"),
+                    )
+                    PlaceText(stringResource(R.string.result_daily_position))
+                }
+                DailyPlace.NotScored -> PlaceText(stringResource(R.string.result_daily_not_scored))
+                DailyPlace.NeedsNickname -> Column(Modifier.weight(1f)) {
+                    PlaceText(stringResource(R.string.ranking_me_needs_nickname_daily))
+                    TextButtonStd(stringResource(R.string.ranking_choose_nickname), onNickname, "result_button_nickname")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("result_text_daily_position"))
 }
 
 @Composable

@@ -21,6 +21,8 @@ data class GameViewState(
     val pendingHint: Boolean = false,
     val hintDialog: Boolean = false,
     val loading: Boolean = true,
+    /** The daily game's day ended (`JF011`): terminal, every further move is ignored until the screen leaves. */
+    val expired: Boolean = false,
 )
 
 enum class GameAction { Start, Guess, Hint }
@@ -30,6 +32,12 @@ sealed interface GameEvent {
     data object Resumed : GameEvent
     data object Offline : GameEvent
     data object NoWord : GameEvent
+
+    /** The daily game belongs to a past BRT day (`JF011`): it counts as lost, back to Home. */
+    data object DailyExpired : GameEvent
+
+    /** A guest reached a login-only game (`JF015`, e.g. signed out elsewhere): back to Home. */
+    data object LoginRequired : GameEvent
     data class Failed(val action: GameAction) : GameEvent
     data class Finished(val game: GameState) : GameEvent
 }
@@ -56,7 +64,9 @@ class GameController(
         try {
             val (profile, game) = sources.withSession { profile() to games.start() }
             _state.update { GameViewState(game = game, profile = profile, loading = false) }
-            if (game.resumed) _events.trySend(GameEvent.Resumed)
+            // `start_daily` returns today's finished game as is (one attempt per day): straight to its result
+            if (game.finished) _events.trySend(GameEvent.Finished(game))
+            else if (game.resumed) _events.trySend(GameEvent.Resumed)
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
             _state.update { it.copy(loading = false) }
@@ -64,6 +74,7 @@ class GameController(
                 when {
                     error == AppError.Offline -> GameEvent.Offline
                     error.gameError() == GameError.NoWord -> GameEvent.NoWord
+                    error.gameError() == GameError.LoginRequired -> GameEvent.LoginRequired
                     else -> GameEvent.Failed(GameAction.Start)
                 }
             )
@@ -74,7 +85,7 @@ class GameController(
         val letter = key.uppercaseChar()
         val view = _state.value
         val game = view.game ?: return
-        if (game.finished || view.pendingLetter != null || view.pendingHint) return
+        if (game.finished || view.expired || view.pendingLetter != null || view.pendingHint) return
         if (letter !in 'A'..'Z' || game.guessedLetters.any { it.letter == letter.toString() }) return
         _state.value = view.copy(pendingLetter = letter) // before any suspension: a second tap sees it
         val next = act(game.gameId, GameAction.Guess) { games.guess(game.gameId, letter) }
@@ -85,7 +96,7 @@ class GameController(
     fun requestHint() {
         val view = _state.value
         val game = view.game ?: return
-        if (game.finished || game.hintsAvailable <= 0 || view.pendingLetter != null || view.pendingHint) return
+        if (game.finished || view.expired || game.hintsAvailable <= 0 || view.pendingLetter != null || view.pendingHint) return
         _state.value = view.copy(hintDialog = true)
     }
 
@@ -114,6 +125,11 @@ class GameController(
             if (error.gameError() == GameError.TooFast) return fail(action)
         }
         if (error == AppError.Offline) { _events.trySend(GameEvent.Offline); return null }
+        if (error.gameError() == GameError.DailyExpired) {
+            _state.update { it.copy(expired = true) } // one event only: a second tap must not pop the screen twice
+            _events.trySend(GameEvent.DailyExpired)
+            return null
+        }
         if (error == AppError.Unauthorized || error.gameError() in RESTART) {
             // session lost or the game is not the caller's: start/resume through withSession instead of looping the error
             start()

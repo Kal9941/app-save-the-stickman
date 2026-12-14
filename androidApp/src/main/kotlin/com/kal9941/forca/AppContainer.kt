@@ -7,6 +7,7 @@ import com.kal9941.forca.shared.auth.GuestSession
 import com.kal9941.forca.shared.auth.SupabaseAuthGateway
 import com.kal9941.forca.shared.config.ConfigRepository
 import com.kal9941.forca.shared.core.createSupabase
+import com.kal9941.forca.shared.daily.DailyRepository
 import com.kal9941.forca.shared.game.GameRepository
 import com.kal9941.forca.shared.game.GameState
 import com.kal9941.forca.shared.profile.NicknameEditor
@@ -29,6 +30,9 @@ class AppContainer(context: Context) {
     val account = AccountSession(auth, session) { profile.mine() }
     val games = GameRepository(supabase)
     val rankings = RankingRepository(supabase)
+
+    /** Word of the day (`start_daily`, `daily_status`; R2 plan 3). */
+    val daily = DailyRepository(supabase)
 
     /** "Modo escuro" from Settings, saved on this device; the app theme follows it. */
     val theme = ThemeSettings(PrefsSettingsStore(context))

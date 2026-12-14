@@ -22,3 +22,5 @@
 | `error_hint` | Não deu pra usar a dica: tente de novo. | error | `use_hint` failure, incl. `JF006` |
 | `error_start` | Não deu pra começar a partida: tente de novo. | error | `start_or_resume_game` failure (not offline, not `JF008`) |
 | `error_no_word` | Não deu pra começar: ainda não há palavras disponíveis. | error | `JF008` (no word in the pool) |
+| `notice_daily_expired` | A palavra do dia acabou. Amanhã tem outra. | info | daily game move after 00:00 BRT (`JF011`): back to Home, the game counts as lost |
+| `daily_failed_body` | Não deu pra carregar a palavra do dia. | card | Home word-of-the-day card when `daily_status` fails (Home stays loaded; "Tentar de novo" re-reads it) |
