@@ -7,7 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -30,7 +32,8 @@ class MainActivity : ComponentActivity() {
         val container = (application as ForcaApp).container
         if (savedInstanceState == null) qaCommand(intent)?.let(container.session::request)
         setContent {
-            ForcaTheme {
+            val dark by container.theme.darkMode.collectAsStateWithLifecycle()
+            ForcaTheme(darkTheme = dark) {
                 val notices = remember { NoticeState() }
                 // Automation ids reach the UiAutomator tree only with this switch at the root ([R-SELECTOR]).
                 Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {

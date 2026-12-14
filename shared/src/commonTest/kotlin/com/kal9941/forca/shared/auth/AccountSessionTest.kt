@@ -61,6 +61,21 @@ class AccountSessionTest {
         AccountSession(g, GuestSession(g)) { profile }
 
     @Test
+    fun switchGoogleSignsInWithoutLinking() = runTest {
+        val g = AccountGateway()
+        assertEquals(GoogleOutcome.Switched, account(g).switchGoogle(FakeTokenSource(t1)))
+        assertEquals(0, g.links)
+        assertEquals(t1, g.lastGoogleToken)
+    }
+
+    @Test
+    fun switchGoogleCancelledKeepsAccount() = runTest {
+        val g = AccountGateway()
+        assertEquals(GoogleOutcome.Cancelled, account(g).switchGoogle(FakeTokenSource(null)))
+        assertEquals(0, g.googleSignIns)
+    }
+
+    @Test
     fun linkSucceeds() = runTest {
         val g = AccountGateway()
         assertEquals(GoogleOutcome.Linked, account(g).startGoogle(FakeTokenSource(t1)))

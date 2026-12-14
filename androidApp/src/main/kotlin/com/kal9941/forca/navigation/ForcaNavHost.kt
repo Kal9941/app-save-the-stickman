@@ -40,12 +40,15 @@ import com.kal9941.forca.ui.screens.home.HomeViewModel
 import com.kal9941.forca.ui.screens.offline.OfflineScreen
 import com.kal9941.forca.ui.screens.points.PointsScreen
 import com.kal9941.forca.ui.screens.points.PointsViewModel
+import com.kal9941.forca.ui.screens.settings.SettingsScreen
+import com.kal9941.forca.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.serialization.Serializable
 
 @Serializable data object HomeRoute
 @Serializable data object PointsRoute
+@Serializable data object SettingsRoute
 @Serializable data object GameRoute
 @Serializable data object ResultRoute
 @Serializable data object LevelUpRoute
@@ -76,10 +79,9 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_HOME)
             val qaErrorText = stringResource(R.string.error_qa_login)
             LaunchedEffect(state) { if (state is HomeState.Ready) vm.takeQaError()?.let { notices.error(qaErrorText) } }
-            val google by vm.google.collectAsStateWithLifecycle()
-            val activity = LocalActivity.current
-            val tokens = remember(activity) { activity?.let { CredentialManagerTokenSource(it, BuildConfig.GOOGLE_WEB_CLIENT_ID) } }
-            ConsumeGoogleEvents(vm.googleEvents, notices)
+            val google by vm.google.ui.collectAsStateWithLifecycle()
+            val tokens = rememberGoogleTokens()
+            ConsumeGoogleEvents(vm.google.events, notices)
             when (val s = state) {
                 HomeState.Loading -> LoadingScreen("home_loading_screen")
                 else -> HomeScreen(
@@ -90,42 +92,51 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     onPoints = { nav.navigate(PointsRoute) },
                     isGuest = (s as? HomeState.Ready)?.isGuest ?: true,
                     googleBusy = google.busy,
-                    onGoogle = { tokens?.let(vm::startGoogle) },
+                    onGoogle = { tokens?.let(vm.google::start) },
+                    onSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                 )
             }
-            google.confirmPoints?.let { points ->
-                StandardDialog(
-                    tagPrefix = "account",
-                    title = stringResource(R.string.account_in_use_title),
-                    body = stringResource(R.string.account_in_use_body, points),
-                    confirmText = stringResource(R.string.account_in_use_confirm),
-                    cancelText = stringResource(R.string.account_in_use_cancel),
-                    confirmDanger = true,
-                    onConfirm = { tokens?.let(vm::confirmSwitch) },
-                    onDismiss = vm::dismissSwitch,
-                )
-            }
+            AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
         }
-        composable<PointsRoute> {
-            val vm: PointsViewModel = viewModel(factory = viewModelFactory { initializer { PointsViewModel(container) } })
-            val state by vm.state.collectAsStateWithLifecycle()
-            ConsumeEvents(vm.events, nav, notices, errorText, FROM_POINTS)
+        composable<SettingsRoute> {
+            val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
+            val dark by vm.darkMode.collectAsStateWithLifecycle()
+            val account by vm.account.collectAsStateWithLifecycle()
+            val google by vm.google.ui.collectAsStateWithLifecycle()
             val signingOut by vm.signingOut.collectAsStateWithLifecycle()
+            val tokens = rememberGoogleTokens()
+            val freshHome = { nav.navigate(HomeRoute) { popUpTo<HomeRoute> { inclusive = true } } }
+            ConsumeGoogleEvents(vm.google.events, notices, onChanged = freshHome)
             val loggedOut = stringResource(R.string.notice_logged_out)
             val offline = stringResource(R.string.notice_offline)
             LaunchedEffect(vm) {
                 for (error in vm.signOutResults) {
                     when (error) {
-                        null -> {
-                            nav.navigate(HomeRoute) { popUpTo<HomeRoute> { inclusive = true } }
-                            notices.success(loggedOut)
-                        }
+                        null -> { freshHome(); notices.success(loggedOut) }
                         AppError.Offline -> notices.offline(offline)
                         else -> notices.error(errorText)
                     }
                 }
             }
-            PointsScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::reload, signingOut = signingOut, onSignOut = vm::signOut)
+            SettingsScreen(
+                darkMode = dark,
+                onDarkMode = vm::setDarkMode,
+                account = account,
+                googleBusy = google.busy,
+                signingOut = signingOut,
+                version = BuildConfig.VERSION_NAME,
+                onBack = { if (!google.busy) nav.popBackStack() },
+                onGoogle = { tokens?.let(vm.google::start) },
+                onSwitchAccount = { tokens?.let(vm.google::switchAccount) },
+                onSignOut = vm::signOut,
+            )
+            AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
+        }
+        composable<PointsRoute> {
+            val vm: PointsViewModel = viewModel(factory = viewModelFactory { initializer { PointsViewModel(container) } })
+            val state by vm.state.collectAsStateWithLifecycle()
+            ConsumeEvents(vm.events, nav, notices, errorText, FROM_POINTS)
+            PointsScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::reload)
         }
         composable<GameRoute> {
             val vm: GameViewModel = viewModel(factory = viewModelFactory { initializer { GameViewModel(container) } })
@@ -201,9 +212,35 @@ private fun ConsumeEvents(
     }
 }
 
-/** Google sign-in outcomes as notices (spec §6.2); NeedsConfirm is the D-34 dialog, Cancelled is silent. */
+/** Credential Manager picker bound to the current Activity; null outside one (previews). */
 @Composable
-private fun ConsumeGoogleEvents(events: ReceiveChannel<GoogleOutcome>, notices: NoticeState) {
+private fun rememberGoogleTokens(): CredentialManagerTokenSource? {
+    val activity = LocalActivity.current
+    return remember(activity) { activity?.let { CredentialManagerTokenSource(it, BuildConfig.GOOGLE_WEB_CLIENT_ID) } }
+}
+
+/** D-34: the Google account already has progress; confirming discards this guest's [points]. */
+@Composable
+private fun AccountInUseDialog(points: Int?, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    if (points == null) return
+    StandardDialog(
+        tagPrefix = "account",
+        title = stringResource(R.string.account_in_use_title),
+        body = stringResource(R.string.account_in_use_body, points),
+        confirmText = stringResource(R.string.account_in_use_confirm),
+        cancelText = stringResource(R.string.account_in_use_cancel),
+        confirmDanger = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+}
+
+/**
+ * Google sign-in outcomes as notices (spec §6.2); NeedsConfirm is the D-34 dialog, Cancelled is silent.
+ * [onChanged] runs after Linked/Switched, before the notice (Settings leaves to a fresh Home).
+ */
+@Composable
+private fun ConsumeGoogleEvents(events: ReceiveChannel<GoogleOutcome>, notices: NoticeState, onChanged: () -> Unit = {}) {
     val linked = stringResource(R.string.notice_account_linked)
     val noAccount = stringResource(R.string.notice_no_google_account)
     val offline = stringResource(R.string.notice_offline)
@@ -211,7 +248,7 @@ private fun ConsumeGoogleEvents(events: ReceiveChannel<GoogleOutcome>, notices: 
     LaunchedEffect(events) {
         for (outcome in events) {
             when (outcome) {
-                GoogleOutcome.Linked, GoogleOutcome.Switched -> notices.success(linked)
+                GoogleOutcome.Linked, GoogleOutcome.Switched -> { onChanged(); notices.success(linked) }
                 GoogleOutcome.NoAccount -> notices.info(noAccount)
                 is GoogleOutcome.Failed -> if (outcome.error == AppError.Offline) notices.offline(offline) else notices.error(failed)
                 GoogleOutcome.Cancelled, is GoogleOutcome.NeedsConfirm -> Unit

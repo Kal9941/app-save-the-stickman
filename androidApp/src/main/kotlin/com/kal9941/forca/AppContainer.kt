@@ -1,5 +1,7 @@
 package com.kal9941.forca
 
+import android.content.Context
+import com.kal9941.forca.auth.PrefsSettingsStore
 import com.kal9941.forca.shared.auth.AccountSession
 import com.kal9941.forca.shared.auth.GuestSession
 import com.kal9941.forca.shared.auth.SupabaseAuthGateway
@@ -8,9 +10,10 @@ import com.kal9941.forca.shared.core.createSupabase
 import com.kal9941.forca.shared.game.GameRepository
 import com.kal9941.forca.shared.game.GameState
 import com.kal9941.forca.shared.profile.ProfileRepository
+import com.kal9941.forca.shared.settings.ThemeSettings
 
 /** Manual dependency container, one per process (spec §8: no DI framework for four repositories). */
-class AppContainer {
+class AppContainer(context: Context) {
     val supabase = createSupabase(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
     private val auth = SupabaseAuthGateway(supabase)
     val session = GuestSession(auth)
@@ -20,6 +23,9 @@ class AppContainer {
     /** Google link / D-34 switch / sign-out (R2). Every account change also clears [lastResult] (spec §6.1). */
     val account = AccountSession(auth, session) { profile.mine() }
     val games = GameRepository(supabase)
+
+    /** "Modo escuro" from Settings, saved on this device; the app theme follows it. */
+    val theme = ThemeSettings(PrefsSettingsStore(context))
 
     /** The finished game handed from Game to Level up/Result (in memory; lost on process death → Home). */
     var lastResult: GameState? = null

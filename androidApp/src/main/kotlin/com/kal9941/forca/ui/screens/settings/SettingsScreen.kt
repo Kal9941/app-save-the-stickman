@@ -1,0 +1,262 @@
+package com.kal9941.forca.ui.screens.settings
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.kal9941.forca.R
+import com.kal9941.forca.shared.auth.AccountInfo
+import com.kal9941.forca.ui.components.DangerButton
+import com.kal9941.forca.ui.components.GoogleButton
+import com.kal9941.forca.ui.components.LoadingSection
+import com.kal9941.forca.ui.components.ScreenHeader
+import com.kal9941.forca.ui.components.StandardDialog
+import com.kal9941.forca.ui.theme.Buttons
+import com.kal9941.forca.ui.theme.ForcaThemeExt
+import com.kal9941.forca.ui.theme.Spacing
+
+/**
+ * Settings (R2 artboards 23 signed in / 24 guest), opened by the Home gear. The only place that
+ * shows the Google account and "Sair da conta".
+ */
+@Composable
+fun SettingsScreen(
+    darkMode: Boolean,
+    onDarkMode: (Boolean) -> Unit,
+    account: SettingsAccount,
+    googleBusy: Boolean,
+    signingOut: Boolean,
+    version: String,
+    onBack: () -> Unit,
+    onGoogle: () -> Unit,
+    onSwitchAccount: () -> Unit,
+    onSignOut: () -> Unit,
+) {
+    var askLogout by rememberSaveable { mutableStateOf(false) }
+    // stay until the sign-out or Google switch finishes: leaving would cancel it half-way
+    BackHandler(enabled = signingOut || googleBusy) {}
+    if (askLogout) {
+        StandardDialog(
+            tagPrefix = "logout",
+            title = stringResource(R.string.logout_title),
+            body = stringResource(R.string.logout_body),
+            confirmText = stringResource(R.string.logout_confirm),
+            cancelText = stringResource(R.string.logout_cancel),
+            confirmDanger = true,
+            onConfirm = { askLogout = false; onSignOut() },
+            onDismiss = { askLogout = false },
+        )
+    }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+        ) {
+            ScreenHeader(
+                stringResource(R.string.settings_title),
+                { if (!signingOut) onBack() },
+                "settings_button_back",
+                titleTag = "settings_text_title",
+            )
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+            ) {
+                Section(stringResource(R.string.settings_section_look), "settings_text_section_look") {
+                    DarkModeRow(darkMode, onDarkMode)
+                }
+                Section(stringResource(R.string.settings_section_account), "settings_text_section_account") {
+                    when {
+                        account.loading -> LoadingSection("settings_loading_account")
+                        account.isGuest -> {
+                            Text(
+                                stringResource(R.string.settings_guest),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = Spacing.xs).testTag("settings_text_guest"),
+                            )
+                            GoogleButton(stringResource(R.string.home_google), onGoogle, "settings_button_google", loading = googleBusy)
+                        }
+                        else -> {
+                            AccountButton(account.info, googleBusy, onSwitchAccount)
+                            DangerButton(
+                                stringResource(R.string.settings_logout),
+                                { if (!googleBusy) askLogout = true },
+                                "settings_button_logout",
+                                loading = signingOut,
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                stringResource(R.string.settings_version, version),
+                style = MaterialTheme.typography.bodySmall,
+                color = ForcaThemeExt.colors.muted,
+                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("settings_text_version"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String, tag: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Text(
+            title.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = Spacing.xs).testTag(tag),
+        )
+        content()
+    }
+}
+
+/** "Modo escuro" row: the whole row toggles (48 dp+ target); the switch carries the automation id. */
+@Composable
+private fun DarkModeRow(on: Boolean, onChange: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(Buttons.cardRadius)
+    Surface(
+        checked = on,
+        onCheckedChange = onChange,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("settings_row_dark"),
+    ) {
+        Row(
+            Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.settings_dark),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.testTag("settings_text_dark"),
+                )
+                Text(
+                    stringResource(R.string.settings_dark_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = on, onCheckedChange = null, modifier = Modifier.testTag("settings_switch_dark"))
+        }
+    }
+}
+
+/** The signed-in Google account as a button (R2 artboard 23); tapping picks another Google account. */
+@Composable
+private fun AccountButton(info: AccountInfo?, busy: Boolean, onClick: () -> Unit) {
+    val title = info?.name ?: info?.email ?: stringResource(R.string.settings_account_fallback)
+    val email = info?.email?.takeIf { info.name != null }
+    val state = stringResource(R.string.settings_account_state)
+    val shape = RoundedCornerShape(Buttons.cardRadius)
+    Surface(
+        onClick = onClick,
+        enabled = !busy,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outline),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(title, email, state).joinToString(", ") }
+            .testTag("settings_button_account"),
+    ) {
+        Row(
+            Modifier.padding(horizontal = Spacing.md, vertical = Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(44.dp).background(MaterialTheme.colorScheme.primary, CircleShape).testTag("settings_image_account"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(info?.initial ?: "?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary)
+                }
+                Image(
+                    painterResource(R.drawable.ic_google_g),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(start = 30.dp, top = 30.dp)
+                        .size(18.dp)
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                        .padding(2.dp),
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("settings_text_account_name"),
+                )
+                if (email != null) {
+                    Text(
+                        email,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("settings_text_account_email"),
+                    )
+                }
+                Text(
+                    state,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ForcaThemeExt.colors.success,
+                    modifier = Modifier.testTag("settings_text_account_state"),
+                )
+            }
+            if (busy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(Spacing.lg).testTag("settings_button_account_loading"),
+                    strokeWidth = Spacing.xs / 2,
+                )
+            } else {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            }
+        }
+    }
+}

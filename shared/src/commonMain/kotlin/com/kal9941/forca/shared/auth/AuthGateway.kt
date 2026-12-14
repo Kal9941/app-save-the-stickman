@@ -42,6 +42,9 @@ interface AuthGateway {
 
     /** Email/password sign-in, used only by the `dev` QA login (D-36). */
     suspend fun signInWithEmail(email: String, password: String)
+
+    /** Name and email of a signed-in (non-guest) user; null for a guest. */
+    suspend fun accountInfo(): AccountInfo? = null
 }
 
 class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
@@ -85,6 +88,11 @@ class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
     }
 
     override suspend fun isGuest(): Boolean = client.auth.currentUserOrNull()?.isAnonymous ?: true
+
+    override suspend fun accountInfo(): AccountInfo? {
+        val user = client.auth.currentUserOrNull()?.takeUnless { it.isAnonymous ?: true } ?: return null
+        return accountInfoOf(user.userMetadata, user.email)
+    }
 
     override suspend fun linkGoogle(token: GoogleToken) = timed("auth", "linkGoogle") {
         client.auth.linkIdentityWithIdToken(Google, token.idToken) { nonce = token.rawNonce }

@@ -45,6 +45,15 @@ class AccountSession(
     /** The player confirmed the D-34 warning. Always asks for a new token: the first may have expired. */
     suspend fun confirmSwitch(source: GoogleIdTokenSource): GoogleOutcome = attempt { switchWithFreshToken(source) }
 
+    /**
+     * Signed in already: the account button in Settings picks another Google account and signs in
+     * as it (no linking; the current account keeps its progress on the server).
+     */
+    suspend fun switchGoogle(source: GoogleIdTokenSource): GoogleOutcome = attempt { switchWithFreshToken(source) }
+
+    /** The signed-in account for Settings; null for a guest or when it cannot be read. */
+    suspend fun accountInfo(): AccountInfo? = gateway.accountInfo()
+
     /** Signs out and starts a brand-new guest. Returns the error only when the sign-out did not happen (e.g. offline). */
     suspend fun signOut(): AppError? = withContext(NonCancellable) {
         // Runs to the end even if the screen that asked goes away: a half sign-out would leave

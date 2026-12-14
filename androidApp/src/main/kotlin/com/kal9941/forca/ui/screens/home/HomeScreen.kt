@@ -1,6 +1,13 @@
 package com.kal9941.forca.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.kal9941.forca.ui.theme.Buttons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +43,8 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Home (P0-02 artboard `Main`; R2 artboards 11 guest / 14 signed in). [progress] null = still loading.
- * [isGuest] shows "Entrar com Google" and the guest footer; signed in shows the account footer.
+ * [isGuest] shows "Entrar com Google" and the guest footer. The gear (top right, R2 artboard 22) opens
+ * Settings, the only place that shows the signed-in account.
  */
 @Composable
 fun HomeScreen(
@@ -48,52 +56,68 @@ fun HomeScreen(
     isGuest: Boolean = true,
     googleBusy: Boolean = false,
     onGoogle: () -> Unit = {},
+    onSettings: () -> Unit = {},
 ) {
     RuledPaper {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.xxl, bottom = Spacing.xxl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xl),
-        ) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                HangmanFigure(partsLeft = 5, size = HeroSize, tag = "home_image_hangman")
-                Text(
-                    stringResource(R.string.app_name_display),
-                    style = MaterialTheme.typography.displayMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.testTag("home_text_title"),
-                )
-                Text(
-                    stringResource(R.string.home_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ForcaThemeExt.colors.muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.testTag("home_text_subtitle"),
-                )
-            }
-            when {
-                progress != null -> ProgressCard(progress, "home")
-                failed -> TextButtonStd(stringResource(R.string.retry), onRetry, "home_button_retry", Modifier.fillMaxWidth())
-                else -> LoadingSection("home_loading")
-            }
-            Spacer(Modifier.weight(1f))
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                // while Google finishes, the session may change: no game or screen starts under the old user
-                PrimaryButton(stringResource(R.string.home_play), onPlay, "home_button_play", enabled = !failed && !googleBusy)
-                SecondaryButton(stringResource(R.string.home_points), { if (!googleBusy) onPoints() }, "home_button_points")
-                if (isGuest && progress != null) {
-                    GoogleButton(stringResource(R.string.home_google), onGoogle, "home_button_google", loading = googleBusy)
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.xxl, bottom = Spacing.xxl),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+            ) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    HangmanFigure(partsLeft = 5, size = HeroSize, tag = "home_image_hangman")
+                    Text(
+                        stringResource(R.string.app_name_display),
+                        style = MaterialTheme.typography.displayMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("home_text_title"),
+                    )
+                    Text(
+                        stringResource(R.string.home_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ForcaThemeExt.colors.muted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("home_text_subtitle"),
+                    )
+                }
+                when {
+                    progress != null -> ProgressCard(progress, "home")
+                    failed -> TextButtonStd(stringResource(R.string.retry), onRetry, "home_button_retry", Modifier.fillMaxWidth())
+                    else -> LoadingSection("home_loading")
+                }
+                Spacer(Modifier.weight(1f))
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    // while Google finishes, the session may change: no game or screen starts under the old user
+                    PrimaryButton(stringResource(R.string.home_play), onPlay, "home_button_play", enabled = !failed && !googleBusy)
+                    SecondaryButton(stringResource(R.string.home_points), { if (!googleBusy) onPoints() }, "home_button_points")
+                    if (isGuest && progress != null) {
+                        GoogleButton(stringResource(R.string.home_google), onGoogle, "home_button_google", loading = googleBusy)
+                    }
+                }
+                if (isGuest) {
+                    Text(
+                        stringResource(R.string.home_guest),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ForcaThemeExt.colors.muted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().testTag("home_text_guest"),
+                    )
                 }
             }
-            Text(
-                stringResource(if (isGuest) R.string.home_guest else R.string.home_account),
-                style = MaterialTheme.typography.bodySmall,
-                color = ForcaThemeExt.colors.muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().testTag(if (isGuest) "home_text_guest" else "home_text_account"),
-            )
+            IconButton(
+                onClick = { if (!googleBusy) onSettings() },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .safeDrawingPadding()
+                    .padding(Spacing.xs)
+                    .size(Buttons.compact)
+                    .testTag("home_button_settings"),
+            ) {
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
+            }
         }
     }
 }

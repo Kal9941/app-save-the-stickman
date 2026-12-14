@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 118 | `shared/src/commonTest` 101 · `androidApp/src/test` 17 | static count (`[R-COUNT]`) |
-| **Total tests** | **118** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 126 | `shared/src/commonTest` 109 · `androidApp/src/test` 17 | static count (`[R-COUNT]`) |
+| **Total tests** | **126** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -88,13 +88,14 @@ app-jogo-forca/
 | Screen · file | Tag prefix | Tags | Release | RPCs |
 |---|---|---|---|---|
 | Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 16 | R1, R2 | `select profiles`, config tables |
-| Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 16 + 5 per level | R1, R2 | same |
+| Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 11 + 5 per level | R1 | same |
 | Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
 | Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 19 + 26 keys + 1 per hint | R1 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` |
 | Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 18 | R1 | — (post-game state in memory) |
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
+| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 17 | R2 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`) |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
 | Tag | Type | What it is / state exposed |
@@ -112,9 +113,9 @@ app-jogo-forca/
 | `home_button_retry` | button | shown instead of the card after a failed load |
 | `home_button_play` | button | "Jogar" → Game (disabled only while Home failed to load) |
 | `home_button_points` | button | "Ver pontos e níveis" → Points |
-| `home_text_guest` | text | "Jogando como convidado" (guest only) |
+| `home_text_guest` | text | "Jogando como convidado" (guest only; signed in shows no footer: the account appears only in Settings) |
 | `home_button_google` | button | "Entrar com Google" (guest only, after the first load; `home_button_google_loading` while the picker/server call runs) → Google sheet; outcomes: notice "Conta conectada." · `account_dialog` (D-34) · info "Nenhuma conta Google neste aparelho." · error "Não deu pra entrar com Google: tente de novo." |
-| `home_text_account` | text | "Jogando com sua conta Google" (signed in, replaces `home_text_guest`; nickname arrives in R2 plan 2) |
+| `home_button_settings` | button | gear, top right (content description "Configurações") → Settings; ignored while Google sign-in runs |
 
 ### 10.2 Points (route `PointsRoute`)
 | Tag | Type | What it is / state exposed |
@@ -128,9 +129,6 @@ app-jogo-forca/
 | `points_text_state_1`..`_5` | text | "Concluído" / "Atual" / "Bloqueado" |
 | `points_text_how_title` | text | "Como ganhar pontos" |
 | `points_text_how` | text | "Como ganhar pontos" body built from `game_rules`/`difficulty_points` |
-| `points_card_account`, `points_image_account` | card / image | signed in only (QA or Google account), after "Como ganhar pontos": Google "G" mark |
-| `points_text_account_name` / `points_text_account_state` | text | "Sua conta" / "Conta Google conectada" |
-| `points_button_logout` | button | "Sair da conta" (signed in only; `points_button_logout_loading` while signing out) → `logout_dialog` |
 
 ### 10.3 Offline (route `OfflineRoute`)
 | Tag | Type | What it is / state exposed |
@@ -194,9 +192,26 @@ app-jogo-forca/
 ### 10.8 Account and logout dialogs (`StandardDialog`, R2 plan 1)
 | Tag | Type | What it is / state exposed |
 |---|---|---|
-| `account_dialog` | dialog | D-34 on Home: Google account already has progress and this guest has points or an open game |
+| `account_dialog` | dialog | D-34 on Home or Settings ("Entrar com Google" as a guest): Google account already has progress and this guest has points or an open game |
 | `account_text_title` / `account_text_body` | text | "Essa conta já tem progresso" / "Entrar nela descarta o progresso deste convidado (N pts). O progresso da conta Google continua como está." |
 | `account_button_confirm` / `account_button_cancel` | button | "Entrar e descartar" (error color, stacked on top) → switch to the Google account / "Cancelar" |
-| `logout_dialog` | dialog | on Points after `points_button_logout` |
+| `logout_dialog` | dialog | on Settings after `settings_button_logout` |
 | `logout_text_title` / `logout_text_body` | text | "Sair da conta?" / "Você volta a jogar como um convidado novo. Seu progresso continua salvo na conta Google." |
 | `logout_button_confirm` / `logout_button_cancel` | button | "Sair" (error color) → Home as a fresh guest + notice "Você saiu da conta." (offline: notice, stays) / "Ficar" |
+
+### 10.9 Settings (route `SettingsRoute`, from `home_button_settings`; R2 artboards 23/24)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `settings_button_back` / `settings_text_title` | button / text | back to Home (ignored while signing out or Google runs) / "Configurações" |
+| `settings_text_section_look` / `settings_text_section_account` | text | "APARÊNCIA" / "CONTA" |
+| `settings_row_dark` / `settings_text_dark` | row / text | whole row toggles / "Modo escuro" + "Deixa o app com fundo escuro" |
+| `settings_switch_dark` | switch | checked = dark theme; off by default, saved on the device (`forca_settings`), the whole app follows it at once |
+| `settings_loading_account` | progress | account section while the session is read |
+| `settings_text_guest` | text | guest only: "Você está jogando como convidado. Entre com Google para guardar seu progresso." |
+| `settings_button_google` | button | guest only: "Entrar com Google" (same outcomes as `home_button_google`; Linked/Switched → fresh Home + notice "Conta conectada.") |
+| `settings_button_account` | button | signed in only: the Google account; tap → Google sheet to pick another account (signs in as it; `settings_button_account_loading` while it runs) → fresh Home + notice |
+| `settings_image_account` | image | avatar circle with the initial of the name (else email) |
+| `settings_text_account_name` / `settings_text_account_email` | text | Google name (falls back to the email, then "Conta Google") / email (only when a name exists) |
+| `settings_text_account_state` | text | "Conta Google conectada" |
+| `settings_button_logout` | button | signed in only: "Sair da conta" (`settings_button_logout_loading` while signing out) → `logout_dialog` |
+| `settings_text_version` | text | "Salve o Boneco · versão X" (`versionName`) |

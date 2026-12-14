@@ -1,16 +1,5 @@
 package com.kal9941.forca.ui.screens.points
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import com.kal9941.forca.ui.components.StandardDialog
-import com.kal9941.forca.ui.components.DangerButton
-import com.kal9941.forca.ui.components.StandardCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -54,38 +43,17 @@ fun PointsScreen(
     state: PointsState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
-    signingOut: Boolean = false,
-    onSignOut: () -> Unit = {},
 ) {
-    var askLogout by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = signingOut) {} // stay until the sign-out finishes (it then leaves to Home)
-    if (askLogout) {
-        StandardDialog(
-            tagPrefix = "logout",
-            title = stringResource(R.string.logout_title),
-            body = stringResource(R.string.logout_body),
-            confirmText = stringResource(R.string.logout_confirm),
-            cancelText = stringResource(R.string.logout_cancel),
-            confirmDanger = true,
-            onConfirm = { askLogout = false; onSignOut() },
-            onDismiss = { askLogout = false },
-        )
-    }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            ScreenHeader(stringResource(R.string.points_title), { if (!signingOut) onBack() }, "points_button_back", titleTag = "points_text_title")
+            ScreenHeader(stringResource(R.string.points_title), onBack, "points_button_back", titleTag = "points_text_title")
             when (state) {
                 PointsState.Loading -> LoadingSection("points_loading")
                 is PointsState.Failed -> TextButtonStd(stringResource(R.string.retry), onRetry, "points_button_retry")
-                is PointsState.Ready -> PointsContent(state.progress, state.rows, state.config, state.wordsSolved) {
-                    if (!state.isGuest) {
-                        item { AccountCard() }
-                        item { DangerButton(stringResource(R.string.points_logout), { askLogout = true }, "points_button_logout", loading = signingOut) }
-                    }
-                }
+                is PointsState.Ready -> PointsContent(state.progress, state.rows, state.config, state.wordsSolved)
             }
         }
     }
@@ -97,7 +65,6 @@ private fun PointsContent(
     rows: List<LevelRow>,
     config: GameConfig,
     wordsSolved: Int,
-    account: LazyListScope.() -> Unit,
 ) {
     // pt-BR CLDR puts 0 in "one" ("0 palavra"): pick singular only for exactly 1 (B-004, P0-02 card line).
     val solved = stringResource(if (wordsSolved == 1) R.string.words_solved_one else R.string.words_solved_other, wordsSolved)
@@ -105,34 +72,6 @@ private fun PointsContent(
         item { ProgressCard(progress, "points", extra = solved) }
         items(rows, key = { it.level }) { LevelRowItem(it) }
         item { HowPoints(config) }
-        account()
-    }
-}
-
-/** Signed-in account (R2 artboard 20); nickname and "Trocar apelido" arrive with plan 2. */
-@Composable
-private fun AccountCard() {
-    StandardCard(tag = "points_card_account") {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Image(
-                painterResource(R.drawable.ic_google_g),
-                contentDescription = null,
-                modifier = Modifier.size(Spacing.xl).testTag("points_image_account"),
-            )
-            Column {
-                Text(
-                    stringResource(R.string.points_account_name),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.testTag("points_text_account_name"),
-                )
-                Text(
-                    stringResource(R.string.points_account_state),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("points_text_account_state"),
-                )
-            }
-        }
     }
 }
 

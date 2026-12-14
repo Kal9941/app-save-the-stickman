@@ -6,7 +6,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **118 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **126 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
@@ -38,17 +38,18 @@
 | Suite | Tests |
 |---|---|
 | `shared` — core (error classification) | 8 |
-| `shared` — auth (guest session, QA login, Google account) | 29 |
+| `shared` — auth (guest session, QA login, Google account, account info) | 34 |
 | `shared` — config parsing | 3 |
 | `shared` — profile (progress, repository) | 12 |
 | `shared` — home loader | 11 |
 | `shared` — points (rows, loader) | 7 |
 | `shared` — platform | 1 |
+| `shared` — settings (dark mode) | 3 |
 | `shared` — game (parsing, repository, controller, keys, result) | 30 |
 | `androidApp` — theme (contrast, font files) | 7 |
 | `androidApp` — selector inventory contract | 6 |
 | `androidApp` — dialog actions, Google nonce | 4 |
-| **Total** | **118** |
+| **Total** | **126** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
