@@ -87,7 +87,7 @@ app-jogo-forca/
 ### 10.0 Index `[HOT]`
 | Screen · file | Tag prefix | Tags | Release | RPCs |
 |---|---|---|---|---|
-| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 18 | R1, R2 | `select profiles`, config tables |
+| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 19 | R1, R2 | `select profiles`, config tables |
 | Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 11 + 5 per level | R1 | same |
 | Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
 | Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 19 + 26 keys + 1 per hint | R1 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` |
@@ -97,6 +97,8 @@ app-jogo-forca/
 | Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
 | Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 19 | R2 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
 | Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 9 | R2 | `set_nickname` |
+| Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_` | 13 + 3 per row | R2 | `get_ranking` |
+| Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
 | Tag | Type | What it is / state exposed |
@@ -113,7 +115,8 @@ app-jogo-forca/
 | `home_loading` | progress | card area loading after the first load |
 | `home_button_retry` | button | shown instead of the card after a failed load |
 | `home_button_play` | button | "Jogar" → Game (disabled only while Home failed to load) |
-| `home_button_points` | button | "Ver pontos e níveis" → Points |
+| `home_button_ranking` | button | "Ver ranking" (left half, beside `home_button_points`; R2) → signed in: Ranking (Diário); guest: `login_dialog` |
+| `home_button_points` | button | "Ver pontos" (right half; was "Ver pontos e níveis" before R2) → Points |
 | `home_text_guest` | text | "Jogando como convidado" (guest only; the Google account appears only in Settings) |
 | `home_text_nickname` | text | signed in with a nickname: "Jogando como <apelido>" (public nickname, never the Google name) |
 | `home_button_nickname` | button | signed in without a nickname: "Escolha seu apelido" → `nickname_dialog`; saved → footer shows the nickname |
@@ -229,3 +232,24 @@ app-jogo-forca/
 | `nickname_text_support` | text | "3 a 16 caracteres: letras, números, ponto ou _" (hidden while an error shows) |
 | `nickname_text_error` | text | under the field, dialog stays open: invalid (local check, or `JF012`) "Use 3 a 16 caracteres: letras, números, ponto ou _." · `JF013` "Esse apelido já está em uso." · `JF014` "Esse apelido não é permitido. Escolha outro."; cleared when the field changes |
 | `nickname_button_confirm` / `nickname_button_cancel` | button | "Salvar" (`nickname_button_confirm_loading` while saving; both disabled) → closes + notice "Apelido salvo." (offline: notice, stays open; other errors: notice "Não deu pra salvar o apelido: tente de novo.") / "Agora não" |
+
+### 10.11 Ranking (route `RankingRoute(tab)`, `tab` = `daily` | `overall`; R2 artboards 17/18)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `ranking_button_back` / `ranking_text_title` | button / text | back to Home / "Ranking" |
+| `ranking_tab_daily` / `ranking_tab_overall` | tab | "Diário" / "Geral" (`selected` = current tab); switching shows the tab's last list at once while it reloads |
+| `ranking_text_caption` | text | daily "Palavra de hoje: quem acertou, depois menos erros, menos dicas e quem terminou antes. Zera à meia-noite." · overall "Pontos acumulados de todas as partidas, palavra do dia incluída." |
+| `ranking_list` | list | up to 50 rows (`get_ranking`, players with a nickname only) |
+| `ranking_row_N` / `ranking_text_name_N` / `ranking_text_detail_N` | row / text | position N (1–3 accented badge) / nickname / daily "0 erros · 1 dica" (+ " · HH:mm" BRT only when tied on errors and hints) · overall "N pts" |
+| `ranking_text_empty` | text | daily "Ninguém acertou a palavra de hoje ainda." · overall "Ninguém no ranking ainda." |
+| `ranking_loading` / `ranking_button_retry` | progress / button | first load of a tab / "Tentar de novo" after a failure (offline: notice "Sem conexão. Tente de novo."; other: error notice; `JF015` guest: back to Home, no notice) |
+| `ranking_row_me` | row | pinned below the list, always visible: ranked → `ranking_text_me_position`, `ranking_text_me_name` "<apelido> (você)", `ranking_text_me_detail`; else only `ranking_text_me_detail` |
+| `ranking_text_me_position` / `ranking_text_me_name` / `ranking_text_me_detail` | text | own position / "<apelido> (você)" / detail, or "Você ainda não pontuou hoje" (daily, no win today) or "Escolha um apelido para entrar no ranking de hoje" (daily) / "Escolha um apelido para entrar no ranking" (overall) |
+| `ranking_button_me_nickname` | button | no nickname: "Escolher apelido" → `nickname_dialog`; also opened once per visit on the first list without a nickname; saved → the tab reloads |
+
+### 10.12 Login dialog (`StandardDialog`, R2 artboard 12)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `login_dialog` | dialog | guest taps `home_button_ranking` |
+| `login_text_title` / `login_text_body` | text | "Entre para jogar a palavra do dia" / "Com a conta Google seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece." |
+| `login_button_confirm` / `login_button_cancel` | button | Google button "Entrar com Google" on top (closes the dialog; same outcomes as `home_button_google`, spinner on `home_button_google`) / "Agora não" |

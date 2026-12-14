@@ -59,6 +59,7 @@ fun HomeScreen(
     onSettings: () -> Unit = {},
     nickname: String? = null,
     onNickname: () -> Unit = {},
+    onRanking: () -> Unit = {},
 ) {
     RuledPaper {
         Box(Modifier.fillMaxSize()) {
@@ -94,7 +95,10 @@ fun HomeScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     // while Google finishes, the session may change: no game or screen starts under the old user
                     PrimaryButton(stringResource(R.string.home_play), onPlay, "home_button_play", enabled = !failed && !googleBusy)
-                    SecondaryButton(stringResource(R.string.home_points), { if (!googleBusy) onPoints() }, "home_button_points")
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                        SecondaryButton(stringResource(R.string.home_ranking), { if (!googleBusy) onRanking() }, "home_button_ranking", Modifier.weight(1f))
+                        SecondaryButton(stringResource(R.string.home_points_short), { if (!googleBusy) onPoints() }, "home_button_points", Modifier.weight(1f))
+                    }
                     if (isGuest && progress != null) {
                         GoogleButton(stringResource(R.string.home_google), onGoogle, "home_button_google", loading = googleBusy)
                     }

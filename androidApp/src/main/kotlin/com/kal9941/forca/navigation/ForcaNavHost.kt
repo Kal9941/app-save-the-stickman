@@ -1,5 +1,12 @@
 package com.kal9941.forca.navigation
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kal9941.forca.shared.ranking.RankingKind
+import com.kal9941.forca.ui.screens.ranking.RankingViewModel
+import com.kal9941.forca.ui.screens.ranking.RankingScreen
+import com.kal9941.forca.ui.components.LoginDialog
 import com.kal9941.forca.ui.screens.nickname.NicknameNotice
 import com.kal9941.forca.ui.screens.nickname.NicknameFlow
 import com.kal9941.forca.ui.components.NicknameDialog
@@ -55,6 +62,9 @@ import kotlinx.serialization.Serializable
 @Serializable data object HomeRoute
 @Serializable data object PointsRoute
 @Serializable data object SettingsRoute
+
+/** [tab] `daily` | `overall` (spec §5 `RankingRoute(tab)`). */
+@Serializable data class RankingRoute(val tab: String = "daily")
 @Serializable data object GameRoute
 @Serializable data object ResultRoute
 @Serializable data object LevelUpRoute
@@ -96,6 +106,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val google by vm.google.ui.collectAsStateWithLifecycle()
             val tokens = rememberGoogleTokens()
             ConsumeGoogleEvents(vm.google.events, notices)
+            var askLogin by rememberSaveable { mutableStateOf(false) }
             when (val s = state) {
                 HomeState.Loading -> LoadingScreen("home_loading_screen")
                 else -> HomeScreen(
@@ -110,6 +121,16 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     onSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                     nickname = (s as? HomeState.Ready)?.nickname,
                     onNickname = { vm.nickname.open(null) },
+                    onRanking = {
+                        if ((s as? HomeState.Ready)?.isGuest == false) nav.navigate(RankingRoute()) { launchSingleTop = true }
+                        else askLogin = true
+                    },
+                )
+            }
+            if (askLogin) {
+                LoginDialog(
+                    onGoogle = { askLogin = false; tokens?.let(vm.google::start) },
+                    onDismiss = { askLogin = false },
                 )
             }
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
@@ -149,6 +170,31 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onNickname = { vm.nickname.open(account.nickname) },
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
+            NicknameDialogHost(vm.nickname, notices)
+        }
+        composable<RankingRoute> { entry ->
+            val initial = if (entry.toRoute<RankingRoute>().tab == RankingKind.Overall.arg) RankingKind.Overall else RankingKind.Daily
+            val vm: RankingViewModel = viewModel(factory = viewModelFactory { initializer { RankingViewModel(container, initial) } })
+            val state by vm.state.collectAsStateWithLifecycle()
+            val tab by vm.tab.collectAsStateWithLifecycle()
+            val offline = stringResource(R.string.notice_offline)
+            LaunchedEffect(vm) {
+                for (event in vm.events) {
+                    when (event) {
+                        LoadEvent.Offline -> notices.offline(offline)
+                        // a guest here (e.g. signed out elsewhere, process death): back Home, no error to show
+                        is LoadEvent.Failed -> if (event.error == AppError.Contract("JF015")) nav.popBackStack() else notices.error(errorText)
+                    }
+                }
+            }
+            RankingScreen(
+                state = state,
+                tab = tab,
+                onTab = vm::select,
+                onBack = { nav.popBackStack() },
+                onRetry = vm::reload,
+                onChooseNickname = { vm.nickname.open(null) },
+            )
             NicknameDialogHost(vm.nickname, notices)
         }
         composable<PointsRoute> {

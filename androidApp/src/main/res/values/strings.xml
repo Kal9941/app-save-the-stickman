@@ -11,10 +11,32 @@
     <!-- Home (P0-02 Main) -->
     <string name="home_subtitle">Adivinhe a palavra antes que o boneco suma.</string>
     <string name="home_play">Jogar</string>
-    <string name="home_points">Ver pontos e níveis</string>
     <string name="home_guest">Jogando como convidado</string>
     <string name="home_nickname">Jogando como %1$s</string>
     <string name="home_choose_nickname">Escolha seu apelido</string>
+    <string name="home_ranking">Ver ranking</string>
+    <string name="home_points_short">Ver pontos</string>
+    <!-- Ranking (R2 artboards 17/18) -->
+    <string name="ranking_title">Ranking</string>
+    <string name="ranking_tab_daily">Diário</string>
+    <string name="ranking_tab_overall">Geral</string>
+    <string name="ranking_caption_daily">Palavra de hoje: quem acertou, depois menos erros, menos dicas e quem terminou antes. Zera à meia-noite.</string>
+    <string name="ranking_caption_overall">Pontos acumulados de todas as partidas, palavra do dia incluída.</string>
+    <string name="ranking_empty_daily">Ninguém acertou a palavra de hoje ainda.</string>
+    <string name="ranking_empty_overall">Ninguém no ranking ainda.</string>
+    <string name="ranking_error_one" tools:ignore="PluralsCandidate">%1$d erro</string>
+    <string name="ranking_error_other" tools:ignore="PluralsCandidate">%1$d erros</string>
+    <string name="ranking_hint_one" tools:ignore="PluralsCandidate">%1$d dica</string>
+    <string name="ranking_hint_other" tools:ignore="PluralsCandidate">%1$d dicas</string>
+    <string name="ranking_me_name">%1$s (você)</string>
+    <string name="ranking_me_not_scored">Você ainda não pontuou hoje</string>
+    <string name="ranking_me_needs_nickname_daily">Escolha um apelido para entrar no ranking de hoje</string>
+    <string name="ranking_me_needs_nickname_overall">Escolha um apelido para entrar no ranking</string>
+    <string name="ranking_choose_nickname">Escolher apelido</string>
+    <!-- Login dialog for guests (R2 artboard 12) -->
+    <string name="login_title">Entre para jogar a palavra do dia</string>
+    <string name="login_body">Com a conta Google seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece.</string>
+    <string name="login_cancel">Agora não</string>
     <!-- Nickname dialog (R2 artboard 19) -->
     <string name="nickname_title">Escolha seu apelido</string>
     <string name="nickname_title_change">Trocar apelido</string>

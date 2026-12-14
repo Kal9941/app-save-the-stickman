@@ -5,7 +5,7 @@
 | Key | Text (pt-BR) | Kind | Where |
 |---|---|---|---|
 | `notice_offline` | Sem conexão. Tente de novo. | offline | any server call without network |
-| `error_generic` | Não deu pra carregar: tente de novo. | error | Home, Points load failure (not offline) |
+| `error_generic` | Não deu pra carregar: tente de novo. | error | Home, Points, Ranking load failure (not offline; Ranking `JF015` returns Home silently) |
 | `error_session` | Não deu pra entrar: tente de novo. | error | guest sign-in failure (not offline) |
 | `notice_account_linked` | Conta conectada. | success | Google link or switch done (Home, or Settings → fresh Home) |
 | `notice_no_google_account` | Nenhuma conta Google neste aparelho. | info | Google sheet: no account on the device |

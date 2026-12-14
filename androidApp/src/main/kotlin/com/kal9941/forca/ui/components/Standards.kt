@@ -190,6 +190,8 @@ fun StandardDialog(
     confirmLoading: Boolean = false,
     /** Extra content between the body and the actions (e.g. a [TextInput]). */
     content: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Replaces the filled confirm (e.g. the Google button); actions then stack, confirm on top. */
+    confirmSlot: (@Composable (Modifier) -> Unit)? = null,
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -229,10 +231,10 @@ fun StandardDialog(
                     }
                 }
             }
-            if (stackDialogActions(confirmText, cancelText)) {
+            if (confirmSlot != null || stackDialogActions(confirmText, cancelText)) {
                 // long labels: confirm on top, full width (R2 artboard 13)
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    confirm(Modifier.fillMaxWidth())
+                    (confirmSlot ?: confirm)(Modifier.fillMaxWidth())
                     if (cancelText != null) SecondaryButton(cancelText, { if (!confirmLoading) onDismiss() }, "${tagPrefix}_button_cancel")
                 }
             } else {

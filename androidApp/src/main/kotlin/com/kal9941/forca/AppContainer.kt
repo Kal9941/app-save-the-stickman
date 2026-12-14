@@ -11,6 +11,7 @@ import com.kal9941.forca.shared.game.GameRepository
 import com.kal9941.forca.shared.game.GameState
 import com.kal9941.forca.shared.profile.NicknameEditor
 import com.kal9941.forca.shared.profile.ProfileRepository
+import com.kal9941.forca.shared.ranking.RankingRepository
 import com.kal9941.forca.shared.settings.ThemeSettings
 
 /** Manual dependency container, one per process (spec §8: no DI framework for four repositories). */
@@ -27,6 +28,7 @@ class AppContainer(context: Context) {
     /** Google link / D-34 switch / sign-out (R2). Every account change also clears [lastResult] (spec §6.1). */
     val account = AccountSession(auth, session) { profile.mine() }
     val games = GameRepository(supabase)
+    val rankings = RankingRepository(supabase)
 
     /** "Modo escuro" from Settings, saved on this device; the app theme follows it. */
     val theme = ThemeSettings(PrefsSettingsStore(context))
