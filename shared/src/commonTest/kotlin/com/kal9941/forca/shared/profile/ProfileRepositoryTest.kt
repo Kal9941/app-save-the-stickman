@@ -72,4 +72,38 @@ class ProfileRepositoryTest {
             headersOf(HttpHeaders.ContentType, "application/json")) }
         assertEquals(false, without.mine().hasOpenGame)
     }
+
+    @Test // B-006 / F-005: own nickname in the profile select
+    fun selectsNickname() = runTest {
+        var select = ""
+        val r = repo { req ->
+            select = req.url.parameters["select"].orEmpty()
+            respond("""[{"total_points":140,"level":2,"nickname":"ana_b"}]""", HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        assertEquals("ana_b", r.mine().nickname)
+        assertTrue("nickname" in select, select)
+    }
+
+    @Test
+    fun setNicknameCallsRpc() = runTest {
+        var path = ""
+        var body = ""
+        val r = repo { req ->
+            path = req.url.encodedPath
+            body = (req.body as io.ktor.http.content.OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            respond("""{"totalPoints":140,"level":2,"wordsSolved":3,"nickname":"ana_b"}""", HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        assertEquals(Profile(140, 2, 3, nickname = "ana_b"), r.setNickname("ana_b"))
+        assertTrue(path.endsWith("/rest/v1/rpc/set_nickname"), path)
+        assertEquals("""{"p_nickname":"ana_b"}""", body)
+    }
+
+    @Test
+    fun setNicknameTakenIsContract() = runTest {
+        val r = repo { respond("""{"code":"JF013","message":"taken","details":null,"hint":null}""", HttpStatusCode.BadRequest,
+            headersOf(HttpHeaders.ContentType, "application/json")) }
+        assertEquals("JF013", assertFailsWith<AppError.Contract> { r.setNickname("ana_b") }.code)
+    }
 }

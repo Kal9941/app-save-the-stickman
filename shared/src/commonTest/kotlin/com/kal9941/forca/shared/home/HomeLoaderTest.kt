@@ -115,4 +115,11 @@ class HomeLoaderTest {
         loader.load()
         assertEquals(false, (loader.state.value as HomeState.Ready).isGuest)
     }
+
+    @Test // R2 plan 2: Home footer shows the nickname
+    fun readyCarriesNickname() = runTest {
+        val loader = HomeLoader(Sources(profile = { Profile(140, 2, nickname = "ana_b") }))
+        loader.load()
+        assertEquals("ana_b", (loader.state.value as HomeState.Ready).nickname)
+    }
 }

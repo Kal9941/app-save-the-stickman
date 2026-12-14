@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 sealed interface HomeState {
     data object Loading : HomeState
-    data class Ready(val progress: LevelProgress, val isGuest: Boolean = true) : HomeState
+    data class Ready(val progress: LevelProgress, val isGuest: Boolean = true, val nickname: String? = null) : HomeState
     data object Offline : HomeState
     data class Error(val error: AppError) : HomeState
 }
@@ -31,7 +31,7 @@ class HomeLoader(private val sources: AppSources) {
         if (_state.value !is HomeState.Ready) _state.value = HomeState.Loading
         _state.value = try {
             val (config, profile, guest) = sources.withSession { Triple(config(), profile(), isGuest()) }
-            HomeState.Ready(progressFor(profile, config.levels), guest)
+            HomeState.Ready(progressFor(profile, config.levels), guest, profile.nickname)
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
             _events.trySend(error.toEvent())
