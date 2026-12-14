@@ -4,10 +4,10 @@
 
 ## 1. Status
 - **Current release:** R2 accounts and rankings — **closed 2026-12-14, 4 of 4 items** (R2-01..R2-04, plans 1–3, all on `dev`, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R2 closed and polished: `R2-05` delivered, app version **0.3.1.1** (`[R-VERSION]`, `CHANGELOG.md`), uncommitted until the operator approves (`[R-COMMITOK]`). Next: R3-01 offline practice, after the operator asks. Suite: `T-010` open (R2-05). Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** R2 closed and polished: `R2-05` delivered, app version **0.3.1.1** (`[R-VERSION]`, `CHANGELOG.md`), committed `92151d8` (2026-12-14). Next: R3-01 offline practice, after the operator asks. Suite: `T-010` open (R2-05). Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **8 screens · 215 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5) none · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-009` in triage (word of the day, APK `T-009_20261214-1436.apk`).
-- **Repository:** branch `master`, last commit `509a5fd`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
+- **Repository:** branch `master`, last commit `92151d8`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
 
