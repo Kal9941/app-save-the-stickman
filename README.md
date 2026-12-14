@@ -73,7 +73,7 @@ Agent work follows the Agents Context Framework (ACF 2.1.0, DEV profile): rules,
 | `ROADMAP.md` | status, release plan, backlog, request queues |
 | `LOGS.md` | what was delivered and validated |
 
-Skills: `init-project-context`, `update-context`, `pre-commit`, `monitor-pedidos`. Docs lint: `node .agents/lint-agents.js`.
+Skills: `init-project-context`, `update-context`, `pre-commit`, `request-monitor`. Docs lint: `node .agents/lint-agents.js`.
 
 ## 🔮 Roadmap
 

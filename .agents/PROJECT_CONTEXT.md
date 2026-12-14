@@ -40,7 +40,7 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 ```text
 app-jogo-forca/
 ├── .agents/      ACF memory (AGENTS, PROJECT_CONTEXT, ROADMAP, LOGS, lint, generic skills)
-├── .claude/skills/monitor-pedidos/   local skill: Q/T queue watch
+├── .agents/skills/request-monitor/  ACF queue watch (§6.4 of AGENTS.md)
 ├── shared/       (R1) KMP: models, Supabase repositories, game logic, tests
 ├── androidApp/   (R1) Compose UI, navigation, theme, ui/components
 ├── scripts/      (R1) publish-apk.sh, listen-phone.sh
