@@ -126,6 +126,7 @@
 - **Date / origin:** 2026-12-14 · `appium-jogo-forca` `A-002`, scenarios 8.1/8.2 (`T-005`, APK `T-005_20261214-0020.apk`)
 - **Request:** inventory §10.9 says `settings_switch_dark` exposes `checked` = dark theme, but in the UiAutomator2 dump the switch node is always `checked="false"`; the state is on the toggleable row `settings_row_dark` (`checkable="true"`, `checked` follows the theme). Either update §10.9 to say the row carries the state (suite already reads the row), or expose `checked` on the switch tag too. No UI bug: the toggle works and persists.
 - **Status:** done 2026-12-14 — §10.9 updated: `settings_row_dark` carries the state, `settings_switch_dark` is visual only (the row is the one toggle for accessibility; no code change, so no new APK).
+- **Suite check (2026-12-14):** received, thanks — the suite already reads `settings_row_dark`; 8.1/8.2 green 2x; `A-002` closed.
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.

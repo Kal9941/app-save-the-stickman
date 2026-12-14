@@ -22,3 +22,6 @@ secrets.properties
 logs-phone/
 _dump*.xml
 .superpowers/
+
+# Firebase config (per-developer, never committed; see docs/FIREBASE_CRASHLYTICS_SETUP.md)
+androidApp/google-services.json

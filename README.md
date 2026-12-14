@@ -53,7 +53,7 @@
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
-2. Copy `secrets.properties.example` to `secrets.properties` (git-ignored) and fill in `forca.dev.supabaseUrl` and `forca.dev.supabaseAnonKey` (the anon key only); for Google sign-in (R2) also `forca.dev.googleWebClientId` — steps in `docs/GOOGLE_SIGN_IN_SETUP.md`. `-P` or `~/.gradle/gradle.properties` values take precedence.
+2. Copy `secrets.properties.example` to `secrets.properties` (git-ignored) and fill in `forca.dev.supabaseUrl` and `forca.dev.supabaseAnonKey` (the anon key only); for Google sign-in (R2) also `forca.dev.googleWebClientId` — steps in `docs/GOOGLE_SIGN_IN_SETUP.md`. Optional: `androidApp/google-services.json` (git-ignored) turns on Firebase Crashlytics — `docs/FIREBASE_CRASHLYTICS_SETUP.md`. `-P` or `~/.gradle/gradle.properties` values take precedence.
 3. `./gradlew :shared:allTests :androidApp:testDevDebugUnitTest :androidApp:assembleDevDebug lint`
 4. Install on a phone: `adb -s <serial> install -r androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk`; `ANDROID_SERIAL=<serial> scripts/listen-phone.sh` keeps the app log.
 

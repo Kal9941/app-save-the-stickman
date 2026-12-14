@@ -6,6 +6,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Crashlytics needs the operator's `google-services.json` (git-ignored; docs/FIREBASE_CRASHLYTICS_SETUP.md).
+// Without it the build still works and Crashlytics stays inactive (the local crash recorder remains).
+if (file("google-services.json").isFile) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 /** Local secrets: `secrets.properties` at the repo root (git-ignored; template in `secrets.properties.example`). */
 val localSecrets = Properties().apply {
     val file = rootProject.file("secrets.properties")
@@ -106,6 +113,8 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.googleid)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(kotlin("test-junit"))
