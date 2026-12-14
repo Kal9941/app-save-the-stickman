@@ -28,12 +28,13 @@ class CredentialManagerTokenSource(private val activity: Activity, private val w
         val result = try {
             CredentialManager.create(activity).getCredential(activity, request)
         } catch (e: GetCredentialCancellationException) {
+            // Also how a misconfigured OAuth client arrives (UNREGISTERED_ON_API_CONSOLE): log it, stay silent in the UI.
+            Log.i("Forca", credentialLog(e))
             return null
         } catch (e: NoCredentialException) {
             throw NoGoogleAccount()
         } catch (e: GetCredentialException) {
-            // The type says what is misconfigured (e.g. Android client/SHA-1); never the token.
-            Log.w("Forca", "google credential -> ${e::class.simpleName} (${e.type})")
+            Log.w("Forca", credentialLog(e))
             throw e
         }
         val credential = result.credential
@@ -42,6 +43,16 @@ class CredentialManagerTokenSource(private val activity: Activity, private val w
         }
         return GoogleToken(GoogleIdTokenCredential.createFrom(credential.data).idToken, rawNonce)
     }
+}
+
+/**
+ * One Logcat line for a failed or cancelled sheet: kind, type and the platform message (one line,
+ * at most 200 characters). Exceptions carry no token, so nothing secret reaches the log.
+ */
+fun credentialLog(e: GetCredentialException): String {
+    val head = "google credential -> ${e::class.simpleName} (${e.type})"
+    val message = e.errorMessage?.toString()?.replace(Regex("\\s+"), " ")?.trim()?.take(200)
+    return if (message.isNullOrEmpty()) head else "$head: $message"
 }
 
 /** Lower-case hex SHA-256: Google gets the hash, Supabase checks it against the raw nonce. */

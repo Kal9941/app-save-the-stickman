@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 126 | `shared/src/commonTest` 109 · `androidApp/src/test` 17 | static count (`[R-COUNT]`) |
-| **Total tests** | **126** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 129 | `shared/src/commonTest` 109 · `androidApp/src/test` 20 | static count (`[R-COUNT]`) |
+| **Total tests** | **129** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
