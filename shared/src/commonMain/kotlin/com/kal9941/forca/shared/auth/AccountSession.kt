@@ -39,7 +39,7 @@ class AccountSession(
             if (e.code != IDENTITY_IN_USE) throw e
             val guest = profile()
             if (guest.totalPoints > 0 || guest.hasOpenGame) GoogleOutcome.NeedsConfirm(guest.totalPoints)
-            else switchWithFreshToken(source)
+            else switchReusing(token, source)
         }
     }
 
@@ -67,6 +67,20 @@ class AccountSession(
         ForcaLog.event("account", "sign_out", "done")
         session.ensure() // a failure here is Home's to show (offline/retry); the sign-out itself is done
         null
+    }
+
+    /**
+     * Nothing to confirm: sign in with the token the link attempt just used (seconds old), so the
+     * player picks the account once. If the server rejects it (not offline), fall back to a fresh one.
+     */
+    private suspend fun switchReusing(token: GoogleToken, source: GoogleIdTokenSource): GoogleOutcome {
+        try {
+            session.switchTo { gateway.signInWithGoogle(token) }
+        } catch (e: AppError.Contract) {
+            ForcaLog.event("account", "token_reuse_rejected", e.code)
+            return switchWithFreshToken(source)
+        }
+        return GoogleOutcome.Switched
     }
 
     private suspend fun switchWithFreshToken(source: GoogleIdTokenSource): GoogleOutcome {

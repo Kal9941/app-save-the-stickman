@@ -40,6 +40,9 @@ private class AccountGateway(
     }
 }
 
+/** Forwards to [inner]; override one call to inject a failure. */
+private open class AuthGatewayDelegate(val inner: AccountGateway) : AuthGateway by inner
+
 /** Hands out tokens in order; `null` = the user cancelled the picker; a Throwable is thrown. */
 private class FakeTokenSource(vararg items: Any?) : GoogleIdTokenSource {
     private val queue = ArrayDeque(items.toList())
@@ -111,8 +114,28 @@ class AccountSessionTest {
     @Test
     fun identityInUseWithoutProgressSwitches() = runTest {
         val g = AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE))
-        assertEquals(GoogleOutcome.Switched, account(g, Profile(0, 1)).startGoogle(FakeTokenSource(t1, t2)))
+        val source = FakeTokenSource(t1, t2)
+        assertEquals(GoogleOutcome.Switched, account(g, Profile(0, 1)).startGoogle(source))
         assertEquals(1, g.googleSignIns)
+        // operator 2026-12-14: one account picker, not two — the token from the link attempt is seconds old
+        assertEquals(1, source.requests)
+        assertEquals(t1, g.lastGoogleToken)
+    }
+
+    @Test
+    fun rejectedReusedTokenFallsBackToFreshOne() = runTest {
+        val g = object : AuthGatewayDelegate(AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE))) {
+            var calls = 0
+            override suspend fun signInWithGoogle(token: GoogleToken) {
+                calls++
+                if (calls == 1) throw AppError.Contract("bad_jwt")
+                inner.signInWithGoogle(token)
+            }
+        }
+        val source = FakeTokenSource(t1, t2)
+        assertEquals(GoogleOutcome.Switched, AccountSession(g, GuestSession(g)) { Profile(0, 1) }.startGoogle(source))
+        assertEquals(2, source.requests)
+        assertEquals(t2, g.inner.lastGoogleToken)
     }
 
     @Test // Review Focus 3: the token may expire while the dialog is open

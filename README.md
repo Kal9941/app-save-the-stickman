@@ -6,7 +6,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **141 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **142 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
@@ -38,7 +38,7 @@
 | Suite | Tests |
 |---|---|
 | `shared` — core (error classification, log lines) | 11 |
-| `shared` — auth (guest session, QA login, Google account, account info, session events) | 38 |
+| `shared` — auth (guest session, QA login, Google account, account info, session events) | 39 |
 | `shared` — config parsing | 3 |
 | `shared` — profile (progress, repository) | 12 |
 | `shared` — home loader | 11 |
@@ -49,7 +49,7 @@
 | `androidApp` — theme (contrast, font files) | 7 |
 | `androidApp` — selector inventory contract | 6 |
 | `androidApp` — dialog actions, Google nonce, credential log, log history, crash line, screen names | 11 |
-| **Total** | **141** |
+| **Total** | **142** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
