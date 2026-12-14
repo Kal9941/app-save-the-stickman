@@ -4,10 +4,10 @@
 
 ## 1. Status
 - **Current release:** R2 accounts and rankings — **closed 2026-12-14, 4 of 4 items** (R2-01..R2-04, plans 1–3, all on `dev`, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R2 closed with plan 3 (word of the day), app version **0.3.0.1** (`[R-VERSION]`, `CHANGELOG.md`), uncommitted until the operator approves (`[R-COMMITOK]`). Next: R3-01 offline practice, after the operator asks. Waiting on the suite: `T-007`/`T-008`. Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there. Play publication only in R5.
+- **Resume here:** R2 closed with plan 3 (word of the day), app version **0.3.0.1** (`[R-VERSION]`, `CHANGELOG.md`), committed `509a5fd` (2026-12-14). Next: R3 — first `R2-05` word-of-the-day polish, then R3-01 offline practice, after the operator asks. Waiting on the suite: `T-007`/`T-008`. Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there. Play publication only in R5.
 - **8 screens · 207 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite) · `T-003` passed (QA login; suite scenarios 4.1–4.4 + R1 regression green) · `T-004` blocked partially (Google UI: items 1, 2, 5 passed; Google link and D-34 kept manual by the operator — need a Google test user and a deterministic way to give a guest points) · `T-005` passed (Settings) · `T-006` passed (Google sheet log line) · `T-007` in triage on the suite (R2 plan 2; ranking 6.1–6.3 green, 4.10 red — the APK lacked the nickname "Salvar") · `T-008` open (0.2.0.1: Salvar fix, version, review minors, Google login retest without D-34, QA nickname `qa_teste`; APK `T-008_20261214-0210.apk`).
-- **Repository:** branch `master`, last commit `7f0d9a4`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
+- **Repository:** branch `master`, last commit `509a5fd`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
 
@@ -18,6 +18,7 @@
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
+| R2-05 | Word-of-the-day polish | 11 minors from the plan 3 final review (none breaks a flow) | §8 |
 | R3-01 | Offline practice mode | Local word pack, no score, no ranking | §8 |
 | R4-01 | Engagement | Streak, weekly ranking; ads decision revisited | §8 |
 | R5-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
@@ -66,6 +67,7 @@
 - [x] Word of the day (`R2-03`) — 2026-12-14: plan 3 delivered (Home card, daily game with the ×2 badge, daily Result with position, `JF011` day turn; `B-006` done), version 0.3.0.1, checked on the operator's phone; see `LOGS.md` §2
 
 ### R3 — Offline practice
+- [ ] Word-of-the-day polish (`R2-05`, carried from the R2 plan 3 review; first R3 block, operator 2026-12-14)
 - [ ] Offline practice mode (`R3-01`)
 
 ### R4 — Engagement
@@ -220,6 +222,20 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 
 #### R2-04 Rankings
 - D-22; Q-02.
+
+#### R2-05 Word-of-the-day polish
+- Origin: final review of R2 plan 3 (`509a5fd`, 2026-12-14); operator asked to keep them as pending. App only, no db change.
+- (1) A finished daily game flashes its board on Game before Result: on start, emit `Finished` without showing the game (`GameController.start`).
+- (2) Two `daily_status` calls on each Home return (`onShown` full load + `ON_RESUME` `refreshDaily`); also an older read may overwrite a newer one.
+- (3) `HomeLoader.refreshDaily` only checks `!isGuest`: guard by account (a signed A → signed B change in the same VM would show A's card).
+- (4) Home load is sequential: `daily_status` after the profile; fetch in parallel or publish Ready with a loading card.
+- (5) Card "Tentar de novo" has no progress and each tap fires another `daily_status`.
+- (6) Locked card dashed border is drawn behind the opaque Surface: only ~half the stroke shows (`drawWithContent` with a `w/2` inset); check on the phone as a guest.
+- (7) Done card without a nickname shows the prompt text but no button (spec §6.4 asks for one); today the nickname is chosen on the Result.
+- (8) ×2 badge sits under the Game header, spec says in the top bar.
+- (9) `launchSingleTop` treats `GameRoute()` and `GameRoute(daily = true)` as one destination: a fast double tap (Jogar then the card) may reuse the wrong VM.
+- (10) Result opened after 00:00 for a game won at 23:59 reads `available`: no position card, no nickname prompt (silent).
+- (11) Raw `.dp` sizes in `DailyCard.kt` (`ActionWidth` 132, min height 64, icon 28, dash 6/4): move to theme dimensions.
 
 #### R3-01 Offline practice mode
 - D-24: bundled word pack separate from the online pool (online words are never shipped in the APK); no score, no ranking.
