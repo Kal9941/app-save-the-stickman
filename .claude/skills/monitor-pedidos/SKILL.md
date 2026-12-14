@@ -80,6 +80,7 @@ and handle what is left): read the block in `appium-jogo-forca/.agents/ROADMAP.m
 `Q-NNN`/`LOGS.md` §2 entry ("validated by the suite on YYYY-MM-DD"). `failed` → the `A-NNN` cited there is my work: triage it as a new
 `Q-NNN` (open one referencing the `A-NNN` if the suite has not). `blocked` → read the reason and unblock what belongs to the app
 (e.g. missing `testTag`, missing APK).
+Once a closed `T`/`F` result is handled, add `- **Ack:** YYYY-MM-DD` to its block in the other repository (`[R-QUEUE]`): that is what lets its owner archive it. My own closed `B`/`Q` items with an `Ack` leave §6/§7 for 1 line in `LOGS.md` §1.
 
 **Does not handle — stops and asks the operator** (`AskUserQuestion`, objective options, my recommendation first) when any condition
 above fails: product/UX decision, conflict with a decision the operator has not reviewed, real ambiguity, or a change that can only be

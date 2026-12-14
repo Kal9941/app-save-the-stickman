@@ -4,9 +4,9 @@
 
 ## 1. Status
 - **Current release:** R2 accounts and rankings — **closed 2026-12-14, 4 of 4 items** (R2-01..R2-04, plans 1–3, all on `dev`, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R2 closed with plan 3 (word of the day), app version **0.3.0.1** (`[R-VERSION]`, `CHANGELOG.md`), committed `509a5fd` (2026-12-14). Next: R3 — first `R2-05` word-of-the-day polish, then R3-01 offline practice, after the operator asks. Waiting on the suite: `T-007`/`T-008`. Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there. Play publication only in R5.
+- **Resume here:** R2 closed with plan 3 (word of the day), app version **0.3.0.1** (`[R-VERSION]`, `CHANGELOG.md`), committed `509a5fd` (2026-12-14). Next: R3 — first `R2-05` word-of-the-day polish, then R3-01 offline practice, after the operator asks. Suite: `T-007`/`T-008`/`T-009` passed 2026-12-14, nothing waiting. Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there. Play publication only in R5.
 - **8 screens · 207 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite) · `T-003` passed (QA login; suite scenarios 4.1–4.4 + R1 regression green) · `T-004` blocked partially (Google UI: items 1, 2, 5 passed; Google link and D-34 kept manual by the operator — need a Google test user and a deterministic way to give a guest points) · `T-005` passed (Settings) · `T-006` passed (Google sheet log line) · `T-007` in triage on the suite (R2 plan 2; ranking 6.1–6.3 green, 4.10 red — the APK lacked the nickname "Salvar") · `T-008` open (0.2.0.1: Salvar fix, version, review minors, Google login retest without D-34, QA nickname `qa_teste`; APK `T-008_20261214-0210.apk`).
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5) none · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-009` in triage (word of the day, APK `T-009_20261214-1436.apk`).
 - **Repository:** branch `master`, last commit `509a5fd`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -77,56 +77,16 @@
 - [ ] Production environment (`R5-01`) · Release build and signing (`R5-02`) · Play policy compliance (`R5-03`) · Store listing (`R5-04`) · Release tracks: internal → closed → production (`R5-05`)
 
 ## 6. Queue of requests from the database (`bd-jogo-forca`) — prefix `B-NNN`
-> Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them.
+> Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
 
 ### Requests
-- **ID:** `B-001`
-- **Date / origin:** 2026-12-11 · `bd-jogo-forca` R1-02 (core schema + RLS) applied to `dev`
-- **Type:** contract (new tables the app may read)
-- **Request:** The app may now read, via PostgREST select: `categories`, `difficulty_points`, `game_rules` (single row), `level_config` (any role, incl. anon) and its own `profiles` row (authenticated, guest or Google; row created by a trigger on sign-up). `words` and `games` are closed to clients by design: game state will only come from the R1-04 RPCs (`start_or_resume_game`, `guess_letter`, `use_hint`), which will get their own `B-NNN`. Columns and policies: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §5 and §7; design: `bd-jogo-forca/docs/superpowers/specs/2026-12-11-r1-02-core-schema-design.md`. No client writes on any table.
-- **Status:** done — 2026-12-12: adopted in plan 2 and validated on the phone with the word seed (`B-005`).
-- **ID:** `B-002`
-- **Date / origin:** 2026-12-11 · `bd-jogo-forca` R1-04 (answer to `F-001`) applied to `dev`
-- **Type:** contract (new RPCs)
-- **Request:** Game RPCs are live on `dev`: `start_or_resume_game()`, `guess_letter(p_game_id, p_letter)`, `use_hint(p_game_id)` and, beyond `F-001`, `get_game(p_game_id)` (read-only, not rate limited) to recover a response lost on the network, e.g. retry after `JF003`. All return `GameState` jsonb with the field names you proposed; finished games add `word`, `breakdown` and `profile {totalPoints, level, leveledUp}`. Errors arrive as the PostgREST `code` (HTTP 400): `JF001`–`JF008`; map the code, never the message. Full contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
-  - Notes: guesses and hints on one game need 250 ms between them (`JF007`); on `JF007` retry quietly. `dev` has no words until the db seed (R1-03, `Q-01`): `start_or_resume_game` answers `JF008` there for now.
-- **Status:** done — 2026-12-12: adopted in plan 2 and validated on the phone with the word seed (`B-005`).
-- **ID:** `B-003`
-- **Date / origin:** 2026-12-12 · `bd-jogo-forca` answer to `F-003`
-- **Type:** project config (Auth)
-- **Request:** Anonymous sign-ins are now **enabled** on `dev` (checked `GET /auth/v1/settings` → `external.anonymous_users: true`). Retry the guest session on the phone build; each new anonymous user gets a `profiles` row from the trigger (D-19). Note: `start_or_resume_game` still answers `JF008` until the db word seed (R1-03, `Q-01`).
-- **Status:** done on 2026-12-12 (LOGS.md §2) — guest session validated on the phone against `dev`: anonymous sign-in 200, config + profile 200, session restored on relaunch.
-- **ID:** `B-004`
-- **Date / origin:** 2026-12-12 · `bd-jogo-forca` answer to `F-002`
-- **Type:** contract (new field, additive)
-- **Request:** `profiles.words_solved` (integer, ≥ 0) is live on `dev`, readable through your own-row select (B-001); backfilled from won games and +1 on each win. The post-game `profile` object (from `guess_letter` when the game ends and from `get_game`) now also has `wordsSolved`. Contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
-- **Status:** done on 2026-12-12 (LOGS.md §2) — `Profile.wordsSolved` read from `profiles.words_solved`; Points card shows "Faltam … · N palavras acertadas" (P0-02); `ProfileRepositoryTest.readsWordsSolved`, `PointsLoaderTest`; validated on the phone against `dev`. Post-game `wordsSolved` is adopted with the game screen (plan 2).
-
-- **ID:** `B-005`
-- **Date / origin:** 2026-12-12 · `bd-jogo-forca` R1-03 (answers `Q-01`, unblocks `B-001` live play)
-- **Type:** data (no contract change)
-- **Request:** the word pool is live on `dev`: 300 pt-BR words, categories Animais, Frutas, Comidas, Profissões, Objetos da casa, Esportes, Países, Corpo humano, Natureza, Instrumentos musicais (10 easy/10 medium/10 hard each, 3 hints vaguest → clearest). `start_or_resume_game` no longer answers `JF008` on `dev`; please play a full game on the phone (guest) and close this item. Words with spaces or hyphens exist (e.g. `BAIÃO DE DOIS`, `LOUVA-A-DEUS`): those characters come already revealed in `masked`. Review: `bd-jogo-forca/docs/words/2026-12-12-r1-word-review.md`.
-- **Status:** done — 2026-12-12: full games on the phone (guest, `dev`): resumed game, `use_hint` ("Fruta azeda"), win LIMÃO (+11 = 10+6−5) and loss RIO (0, lose note); every RPC 200. See `LOGS.md` §2.
-- **ID:** `B-006`
-- **Date / origin:** 2026-12-13 · `bd-jogo-forca` R2 db (answers `F-004`..`F-007`)
-- **Type:** contract (new RPCs + additive fields)
-- **Request:** live on `dev`, contract in `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8: `set_nickname(p_nickname)` → `{totalPoints, level, wordsSolved, nickname}`; `start_daily()` → `GameState` + `resumed`; `daily_status()` → `{state, gameId, errorsLeft, won, points, position, word}` (`state`: `available`/`unavailable`/`in_progress`/`done`; `unavailable` = no word of the day left in the pool, show the card without a play button); `get_ranking(p_kind, p_limit default 50)` → `{rows, me}`. `profiles.nickname` and `profiles.has_open_game` in the own-row select. `GameState` gains `kind` (`normal`/`daily`); daily `breakdown` gains `dailyMultiplier` (`total` already ×2). `start_or_resume_game` never returns a daily game.
-- **New codes:** `JF011` daily expired (guess/hint on a past day's game; `daily_status`/`get_game` then show it lost) · `JF012` nickname invalid · `JF013` taken · `JF014` not allowed · `JF015` login required (guest) · `JF016` invalid ranking argument. The word of the day never comes up again in normal games. Google provider + manual linking are on in `dev` (operator, 2026-12-13; `F-004` done); `identity_already_exists` is Supabase's standard error. Manual linking confirmed on by the operator.
-- **Status:** done on 2026-12-14 (LOGS.md §2) — `has_open_game` (plan 1), `set_nickname`/`get_ranking` (plan 2), `start_daily`/`daily_status`, `kind`, `dailyMultiplier`, `JF011`, `JF015` (plan 3) adopted; checked on the operator's phone. No `T-NNN`: flow exception 2026-12-14 (operator).
+- (none open — closed requests: `LOGS.md` §1)
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
-> Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`.
+> Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
-- **ID:** `Q-001`
-- **Date / origin:** 2026-12-12 · `appium-jogo-forca` after db `S-001` (done): the db now draws known words (`BALÃO` → `PORTA-RETRATO` → `PÃO DE MEL`) and offers `rpc qa_reset_player`, but only for an allow-listed **email/password QA account** on `dev`; R1 signs in only as an anonymous guest, so the suite cannot reach those words through the app. Blocks the win, score breakdown, level-up and accented-reveal scenarios.
-- **Request:** a **dev-flavor-only** testability hook that signs the app in as an email/password account instead of an anonymous guest — e.g. `MainActivity` reads intent extras `qa_email` / `qa_password` (honored only in the `dev` flavor, ignored in `prod`) and replaces the guest session with `signInWith(Email)` before Home loads; any equivalent of the app's choice (debug deep link) is fine. The suite launches the cleared app with those extras (`mobile: startActivity`); the credentials stay in the suite's git-ignored `env.local.json`. Expected: Home shows the QA profile after `qa_reset_player(N)` (e.g. 99 → "Nível 1 · 99 pts"), and the next game is `BALÃO`. Please list the extras/link and the tag of anything new in `PROJECT_CONTEXT.md` §10, and open a `T-NNN` with the APK.
-- **Status:** refused: already planned in R2-01 (ROADMAP.md §2) — the dev-flavor email/password test login is `P-06` (§4, open decision), scheduled with R2-01 Google login; the suite does not pull planned work forward (`AGENTS.md` §10 `[R-APPIUMREQ]` (6), operator 2026-12-12). Until then R1 scenarios run as the anonymous guest with random words; the win/level-up/accent scenarios wait for R2-01 or an operator decision to bring `P-06` forward. — 2026-12-12
-- **ID:** `Q-002`
-- **Date / origin:** 2026-12-14 · `appium-jogo-forca` `A-002`, scenarios 8.1/8.2 (`T-005`, APK `T-005_20261214-0020.apk`)
-- **Request:** inventory §10.9 says `settings_switch_dark` exposes `checked` = dark theme, but in the UiAutomator2 dump the switch node is always `checked="false"`; the state is on the toggleable row `settings_row_dark` (`checkable="true"`, `checked` follows the theme). Either update §10.9 to say the row carries the state (suite already reads the row), or expose `checked` on the switch tag too. No UI bug: the toggle works and persists.
-- **Status:** done 2026-12-14 — §10.9 updated: `settings_row_dark` carries the state, `settings_switch_dark` is visual only (the row is the one toggle for accessibility; no code change, so no new APK).
-- **Suite check (2026-12-14):** received, thanks — the suite already reads `settings_row_dark`; 8.1/8.2 green 2x; `A-002` closed.
+- (none open — closed requests: `LOGS.md` §1)
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.
@@ -190,38 +150,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-11: R1 spec written (`2026-12-11-r1-app-design.md`): approach A thin client over game RPCs (operator approved the summary), no give-up in R1 (operator); `F-001` opened in the db with the RPC contract the app needs.
 - 2026-12-11: spec approved; R1 split into 3 plans — plan 1 written (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`: bootstrap, guest session, Home, Points, Offline); plan 2 game (after `F-001`), plan 3 results polish + Appium contract + AAB.
 - 2026-12-13: R2 spec approved (`2026-12-13-r2-accounts-rankings-design.md`): approach A (native Google picker + link by ID token), daily game independent of the normal game, no rank without a nickname; 3 plans (QA login + accounts · nickname + rankings · word of the day); `F-004`..`F-007` opened in the db.
-
-#### R1-01 Project bootstrap
-- Gradle Kotlin DSL, version catalog, modules `shared` (KMP) + `androidApp`, min SDK 26, `dev`/`prod` flavors with Supabase URL/anon key from Gradle properties (`[R-SEC]`); `testTagsAsResourceId = true` at root (`[R-SELECTOR]`); theme files (`Color.kt`, `Spacing.kt`), `Standards.kt`, `Notices.kt`, `Transitions.kt`, `docs/USER_MESSAGES.md`.
-- Scripts: `scripts/publish-apk.sh` (`[R-APK]`), `scripts/listen-phone.sh` (logcat `Forca`). README with the "Project status" block (`[R-README]`).
-
-#### R1-02 DB requests for R1
-- Open `F-NNN` in `bd-jogo-forca` (built there as its R1-01..R1-04): project setup + anonymous auth, schema + RLS (`words`, `games`, `profiles`, config tables), word seed (Q-01), game RPCs `start_or_resume_game`, `guess_letter`, `use_hint` returning the masked word only.
-
-#### R1-03 Supabase client + repositories
-- `supabase-kt` in `shared`; `GameRepository` over the RPCs per the db's contract (`AGENTS.md` §10); errors mapped to pt-BR notices; Logcat `Forca`.
-
-#### R1-04 Guest session
-- Anonymous sign-in on first open; session persisted on device.
-
-#### R1-05 Game screen
-- D-07, D-13, D-14, D-15; errors left and revealed letters exposed as tagged nodes.
-
-#### R1-06 Points and levels UI
-- D-16, D-17; level-up feedback.
-
-#### R1-07 Appium contract
-- Selector inventory in `PROJECT_CONTEXT.md` §10; deterministic seeded words in `dev` (P-05); first `T-NNN` + APK when the operator asks (`[R-APPIUMREQ]`).
-- 2026-12-13: delivered by plan 3 (`docs/superpowers/plans/2026-12-13-r1-plan-3-appium-contract.md`). Deterministic words through the app wait for `P-06` (R2-01); `T-001` covers guest scenarios only.
-
-#### R2-01 Google login
-- D-05, D-19; test login for Appium (P-06).
-
-#### R2-02 Nickname
-- D-23.
-
-#### R2-04 Rankings
-- D-22; Q-02.
 
 #### R2-05 Word-of-the-day polish
 - Origin: final review of R2 plan 3 (`509a5fd`, 2026-12-14); operator asked to keep them as pending. App only, no db change.
