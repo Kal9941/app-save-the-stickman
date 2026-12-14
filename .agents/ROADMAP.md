@@ -1,13 +1,13 @@
 # ROADMAP.md — Status, Release Plan, Backlog and Queues · app-jogo-forca
 
-> **Updated:** 2026-12-13 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-14 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
 - **Current release:** R1 core — **closed 2026-12-13, 7 of 7 items** (R1-01..R1-07; R1-08 moved into R5 by D-33: Play publication is the very last release, everything on `dev` until then). Plans 1, 2 and 3 closed (`docs/superpowers/plans/2026-12-1{1,2,3}-r1-plan-*.md`). `T-001` (guest scenarios) **passed** on the suite 2026-12-13 with APK `T-001_20261213-1922.apk` (11 scenarios, operator's phone).
-- **Resume here:** R2 plan 1 (`docs/superpowers/plans/2026-12-13-r2-plan-1-qa-login-accounts.md`) in progress — Task 1 QA login (D-36) done, `T-003` + APK published (awaits the suite); Task 2 account rules; Task 3 (Google UI) done, validated by the suite through `T-004`; Settings screen (gear, dark mode, account, sign-out; operator request 2026-12-14) done (`F-004`..`F-007` done, `B-006` in progress). Play publication only in R5. Level up, win breakdown and accented reveal still lack live validation (need `P-06`); covered by unit tests.
-- **6 screens · 118 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Resume here:** R2-01 done (plan 1 + Settings, diagnostics, Crashlytics; 2026-12-14). Next: R2 plan 2 nickname + rankings (`docs/superpowers/plans/2026-12-14-r2-plan-2-nickname-rankings.md`, awaiting operator review), then plan 3 word of the day. Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there until told otherwise. Play publication only in R5.
+- **7 screens · 142 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues:** `B-NNN` (§6) `B-001`..`B-005` done · `Q-NNN` (§7) `Q-001` refused (planned in R2-01, `P-06`) · `F-NNN` (`bd-jogo-forca/.agents/ROADMAP.md` §5) `F-001` done (game RPCs, `B-002`) · `F-002` done (`B-004`) · `F-003` done (`B-003` done) · `T-NNN` (`appium-jogo-forca/.agents/ROADMAP.md` §6) `T-001` passed (R1 guest scenarios) · `T-002` passed (`[R-APKUPDATE]` acknowledged by the suite) · `T-003` passed (QA login; suite scenarios 4.1–4.4 + R1 regression green) · `T-004` blocked partially (Google UI: items 1, 2, 5 passed; Google link and D-34 kept manual by the operator — need a Google test user and a deterministic way to give a guest points) · `T-005` open (Settings screen; APK `T-005_20261214-0020.apk`, also installed on the operator's phone by exception) · `T-006` open (Google sheet log line; APK `T-006_20261214-0023.apk`).
-- **Repository:** branch `master`, last commit `24fa810`, remote `origin` (GitHub); `[R-PUSH]` active.
+- **Repository:** branch `master`, last commit `4eccf8a`, remote `origin` (GitHub); `[R-PUSH]` active.
 
 ---
 
@@ -18,7 +18,6 @@
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
-| R2-01 | Google login | Credential Manager + Supabase Auth; links the guest, keeps progress | §8 |
 | R2-02 | Nickname | Unique nickname 3–16 chars, profanity filter; real name never shown | §8 |
 | R2-03 | Word of the day | One attempt/day, double points, turns at 00:00 BRT, login only | §8 |
 | R2-04 | Rankings | Daily + overall, login only, read via RPC/view | §8 |
@@ -65,7 +64,9 @@
 - Play internal testing (was `R1-08`) moved into R5, the last release (D-33, 2026-12-13)
 
 ### R2 — Accounts and rankings (dev only, D-33)
-- [ ] Google login (`R2-01`) · Nickname (`R2-02`) · Word of the day (`R2-03`) · Rankings (`R2-04`)
+- [x] Google login (`R2-01`) — 2026-12-14: plan 1 delivered (QA login, Google link/switch, D-34, sign-out) + Settings screen; see `LOGS.md` §2
+- [ ] Nickname (`R2-02`) · Rankings (`R2-04`) — plan 2 `docs/superpowers/plans/2026-12-14-r2-plan-2-nickname-rankings.md` (nickname row in Settings, operator 2026-12-14)
+- [ ] Word of the day (`R2-03`) — plan 3
 
 ### R3 — Offline practice
 - [ ] Offline practice mode (`R3-01`)

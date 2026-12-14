@@ -62,7 +62,7 @@ Layout follows the approved R2 artboards; spacing and composition are the builde
 | Daily result | 16 | R1 Result variant: badge, breakdown with a "Palavra do dia ×2" row, total, position card "Nº no ranking de hoje"; primary "Ver ranking", secondary "Voltar ao início". Lose variant: R1 lose layout + badge + position or "Você não pontuou hoje" | Ranking, Home |
 | Ranking | 17, 18 | Back + "Ranking"; tabs **Diário / Geral**; one-line rule caption; list (`LazyColumn`) of up to 50 rows: position badge (top 3 accented), nickname, detail (daily: errors · hints [· time]; overall: points); pinned own row at the bottom, always visible | Home |
 | Nickname dialog | 19 | Title, body (Google name never shown), field "Apelido" with support text and server error, "Agora não" / "Salvar" | back |
-| Points and account | 20 | R1 Points plus, when signed in, an account card (initial, nickname, "Conta Google conectada", "Trocar apelido") and "Sair da conta" (danger outline) at the bottom | Nickname dialog, Logout dialog |
+| Points and account | 20 | **Superseded 2026-12-14:** Points stays R1 (points only); the account, "Sair da conta" and the nickname row live in Settings (artboards 22–24, gear on Home) | — |
 | Logout dialog | 21 | "Sair da conta?" · body · "Ficar" / "Sair" (danger) | Home as new guest |
 
 **Navigation:** new routes `RankingRoute(tab)` and the daily variants of Game/Result reuse the existing routes with a `kind` argument *(builder may pick separate routes if cleaner)*; dialogs are state of the screen that opens them. Back from Daily result goes Home, as R1 Result.
@@ -85,7 +85,7 @@ Layout follows the approved R2 artboards; spacing and composition are the builde
 ### 6.4 Nickname
 - Rules (D-23): 3–16 characters from letters, digits, `.` and `_`; unique ignoring case; basic profanity filter. The server is authoritative; the client checks length and charset for instant feedback only.
 - Asked when a Signed player with a null nickname (a) opens Ranking, or (b) reaches the Daily result. "Agora não" closes it; the ranking still opens; asked again next time.
-- Changeable from Points ("Trocar apelido"), same dialog pre-filled.
+- Changeable from **Settings** (row "Apelido", operator 2026-12-14: the account lives only in Settings), same dialog pre-filled.
 - A Signed player without a nickname **is not listed and has no position** (operator, 2026-12-13): they do not count in anyone else's position; their pinned row, the Daily result and the Home `done` card show "Escolha um apelido para entrar no ranking de hoje" with a button that opens the dialog. Saving a nickname the same day enters the ranking with the result already played.
 - Errors from the RPC by code: invalid, taken, not allowed (profanity) → message under the field; network → notice.
 
