@@ -26,7 +26,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /** Footer "Escolha seu apelido": a saved nickname reloads Home ("Jogando como …"). */
-    val nickname = NicknameFlow(viewModelScope, container.nicknames) { loader.load() }
+    val nickname = NicknameFlow(viewModelScope, container.nicknames) { loader.load(quiet = true) }
 
     init { reload() }
 
@@ -41,8 +41,17 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Home shown again (back from Settings/Points): refresh quietly; Ready stays on screen meanwhile. */
     fun onShown() {
-        if (returns.shown()) reload()
+        if (returns.shown()) viewModelScope.launch { loader.load(quiet = true) }
     }
+}
+
+/** What "Ver ranking" does: only a known session decides (a failed Home offers nothing). */
+enum class RankingTap { Open, Login, None }
+
+fun rankingTap(state: HomeState): RankingTap = when {
+    state !is HomeState.Ready -> RankingTap.None
+    state.isGuest -> RankingTap.Login
+    else -> RankingTap.Open
 }
 
 /** False on the first showing (init already loads), true on every return. */

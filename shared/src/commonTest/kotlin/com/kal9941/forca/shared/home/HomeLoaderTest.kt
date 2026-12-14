@@ -122,4 +122,16 @@ class HomeLoaderTest {
         loader.load()
         assertEquals("ana_b", (loader.state.value as HomeState.Ready).nickname)
     }
+
+    @Test // final review: a quiet refresh (back on Home) keeps Ready and emits nothing when it fails
+    fun quietReloadFailureKeepsReady() = runTest {
+        val sources = Sources()
+        val loader = HomeLoader(sources)
+        loader.load()
+        val ready = loader.state.value
+        sources.profile = { throw AppError.Offline }
+        loader.load(quiet = true)
+        assertEquals(ready, loader.state.value)
+        assertEquals(null, loader.events.tryReceive().getOrNull())
+    }
 }

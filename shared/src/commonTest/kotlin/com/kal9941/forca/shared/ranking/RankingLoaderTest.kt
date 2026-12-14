@@ -48,4 +48,20 @@ class RankingLoaderTest {
         // collector sees the Overall Ready, then the cached Daily Ready (no Loading in between)
         assertEquals(listOf(RankingKind.Overall, RankingKind.Daily), seen.map { assertIs<RankingState.Ready>(it).view.kind })
     }
+
+    @Test // final review: a slow old-tab response must not overwrite the current tab
+    fun staleLoadIsIgnored() = runTest(UnconfinedTestDispatcher()) {
+        val slowDaily = kotlinx.coroutines.CompletableDeferred<Ranking>()
+        val source = object : RankingSource {
+            override suspend fun ranking(kind: RankingKind, limit: Int): Ranking =
+                if (kind == RankingKind.Daily) slowDaily.await() else Ranking(emptyList(), RankingEntry(87, "kal_9", totalPoints = 140))
+        }
+        val loader = RankingLoader(source) {}
+        val daily = launch { loader.load(RankingKind.Daily) }
+        loader.load(RankingKind.Overall)
+        slowDaily.completeExceptionally(AppError.Offline)
+        daily.join()
+        assertEquals(RankingKind.Overall, assertIs<RankingState.Ready>(loader.state.value).view.kind)
+        assertEquals(null, loader.events.tryReceive().getOrNull())
+    }
 }

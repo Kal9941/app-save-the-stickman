@@ -1,5 +1,7 @@
 package com.kal9941.forca.navigation
 
+import com.kal9941.forca.ui.screens.home.RankingTap
+import com.kal9941.forca.ui.screens.home.rankingTap
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -122,8 +124,11 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     nickname = (s as? HomeState.Ready)?.nickname,
                     onNickname = { vm.nickname.open(null) },
                     onRanking = {
-                        if ((s as? HomeState.Ready)?.isGuest == false) nav.navigate(RankingRoute()) { launchSingleTop = true }
-                        else askLogin = true
+                        when (rankingTap(s)) {
+                            RankingTap.Open -> nav.navigate(RankingRoute()) { launchSingleTop = true }
+                            RankingTap.Login -> askLogin = true
+                            RankingTap.None -> Unit
+                        }
                     },
                 )
             }

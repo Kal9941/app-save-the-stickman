@@ -27,13 +27,16 @@ class HomeLoader(private val sources: AppSources) {
     private val _events = Channel<LoadEvent>(Channel.BUFFERED)
     val events: ReceiveChannel<LoadEvent> = _events
 
-    suspend fun load() {
-        if (_state.value !is HomeState.Ready) _state.value = HomeState.Loading
+    /** [quiet]: a refresh while Ready (back on Home, nickname saved) — a failure keeps Ready and emits nothing. */
+    suspend fun load(quiet: Boolean = false) {
+        val shown = _state.value
+        if (shown !is HomeState.Ready) _state.value = HomeState.Loading
         _state.value = try {
             val (config, profile, guest) = sources.withSession { Triple(config(), profile(), isGuest()) }
             HomeState.Ready(progressFor(profile, config.levels), guest, profile.nickname)
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
+            if (quiet && shown is HomeState.Ready) return
             _events.trySend(error.toEvent())
             if (error == AppError.Offline) HomeState.Offline else HomeState.Error(error)
         }

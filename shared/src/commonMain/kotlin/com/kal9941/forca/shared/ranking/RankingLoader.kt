@@ -30,18 +30,23 @@ class RankingLoader(private val source: RankingSource, private val session: susp
 
     private val cache = mutableMapOf<RankingKind, RankingState.Ready>()
 
+    /** Only the latest [load] may publish: a slower older one (other tab) is dropped, result and event. */
+    private var generation = 0
+
     suspend fun load(kind: RankingKind) {
+        val mine = ++generation
         _state.value = cache[kind] ?: RankingState.Loading
-        _state.value = try {
+        val next = try {
             session()
             val view = rankingView(kind, source.ranking(kind))
             ForcaLog.event("ranking", kind.arg, "rows=${view.rows.size} me=${meName(view.me)}")
             RankingState.Ready(view).also { cache[kind] = it }
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
-            _events.trySend(error.toEvent())
+            if (mine == generation) _events.trySend(error.toEvent())
             RankingState.Failed(error)
         }
+        if (mine == generation) _state.value = next
     }
 
     private fun meName(me: MeView) = when (me) {
