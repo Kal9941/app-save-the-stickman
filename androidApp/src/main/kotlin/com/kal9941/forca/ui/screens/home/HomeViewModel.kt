@@ -39,7 +39,10 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     private val returns = ReturnGate()
 
-    /** Home shown again (back from Settings/Points): refresh quietly; Ready stays on screen meanwhile. */
+    /** Home left for another screen (not a configuration change). */
+    fun onLeft() = returns.left()
+
+    /** Home shown again (back from Settings/Points/Ranking): refresh quietly; Ready stays on screen meanwhile. */
     fun onShown() {
         if (returns.shown()) viewModelScope.launch { loader.load(quiet = true) }
     }
@@ -54,9 +57,11 @@ fun rankingTap(state: HomeState): RankingTap = when {
     else -> RankingTap.Open
 }
 
-/** False on the first showing (init already loads), true on every return. */
+/** True only when Home is shown after the player [left] it for another screen (not first showing, not rotation). */
 class ReturnGate {
-    private var seen = false
+    private var away = false
 
-    fun shown(): Boolean = seen.also { seen = true }
+    fun left() { away = true }
+
+    fun shown(): Boolean = away.also { away = false }
 }

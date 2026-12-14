@@ -174,6 +174,7 @@ private fun MeRow(me: MeView, tab: RankingKind, words: DetailWords, onChooseNick
             me.row, detail(me.row, tab, words), "ranking_row_me", "ranking_text_me_name", "ranking_text_me_detail", me = true,
         )
         MeView.NotScoredToday -> MeNote(stringResource(R.string.ranking_me_not_scored))
+        MeView.NotRanked -> MeNote(stringResource(R.string.ranking_me_not_ranked))
         MeView.NeedsNickname -> MeNote(
             stringResource(if (tab == RankingKind.Daily) R.string.ranking_me_needs_nickname_daily else R.string.ranking_me_needs_nickname_overall),
         ) {

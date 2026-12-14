@@ -54,7 +54,8 @@ apk="$root/androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk"
 # Everything the manifest needs is computed before the APK gets its final name, so a failure
 # never leaves an immutable APK without its manifest block.
 sha="$(sha256sum "$apk" | cut -d' ' -f1)"
-version="$(grep -m1 'versionName' androidApp/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')"
+version="$(grep -m1 '^versionName=' version.properties | cut -d= -f2 | tr -d '\r')"
+vcode="$(grep -m1 '^versionCode=' version.properties | cut -d= -f2 | tr -d '\r')"
 previous=""
 [ ! -f "$manifest" ] || previous="$(grep -oE '^- Commit: [0-9a-f]+' "$manifest" | tail -1 | sed 's/- Commit: //' || true)"
 if [ -n "$previous" ] && git cat-file -e "$previous" 2>/dev/null; then
@@ -73,7 +74,7 @@ cp "$apk" "$part"
 [ -f "$manifest" ] || printf '# Test APK manifest\n\n> Written by app-jogo-forca scripts/publish-apk.sh; one block per APK, newest last.\n' > "$manifest"
 {
   printf '\n## %s\n' "$name"
-  printf -- '- Commit: %s · Built: %s · Flavor: devDebug · versionName %s\n' "$commit" "$(date '+%Y-%m-%d %H:%M')" "$version"
+  printf -- '- Commit: %s · Built: %s · Flavor: devDebug · versionName %s · versionCode %s\n' "$commit" "$(date '+%Y-%m-%d %H:%M')" "$version" "$vcode"
   printf -- '- Requests: %s\n' "${ids[*]}"
   printf -- '- Changes since previous APK:\n%s\n' "$changes"
   printf -- '- SHA-256: %s\n' "$sha"

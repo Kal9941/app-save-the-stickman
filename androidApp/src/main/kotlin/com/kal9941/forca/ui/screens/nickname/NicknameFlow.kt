@@ -60,8 +60,8 @@ class NicknameFlow(
             when (val result = editor.save(raw)) {
                 is NicknameResult.Saved -> {
                     _ui.value = NicknameUi()
+                    _events.trySend(NicknameNotice.Saved) // at once: the screen's reload may take a round trip
                     onSaved(result.nickname)
-                    _events.trySend(NicknameNotice.Saved)
                 }
                 is NicknameResult.Failed -> {
                     _ui.update { it.copy(saving = false) } // keep what was typed: try again

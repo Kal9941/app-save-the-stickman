@@ -188,10 +188,10 @@ fun StandardDialog(
     confirmDanger: Boolean = false,
     /** Confirm shows a spinner (tag `<prefix>_button_confirm_loading`) and both actions are disabled. */
     confirmLoading: Boolean = false,
-    /** Extra content between the body and the actions (e.g. a [TextInput]). */
-    content: (@Composable ColumnScope.() -> Unit)? = null,
     /** Replaces the filled confirm (e.g. the Google button); actions then stack, confirm on top. */
     confirmSlot: (@Composable (Modifier) -> Unit)? = null,
+    /** Extra content between the body and the actions (e.g. a [TextInput]). Keep it the LAST parameter: a trailing lambda binds here. */
+    content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Column(

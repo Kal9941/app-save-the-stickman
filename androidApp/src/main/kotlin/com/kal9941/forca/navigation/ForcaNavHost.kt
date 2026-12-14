@@ -1,5 +1,6 @@
 package com.kal9941.forca.navigation
 
+import androidx.lifecycle.createSavedStateHandle
 import com.kal9941.forca.ui.screens.home.RankingTap
 import com.kal9941.forca.ui.screens.home.rankingTap
 import androidx.compose.runtime.setValue
@@ -102,7 +103,10 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val vm: HomeViewModel = viewModel(factory = viewModelFactory { initializer { HomeViewModel(container) } })
             val state by vm.state.collectAsStateWithLifecycle()
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_HOME)
-            LaunchedEffect(vm) { vm.onShown() } // the entry leaves composition while away: runs again on return
+            // the entry leaves composition while away: runs again on return (and on rotation, which onLeft skips)
+            LaunchedEffect(vm) { vm.onShown() }
+            val activity = LocalActivity.current
+            DisposableEffect(vm) { onDispose { if (activity?.isChangingConfigurations != true) vm.onLeft() } }
             val qaErrorText = stringResource(R.string.error_qa_login)
             LaunchedEffect(state) { if (state is HomeState.Ready) vm.takeQaError()?.let { notices.error(qaErrorText) } }
             val google by vm.google.ui.collectAsStateWithLifecycle()
@@ -179,7 +183,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
         }
         composable<RankingRoute> { entry ->
             val initial = if (entry.toRoute<RankingRoute>().tab == RankingKind.Overall.arg) RankingKind.Overall else RankingKind.Daily
-            val vm: RankingViewModel = viewModel(factory = viewModelFactory { initializer { RankingViewModel(container, initial) } })
+            val vm: RankingViewModel = viewModel(factory = viewModelFactory { initializer { RankingViewModel(container, initial, createSavedStateHandle()) } })
             val state by vm.state.collectAsStateWithLifecycle()
             val tab by vm.tab.collectAsStateWithLifecycle()
             val offline = stringResource(R.string.notice_offline)
@@ -188,7 +192,12 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     when (event) {
                         LoadEvent.Offline -> notices.offline(offline)
                         // a guest here (e.g. signed out elsewhere, process death): back Home, no error to show
-                        is LoadEvent.Failed -> if (event.error == AppError.Contract("JF015")) nav.popBackStack() else notices.error(errorText)
+                        // pop only this entry, once: a second JF015 during the exit animation must not pop Home
+                        is LoadEvent.Failed -> if (event.error == AppError.Contract("JF015")) {
+                            if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack()
+                        } else {
+                            notices.error(errorText)
+                        }
                     }
                 }
             }

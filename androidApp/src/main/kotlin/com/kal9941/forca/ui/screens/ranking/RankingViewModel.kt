@@ -1,5 +1,6 @@
 package com.kal9941.forca.ui.screens.ranking
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kal9941.forca.AppContainer
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** Ranking (R2 artboard 17/18): Diário/Geral tabs over [RankingLoader]; asks for a nickname once per visit. */
-class RankingViewModel(container: AppContainer, initial: RankingKind) : ViewModel() {
+class RankingViewModel(container: AppContainer, initial: RankingKind, private val saved: SavedStateHandle) : ViewModel() {
     private val loader = RankingLoader(container.rankings) {
         val s = container.session.ensure()
         if (s is SessionState.Failed) throw s.error
@@ -24,11 +25,15 @@ class RankingViewModel(container: AppContainer, initial: RankingKind) : ViewMode
     val state: StateFlow<RankingState> = loader.state
     val events: ReceiveChannel<LoadEvent> = loader.events
 
-    private val _tab = MutableStateFlow(initial)
+    // the tab survives process death (saved state), not just rotation
+    private val _tab = MutableStateFlow(RankingKind.entries.firstOrNull { it.arg == saved.get<String>(TAB_KEY) } ?: initial)
     val tab: StateFlow<RankingKind> = _tab.asStateFlow()
 
     /** Saved → reload the tab: the player now shows with a position. */
-    val nickname = NicknameFlow(viewModelScope, container.nicknames) { loader.load(_tab.value) }
+    val nickname = NicknameFlow(viewModelScope, container.nicknames) {
+        loader.forget() // both lists changed: no stale tab after switching
+        loader.load(_tab.value)
+    }
 
     private var prompted = false
 
@@ -47,10 +52,15 @@ class RankingViewModel(container: AppContainer, initial: RankingKind) : ViewMode
     fun select(kind: RankingKind) {
         if (kind == _tab.value) return
         _tab.value = kind
+        saved[TAB_KEY] = kind.arg
         reload()
     }
 
     fun reload() {
         viewModelScope.launch { loader.load(_tab.value) }
+    }
+
+    private companion object {
+        const val TAB_KEY = "rankingTab" // saved-state key, not a test tag
     }
 }

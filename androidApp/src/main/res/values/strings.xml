@@ -30,6 +30,7 @@
     <string name="ranking_hint_other" tools:ignore="PluralsCandidate">%1$d dicas</string>
     <string name="ranking_me_name">%1$s (você)</string>
     <string name="ranking_me_not_scored">Você ainda não pontuou hoje</string>
+    <string name="ranking_me_not_ranked">Você ainda não aparece no ranking: tente de novo em instantes</string>
     <string name="ranking_me_needs_nickname_daily">Escolha um apelido para entrar no ranking de hoje</string>
     <string name="ranking_me_needs_nickname_overall">Escolha um apelido para entrar no ranking</string>
     <string name="ranking_choose_nickname">Escolher apelido</string>

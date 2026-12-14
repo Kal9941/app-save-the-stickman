@@ -24,16 +24,17 @@ fun NicknameDialog(ui: NicknameUi, onSave: (String) -> Unit, onEdited: () -> Uni
         confirmLoading = ui.saving,
         onConfirm = { onSave(text) },
         onDismiss = onDismiss,
-    ) {
-        TextInput(
-            value = text,
-            onValueChange = { text = it; if (ui.error != null) onEdited() },
-            label = stringResource(R.string.nickname_label),
-            tag = "nickname_field_name",
-            support = stringResource(R.string.nickname_support),
-            error = ui.error?.let(::nicknameErrorRes)?.let { stringResource(it) },
-            enabled = !ui.saving,
-            onDone = { onSave(text) },
-        )
-    }
+        content = {
+            TextInput(
+                value = text,
+                onValueChange = { text = it; if (ui.error != null) onEdited() },
+                label = stringResource(R.string.nickname_label),
+                tag = "nickname_field_name",
+                support = stringResource(R.string.nickname_support),
+                error = ui.error?.let(::nicknameErrorRes)?.let { stringResource(it) },
+                enabled = !ui.saving,
+                onDone = { onSave(text) },
+            )
+        },
+    )
 }

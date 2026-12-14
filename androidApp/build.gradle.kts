@@ -40,8 +40,10 @@ android {
         applicationId = "com.kal9941.forca"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // single source: version.properties at the repo root ([R-VERSION], scripts/check-version.sh)
+        val appVersion = Properties().apply { rootProject.file("version.properties").inputStream().use(::load) }
+        versionCode = appVersion.getProperty("versionCode").toInt()
+        versionName = appVersion.getProperty("versionName")
     }
 
     flavorDimensions += "env"
@@ -118,4 +120,5 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(kotlin("test-junit"))
+    testImplementation(libs.kotlinx.coroutines.test)
 }

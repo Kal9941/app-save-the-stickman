@@ -30,6 +30,9 @@ class RankingLoader(private val source: RankingSource, private val session: susp
 
     private val cache = mutableMapOf<RankingKind, RankingState.Ready>()
 
+    /** Drops every cached tab (a nickname was saved: the lists changed). */
+    fun forget() = cache.clear()
+
     /** Only the latest [load] may publish: a slower older one (other tab) is dropped, result and event. */
     private var generation = 0
 
@@ -53,5 +56,6 @@ class RankingLoader(private val source: RankingSource, private val session: susp
         is MeView.Ranked -> "ranked"
         MeView.NeedsNickname -> "no_nickname"
         MeView.NotScoredToday -> "not_scored"
+        MeView.NotRanked -> "not_ranked"
     }
 }

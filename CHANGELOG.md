@@ -1,0 +1,14 @@
+# Changelog
+
+> One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
+
+## 0.2.0.1 · 2026-12-14 · code 2
+- R2 plan 1: dev QA login, Google sign-in (link keeps the guest progress, D-34 switch), sign-out, Settings screen with dark mode and the account.
+- R2 plan 2: nickname (Settings row, Home footer, Ranking), Ranking Diário/Geral with the pinned own row, guest login dialog; Home "Ver ranking" beside "Ver pontos".
+- Diagnostics: app events, dev history file, crash recorder, Firebase Crashlytics; notices at the top of the screen.
+- Version numbering: `version.properties`, Settings footer "versão 0.2.0.1", `scripts/check-version.sh`.
+- Fix: the nickname dialog had no "Salvar" button since the Ranking task (the field was drawn in its place: trailing lambda bound to the new confirm slot).
+- Plan 2 review fixes: one back step on a guest ranking error, "Apelido salvo." at once, own daily row shows its time, no Home reload on rotation, Ranking keeps its tab, fresh lists after a nickname save.
+
+## 0.1.0 · 2026-12-13 · code 1 (before the 4-part scheme)
+- R1 core: guest game against Postgres RPCs, hints, levels and points, result and level-up screens, offline screen.

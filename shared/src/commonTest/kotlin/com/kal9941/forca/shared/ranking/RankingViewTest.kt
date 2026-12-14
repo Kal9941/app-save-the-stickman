@@ -46,4 +46,16 @@ class RankingViewTest {
         val view = rankingView(RankingKind.Overall, Ranking(emptyList(), RankingEntry(87, "kal_9", totalPoints = 140)))
         assertEquals(MeView.Ranked(RowView(87, "kal_9", null, null, null, null, 140)), view.me)
     }
+
+    @Test // review minor: overall, nickname but no position (race) is not "choose a nickname"
+    fun overallNicknameWithoutPositionIsNotRanked() {
+        val view = rankingView(RankingKind.Overall, Ranking(emptyList(), RankingEntry(null, "kal_9", totalPoints = 140)))
+        assertEquals(MeView.NotRanked, view.me)
+    }
+
+    @Test // review minor: the pinned daily row always shows the player's own finish time
+    fun dailyMeShowsItsTime() {
+        val view = rankingView(RankingKind.Daily, Ranking(emptyList(), RankingEntry(12, "kal_9", 2, 1, "2026-12-14T11:30:00Z")))
+        assertEquals("08:30", (view.me as MeView.Ranked).row.time)
+    }
 }

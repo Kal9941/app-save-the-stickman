@@ -42,7 +42,13 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 if (container.session.isGuest()) SettingsAccount(loading = false)
                 else {
                     // the row needs the current name; unreadable (offline) → row hidden, account still shown
-                    val nick = runCatching { container.profile.mine().nickname }
+                    val nick: Result<String?> = try {
+                        Result.success(container.profile.mine().nickname)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Result.failure(e)
+                    }
                     SettingsAccount(
                         loading = false,
                         isGuest = false,

@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 169 | `shared/src/commonTest` 141 · `androidApp/src/test` 28 | static count (`[R-COUNT]`) |
-| **Total tests** | **169** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 174 | `shared/src/commonTest` 144 · `androidApp/src/test` 30 | static count (`[R-COUNT]`) |
+| **Total tests** | **174** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -221,7 +221,7 @@ app-jogo-forca/
 | `settings_text_account_state` | text | "Conta Google conectada" |
 | `settings_button_nickname` / `settings_text_nickname` | button / text | signed in only (hidden when the profile cannot be read): row "Apelido" with the nickname, or "Escolha seu apelido" when none → `nickname_dialog` ("Trocar apelido", pre-filled); saved → the row shows it |
 | `settings_button_logout` | button | signed in only: "Sair da conta" (`settings_button_logout_loading` while signing out) → `logout_dialog` |
-| `settings_text_version` | text | "Salve o Boneco · versão X" (`versionName`) |
+| `settings_text_version` | text | "Salve o Boneco · versão 0.2.0.1" (`versionName`, 4 parts, from `version.properties`) |
 
 ### 10.10 Nickname dialog (`StandardDialog` + `TextInput`, R2 artboard 19; from Settings, Home footer and Ranking)
 | Tag | Type | What it is / state exposed |
@@ -244,7 +244,7 @@ app-jogo-forca/
 | `ranking_text_empty` | text | daily "Ninguém acertou a palavra de hoje ainda." · overall "Ninguém no ranking ainda." |
 | `ranking_loading` / `ranking_button_retry` | progress / button | first load of a tab / "Tentar de novo" after a failure (offline: notice "Sem conexão. Tente de novo."; other: error notice; `JF015` guest: back to Home, no notice) |
 | `ranking_row_me` | row | pinned below the list, always visible: ranked → `ranking_text_me_position`, `ranking_text_me_name` "<apelido> (você)", `ranking_text_me_detail`; else only `ranking_text_me_detail` |
-| `ranking_text_me_position` / `ranking_text_me_name` / `ranking_text_me_detail` | text | own position / "<apelido> (você)" / detail, or "Você ainda não pontuou hoje" (daily, no win today) or "Escolha um apelido para entrar no ranking de hoje" (daily) / "Escolha um apelido para entrar no ranking" (overall) |
+| `ranking_text_me_position` / `ranking_text_me_name` / `ranking_text_me_detail` | text | own position / "<apelido> (você)" / detail, or "Você ainda não pontuou hoje" (daily, no win today) or "Escolha um apelido para entrar no ranking de hoje" (daily) / "Escolha um apelido para entrar no ranking" (overall) or "Você ainda não aparece no ranking: tente de novo em instantes" (overall, nickname just saved); the daily own row always shows its finish time |
 | `ranking_button_me_nickname` | button | no nickname: "Escolher apelido" → `nickname_dialog`; also opened once per visit on the first list without a nickname; saved → the tab reloads |
 
 ### 10.12 Login dialog (`StandardDialog`, R2 artboard 12)

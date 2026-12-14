@@ -20,6 +20,8 @@ sealed interface MeView {
     data object NeedsNickname : MeView
     /** Daily, has a nickname, no won daily game today. */
     data object NotScoredToday : MeView
+    /** Overall, has a nickname but no position yet (only in a race with `set_nickname`). */
+    data object NotRanked : MeView
 }
 
 data class RankingView(val kind: RankingKind, val rows: List<RowView>, val me: MeView, val nickname: String?)
@@ -44,8 +46,9 @@ fun rankingView(kind: RankingKind, ranking: Ranking): RankingView {
     val me = ranking.me
     val meView = when {
         me.nickname == null -> MeView.NeedsNickname
-        me.position == null -> if (kind == RankingKind.Daily) MeView.NotScoredToday else MeView.NeedsNickname
-        else -> MeView.Ranked(rowView(me, time = null))
+        me.position == null -> if (kind == RankingKind.Daily) MeView.NotScoredToday else MeView.NotRanked
+        // the own row always shows its finish time: the player may be tied with someone outside the list
+        else -> MeView.Ranked(rowView(me, time = if (kind == RankingKind.Daily) me.finishedAt?.let(::brtTime) else null))
     }
     return RankingView(kind, views, meView, me.nickname)
 }
