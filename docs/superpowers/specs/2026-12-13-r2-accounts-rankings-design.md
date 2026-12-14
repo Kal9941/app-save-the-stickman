@@ -166,3 +166,9 @@ Open `F-004`..`F-007` right after this spec is approved, so the db can work in p
 - **Daily result:** no "Próxima palavra"; primary "Ver ranking", secondary "Voltar ao início"; a Signed player without a nickname gets the nickname dialog on arrival (§6.4 b); a level-up goes through Level up first, as R1.
 - **Day turn (`JF011`):** notice "A palavra do dia acabou. Amanhã tem outra." and back to Home; the card is re-read on every Home resume.
 - **Delivery:** version 0.3.0.1 (`[R-VERSION]`, new feature); installed and checked on the operator's phone (flow exception 2026-12-14); commit only with the operator's approval (`[R-COMMITOK]`).
+
+### 14.1 R2-05 polish decisions (operator, 2026-12-14)
+- Done card, won without a nickname: keeps the prompt line and gains "Escolher apelido" (`home_button_daily_nickname`), which opens the same nickname dialog as the Home footer (§6.4 as written).
+- Daily Game: the "Palavra do dia · ×2" badge stays on its own line under the header, not in the top bar (the bar already holds "Jogar" and the level); this replaces "in the top bar" in §6.5.
+- The daily Result decides its position with the game itself: a read after 00:00 BRT (new day) or a failed read still shows "Você não pontuou hoje" for a lost game; a won game whose day turned shows no position card.
+

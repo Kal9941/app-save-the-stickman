@@ -114,11 +114,18 @@ fun SecondaryButton(text: String, onClick: () -> Unit, tag: String, modifier: Mo
     }
 }
 
-/** Inline text action. */
+/** Inline text action; [loading] shows a spinner (tag `<tag>_loading`) and ignores taps. */
 @Composable
-fun TextButtonStd(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier) {
-    TextButton(onClick = onClick, modifier = modifier.height(Buttons.compact).testTag(tag)) {
-        Text(text, style = MaterialTheme.typography.labelMedium)
+fun TextButtonStd(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier, loading: Boolean = false) {
+    TextButton(onClick = onClick, enabled = !loading, modifier = modifier.height(Buttons.compact).testTag(tag)) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(Spacing.lg).testTag("${tag}_loading"),
+                strokeWidth = Spacing.xs / 2,
+            )
+        } else {
+            Text(text, style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 

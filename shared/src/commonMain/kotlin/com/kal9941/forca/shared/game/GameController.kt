@@ -63,10 +63,15 @@ class GameController(
         _state.update { it.copy(loading = true) }
         try {
             val (profile, game) = sources.withSession { profile() to games.start() }
+            // `start_daily` returns today's finished game as is (one attempt per day): straight to its result,
+            // without drawing the finished board meanwhile (the screen keeps its loading state)
+            if (game.finished) {
+                _state.update { GameViewState(profile = profile, loading = true) }
+                _events.trySend(GameEvent.Finished(game))
+                return
+            }
             _state.update { GameViewState(game = game, profile = profile, loading = false) }
-            // `start_daily` returns today's finished game as is (one attempt per day): straight to its result
-            if (game.finished) _events.trySend(GameEvent.Finished(game))
-            else if (game.resumed) _events.trySend(GameEvent.Resumed)
+            if (game.resumed) _events.trySend(GameEvent.Resumed)
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
             _state.update { it.copy(loading = false) }

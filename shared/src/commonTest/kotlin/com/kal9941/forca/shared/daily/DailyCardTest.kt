@@ -1,6 +1,10 @@
 package com.kal9941.forca.shared.daily
 
+import com.kal9941.forca.shared.config.ConfigJson
+import com.kal9941.forca.shared.game.GameFixtures
+import com.kal9941.forca.shared.game.GameState
 import kotlin.test.Test
+import kotlin.test.assertNull
 import kotlin.test.assertEquals
 
 class DailyCardTest {
@@ -43,4 +47,20 @@ class DailyCardTest {
 
     @Test
     fun placeUnknownWhenNotDone() = assertEquals(null, DailyStatus("in_progress", 9, 3).place())
+
+    private fun game(json: String) = ConfigJson.decodeFromString(GameState.serializer(), json)
+
+    @Test // R2-05 (10): the same game → the status decides
+    fun placeForSameGameUsesStatus() =
+        assertEquals(DailyPlace.Ranked(3), dailyPlace(DailyStatus("done", 9, 4, true, 52, 3, "LIMÃO"), game(GameFixtures.dailyWon)))
+
+    @Test // Result opened after 00:00: status is about the new day
+    fun lostGameOfAnotherDayIsNotScored() =
+        assertEquals(DailyPlace.NotScored, dailyPlace(DailyStatus("available"), game(GameFixtures.dailyLost)))
+
+    @Test
+    fun wonGameOfAnotherDayHasNoPlace() = assertNull(dailyPlace(DailyStatus("available"), game(GameFixtures.dailyWon)))
+
+    @Test // status read failed: a lost game still says so
+    fun failedReadOfLostGameIsNotScored() = assertEquals(DailyPlace.NotScored, dailyPlace(null, game(GameFixtures.dailyLost)))
 }

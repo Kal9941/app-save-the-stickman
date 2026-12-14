@@ -25,6 +25,15 @@ object Buttons {
     val shadowOffset = 4.dp
 }
 
+/** Home word-of-the-day card dimensions (R2 artboard 15). */
+object DailyDims {
+    val actionWidth = 132.dp
+    val minHeight = 64.dp
+    val icon = 28.dp
+    val dashOn = 6.dp
+    val dashOff = 4.dp
+}
+
 /** Game screen dimensions (artboard Game): keys ≥ 48 dp touch target. */
 object GameDims {
     val keyHeight = 50.dp

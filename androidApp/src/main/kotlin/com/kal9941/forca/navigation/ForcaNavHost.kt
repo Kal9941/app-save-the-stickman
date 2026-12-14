@@ -106,7 +106,10 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
         popEnterTransition = Transitions.popEnter,
         popExitTransition = Transitions.popExit,
     ) {
-        composable<HomeRoute> {
+        composable<HomeRoute> { homeEntry ->
+            // a second tap before the transition (Jogar, then the card) must not reuse the first Game entry
+            // with the other variant's arguments (launchSingleTop sees one destination, R2-05 (9))
+            val fromHome = { go: () -> Unit -> if (nav.currentBackStackEntry?.id == homeEntry.id) go() }
             val vm: HomeViewModel = viewModel(factory = viewModelFactory { initializer { HomeViewModel(container) } })
             val state by vm.state.collectAsStateWithLifecycle()
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_HOME)
@@ -128,7 +131,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     progress = (s as? HomeState.Ready)?.progress,
                     failed = s is HomeState.Error || s is HomeState.Offline,
                     onRetry = vm::reload,
-                    onPlay = { nav.navigate(GameRoute()) { launchSingleTop = true } },
+                    onPlay = { fromHome { nav.navigate(GameRoute()) { launchSingleTop = true } } },
                     onPoints = { nav.navigate(PointsRoute) },
                     isGuest = (s as? HomeState.Ready)?.isGuest ?: true,
                     googleBusy = google.busy,
@@ -139,12 +142,13 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     daily = (s as? HomeState.Ready)?.daily,
                     onDaily = {
                         when (dailyTap(s)) {
-                            DailyTap.Play -> nav.navigate(GameRoute(daily = true)) { launchSingleTop = true }
+                            DailyTap.Play -> fromHome { nav.navigate(GameRoute(daily = true)) { launchSingleTop = true } }
                             DailyTap.Login -> askLogin = true
                             DailyTap.None -> Unit
                         }
                     },
-                    onDailyRetry = vm::refreshDaily,
+                    onDailyRetry = vm::retryDaily,
+                    onDailyNickname = { vm.nickname.open(null) },
                     onRanking = {
                         when (rankingTap(s)) {
                             RankingTap.Open -> nav.navigate(RankingRoute()) { launchSingleTop = true }
@@ -264,7 +268,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val levels = rememberLevels(container)
             if (game == null) { GoHome(nav); return@composable }
             val dailyVm: DailyResultViewModel? = if (game.isDaily) {
-                viewModel(factory = viewModelFactory { initializer { DailyResultViewModel(container) } })
+                viewModel(factory = viewModelFactory { initializer { DailyResultViewModel(container, game) } })
             } else {
                 null
             }

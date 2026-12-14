@@ -8,6 +8,12 @@ import com.kal9941.forca.shared.daily.DailyCardState
 import com.kal9941.forca.shared.daily.DailyStatus
 import com.kal9941.forca.shared.profile.Profile
 import com.kal9941.forca.shared.profile.levelProgress
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,9 +24,9 @@ class HomeLoaderTest {
     private class Sources(
         var session: SessionState = SessionState.Ready,
         var config: () -> GameConfig = { ConfigFixtures.config },
-        var profile: () -> Profile = { Profile(140, 2) },
+        var profile: suspend () -> Profile = { Profile(140, 2) },
         var guest: Boolean = true,
-        var daily: () -> DailyStatus = { error("daily_status must not be called") },
+        var daily: suspend () -> DailyStatus = { error("daily_status must not be called") },
     ) : AppSources {
         var invalidations = 0
         var dailyCalls = 0
@@ -187,5 +193,66 @@ class HomeLoaderTest {
         loader.refreshDaily()
         assertEquals(0, sources.dailyCalls)
         assertEquals(DailyCardState.Locked, (loader.state.value as HomeState.Ready).daily)
+    }
+
+    @Test // R2-05 (4): the card is read alongside the profile, not after it
+    fun dailyIsReadInParallelWithProfile() = runTest {
+        val sources = Sources(guest = false, profile = { delay(100); Profile(140, 2) }, daily = { delay(100); DailyStatus("available") })
+        val loader = HomeLoader(sources)
+        loader.load()
+        assertEquals(DailyCardState.Available, (loader.state.value as HomeState.Ready).daily)
+        assertEquals(100, currentTime)
+    }
+
+    @Test // R2-05 (2): back on Home, the quiet reload and ON_RESUME arrive together: one daily_status
+    fun simultaneousCardReadsShareOneCall() = runTest {
+        val sources = Sources(guest = false, daily = { delay(50); DailyStatus("available") })
+        val loader = HomeLoader(sources)
+        loader.load()
+        launch { loader.load(quiet = true) }
+        launch { loader.refreshDaily() }
+        advanceUntilIdle()
+        assertEquals(2, sources.dailyCalls)
+        assertEquals(DailyCardState.Available, (loader.state.value as HomeState.Ready).daily)
+    }
+
+    @Test // R2-05 (3): a card read for the previous account never lands on the new one
+    fun refreshFromPreviousAccountIsDropped() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val answers = ArrayDeque(listOf(DailyStatus("available"), DailyStatus("in_progress", 9, 3), DailyStatus("done", 11, 4, true, 40, 1, "CAJU")))
+        val sources = Sources(guest = false, daily = {
+            val next = answers.removeFirst()
+            if (next.state == "in_progress") gate.await() // account A's slow read
+            next
+        })
+        val loader = HomeLoader(sources)
+        loader.load()
+        launch { loader.refreshDaily() } // A
+        runCurrent()
+        launch { loader.load() } // account B signs in: a full load
+        runCurrent()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(DailyCardState.Done(true, "CAJU", 40, 1), (loader.state.value as HomeState.Ready).daily)
+        assertEquals(3, sources.dailyCalls)
+    }
+
+    @Test // R2-05 (5): "Tentar de novo" shows progress and ignores taps while reading
+    fun retryShowsLoadingAndIgnoresTapsMeanwhile() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        var fail = true
+        val sources = Sources(guest = false, daily = { if (fail) throw AppError.Offline; gate.await(); DailyStatus("available") })
+        val loader = HomeLoader(sources)
+        loader.load()
+        assertEquals(DailyCardState.Failed, (loader.state.value as HomeState.Ready).daily)
+        fail = false
+        launch { loader.retryDaily() }
+        runCurrent()
+        assertEquals(DailyCardState.Loading, (loader.state.value as HomeState.Ready).daily)
+        loader.retryDaily() // second tap while loading: nothing
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(DailyCardState.Available, (loader.state.value as HomeState.Ready).daily)
+        assertEquals(2, sources.dailyCalls)
     }
 }

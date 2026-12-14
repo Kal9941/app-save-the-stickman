@@ -1,5 +1,7 @@
 package com.kal9941.forca.shared.daily
 
+import com.kal9941.forca.shared.game.GameState
+import com.kal9941.forca.shared.game.GameStatus
 import kotlinx.serialization.Serializable
 
 /**
@@ -30,6 +32,9 @@ sealed interface DailyCardState {
 
     /** `daily_status` failed while the rest of Home loaded: the card offers a retry. */
     data object Failed : DailyCardState
+
+    /** "Tentar de novo" in flight: progress instead of the button (further taps do nothing). */
+    data object Loading : DailyCardState
 }
 
 /** Unknown states (a future db value) fall back to [DailyCardState.Unavailable]: nothing to tap. */
@@ -57,4 +62,15 @@ fun DailyStatus.place(): DailyPlace? = when {
     won != true -> DailyPlace.NotScored
     position != null -> DailyPlace.Ranked(position)
     else -> DailyPlace.NeedsNickname
+}
+
+/**
+ * The place for the daily Result of [game]. [status] (null when the read failed) speaks for it only while it is
+ * about the same game: a Result opened after 00:00 BRT reads the new day. A lost game is never scored anyway;
+ * a win whose day already turned has no known place (nothing shown).
+ */
+fun dailyPlace(status: DailyStatus?, game: GameState): DailyPlace? = when {
+    status != null && status.state == "done" && (status.gameId == null || status.gameId == game.gameId) -> status.place()
+    game.status == GameStatus.Lost -> DailyPlace.NotScored
+    else -> null
 }

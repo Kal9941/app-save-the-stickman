@@ -247,9 +247,10 @@ class GameControllerTest {
 
     @Test
     fun finishedDailyOnStartEmitsFinished() = runTest {
+        // R2-05 (1): today's finished daily goes to its Result without drawing the finished board
         val done = state(GameFixtures.dailyWon)
         val c = started(FakeGames(done))
-        assertEquals(done, c.state.value.game)
+        assertNull(c.state.value.game)
         assertEquals(GameEvent.Finished(done), c.events.tryReceive().getOrNull())
     }
 

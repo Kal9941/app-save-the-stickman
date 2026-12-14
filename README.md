@@ -6,7 +6,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **207 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **215 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
@@ -41,18 +41,18 @@
 | `shared` — auth (guest session, QA login, Google account, account info, session events) | 39 |
 | `shared` — config parsing | 3 |
 | `shared` — profile (progress, repository) | 15 |
-| `shared` — home loader | 18 |
+| `shared` — home loader | 22 |
 | `shared` — points (rows, loader) | 7 |
 | `shared` — platform | 1 |
 | `shared` — settings (dark mode) | 4 |
 | `shared` — nickname (rules, editor) | 5 |
 | `shared` — ranking (repository, view, loader) | 16 |
 | `shared` — game (parsing, repository, controller, keys, result) | 42 |
-| `shared` — word of the day (repository, card, position) | 13 |
+| `shared` — word of the day (repository, card, position) | 17 |
 | `androidApp` — theme (contrast, font files) | 7 |
 | `androidApp` — selector inventory contract | 6 |
 | `androidApp` — dialog actions, Google nonce, credential log, log history, crash line, screen names, nickname messages and flow, ranking text, Home return, ranking tap, daily card tap, version file | 20 |
-| **Total** | **207** |
+| **Total** | **215** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.

@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.3.1.1 · 2026-12-14 · code 4
+- R2-05 word-of-the-day polish: a finished daily opens its Result without flashing the board; one `daily_status` when Home comes back (no duplicate) and the card is read alongside the profile; a card read for a previous account is dropped; "Tentar de novo" shows a spinner and ignores taps meanwhile; the locked card's dashed border shows whole; the done card offers "Escolher apelido" after a win without a nickname; a double tap (Jogar then the card) cannot open the wrong game; the daily Result keeps "Você não pontuou hoje" after 00:00; card sizes come from the theme.
+
 ## 0.3.0.1 · 2026-12-14 · code 3
 - R2 plan 3: word of the day — Home card (locked for guests, play, continue, done with position, unavailable, retry), the daily game on the Game screen with the "Palavra do dia · ×2" badge, daily Result with the ×2 row, today's position and "Ver ranking", nickname prompt on a win without one, "A palavra do dia acabou" at the day turn; the card is re-read when Home comes back.
 

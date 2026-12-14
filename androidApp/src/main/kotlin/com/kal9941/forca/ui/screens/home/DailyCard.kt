@@ -20,20 +20,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.kal9941.forca.R
 import com.kal9941.forca.shared.daily.DailyCardState
 import com.kal9941.forca.ui.components.SecondaryButton
 import com.kal9941.forca.ui.components.TextButtonStd
 import com.kal9941.forca.ui.theme.Buttons
+import com.kal9941.forca.ui.theme.DailyDims
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
 
@@ -43,32 +45,40 @@ import com.kal9941.forca.ui.theme.Spacing
  * line is `home_text_daily_state`. [onTap] follows [dailyTap]; [onRetry] only for [DailyCardState.Failed].
  */
 @Composable
-fun DailyCard(state: DailyCardState, onTap: () -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun DailyCard(
+    state: DailyCardState,
+    onTap: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    onNickname: () -> Unit = {},
+) {
     when (state) {
         DailyCardState.Locked -> LockedCard(onTap, modifier)
         DailyCardState.Available -> HighlightCard(onTap, modifier, stringResource(R.string.daily_available_body)) {
-            SecondaryButton(stringResource(R.string.daily_play), onTap, "home_button_daily", Modifier.width(ActionWidth))
+            SecondaryButton(stringResource(R.string.daily_play), onTap, "home_button_daily", Modifier.width(DailyDims.actionWidth))
         }
         is DailyCardState.InProgress -> HighlightCard(
             onTap, modifier,
             pluralStringResource(R.plurals.daily_in_progress_body, state.errorsLeft, state.errorsLeft),
         ) {
-            SecondaryButton(stringResource(R.string.daily_continue), onTap, "home_button_daily", Modifier.width(ActionWidth))
+            SecondaryButton(stringResource(R.string.daily_continue), onTap, "home_button_daily", Modifier.width(DailyDims.actionWidth))
         }
-        is DailyCardState.Done -> DoneCard(state, onTap, modifier)
+        is DailyCardState.Done -> DoneCard(state, onTap, onNickname, modifier)
         DailyCardState.Unavailable -> PlainCard(null, modifier) {
             Lines(stringResource(R.string.daily_title), stringResource(R.string.daily_unavailable_body))
         }
-        DailyCardState.Failed -> PlainCard(null, modifier) {
+        // Loading = the retry in flight: same card, spinner on the button (R2-05 (5))
+        DailyCardState.Failed, DailyCardState.Loading -> PlainCard(null, modifier) {
             Column(Modifier.weight(1f)) {
                 Lines(stringResource(R.string.daily_title), stringResource(R.string.daily_failed_body))
-                TextButtonStd(stringResource(R.string.retry), onRetry, "home_button_daily_retry")
+                TextButtonStd(
+                    stringResource(R.string.retry), onRetry, "home_button_daily_retry",
+                    loading = state == DailyCardState.Loading,
+                )
             }
         }
     }
 }
-
-private val ActionWidth = 132.dp
 
 @Composable
 private fun LockedCard(onTap: () -> Unit, modifier: Modifier) {
@@ -80,18 +90,22 @@ private fun LockedCard(onTap: () -> Unit, modifier: Modifier) {
         color = MaterialTheme.colorScheme.surface,
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind {
+            // drawn over the Surface's opaque background, inset by half the stroke: the whole dash shows (R2-05 (6))
+            .drawWithContent {
+                drawContent()
                 val w = Buttons.border.toPx()
                 drawRoundRect(
                     color = dash,
-                    cornerRadius = CornerRadius(Buttons.cardRadius.toPx()),
-                    style = Stroke(width = w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+                    topLeft = Offset(w / 2, w / 2),
+                    size = Size(size.width - w, size.height - w),
+                    cornerRadius = CornerRadius(Buttons.cardRadius.toPx() - w / 2),
+                    style = Stroke(width = w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(DailyDims.dashOn.toPx(), DailyDims.dashOff.toPx()))),
                 )
             }
             .testTag("home_card_daily"),
     ) {
         CardRow {
-            Icon(Icons.Filled.Lock, contentDescription = null, tint = dash, modifier = Modifier.size(28.dp))
+            Icon(Icons.Filled.Lock, contentDescription = null, tint = dash, modifier = Modifier.size(DailyDims.icon))
             Lines(stringResource(R.string.daily_locked_title), stringResource(R.string.daily_locked_body))
         }
     }
@@ -114,7 +128,7 @@ private fun HighlightCard(onTap: () -> Unit, modifier: Modifier, body: String, a
 }
 
 @Composable
-private fun DoneCard(state: DailyCardState.Done, onTap: () -> Unit, modifier: Modifier) {
+private fun DoneCard(state: DailyCardState.Done, onTap: () -> Unit, onNickname: () -> Unit, modifier: Modifier) {
     PlainCard(onTap, modifier) {
         if (state.position != null) {
             Text(
@@ -130,7 +144,13 @@ private fun DoneCard(state: DailyCardState.Done, onTap: () -> Unit, modifier: Mo
                 "\n" + stringResource(R.string.daily_done_no_nickname)
             else -> stringResource(R.string.daily_done_body, state.word, state.points)
         }
-        Column(Modifier.weight(1f)) { Lines(stringResource(R.string.daily_done_title), body) }
+        Column(Modifier.weight(1f)) {
+            Lines(stringResource(R.string.daily_done_title), body)
+            // won without a nickname: not listed today until one is chosen (spec §6.4, R2-05 (7))
+            if (state.won && state.position == null) {
+                SecondaryButton(stringResource(R.string.ranking_choose_nickname), onNickname, "home_button_daily_nickname")
+            }
+        }
     }
 }
 
@@ -150,7 +170,7 @@ private fun PlainCard(onTap: (() -> Unit)?, modifier: Modifier, content: @Compos
 @Composable
 private fun CardRow(content: @Composable RowScope.() -> Unit) {
     Row(
-        Modifier.heightIn(min = 64.dp).padding(horizontal = Spacing.md, vertical = Spacing.md),
+        Modifier.heightIn(min = DailyDims.minHeight).padding(horizontal = Spacing.md, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         content = content,

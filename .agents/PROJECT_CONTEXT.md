@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 207 | `shared/src/commonTest` 174 · `androidApp/src/test` 33 | static count (`[R-COUNT]`) |
-| **Total tests** | **207** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 215 | `shared/src/commonTest` 182 · `androidApp/src/test` 33 | static count (`[R-COUNT]`) |
+| **Total tests** | **215** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -88,7 +88,7 @@ app-jogo-forca/
 ### 10.0 Index `[HOT]`
 | Screen · file | Tag prefix | Tags | Release | RPCs |
 |---|---|---|---|---|
-| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 25 | R1, R2 | `select profiles`, config tables, `daily_status` (card) |
+| Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 27 | R1, R2 | `select profiles`, config tables, `daily_status` (card) |
 | Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 11 + 5 per level | R1 | same |
 | Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
 | Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 20 + 26 keys + 1 per hint | R1, R2 | `start_or_resume_game` or `start_daily` (`GameRoute(daily)`), `guess_letter`, `use_hint`, `get_game` |
@@ -128,7 +128,9 @@ app-jogo-forca/
 | `home_text_daily_state` | text | state line: "Uma tentativa. Troca à meia-noite." · "N erros restantes. Vale até a meia-noite." · "<PALAVRA> · +N pts. Volta à meia-noite." (+ nickname prompt when won without one) · "<PALAVRA> · não pontuou. …" · "Sem palavra do dia hoje. …" · "Não deu pra carregar a palavra do dia." |
 | `home_button_daily` | button | "Jogar agora" (available) / "Continuar" (in progress) → daily Game |
 | `home_text_daily_position` | text | done with a position: "Nº" (today's daily ranking) |
-| `home_button_daily_retry` | button | "Tentar de novo" when `daily_status` failed (Home itself stays loaded) |
+| `home_button_daily_retry` | button | "Tentar de novo" when `daily_status` failed (Home itself stays loaded); while it reads, disabled with `home_button_daily_retry_loading` |
+| `home_button_daily_retry_loading` | spinner | inside `home_button_daily_retry` while the retry reads `daily_status` (R2-05) |
+| `home_button_daily_nickname` | button | done card, won without a nickname: "Escolher apelido" → `nickname_dialog`; saved → card shows "Nº" (R2-05) |
 
 ### 10.2 Points (route `PointsRoute`)
 | Tag | Type | What it is / state exposed |

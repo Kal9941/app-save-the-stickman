@@ -48,9 +48,14 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         if (returns.shown()) viewModelScope.launch { loader.load(quiet = true) }
     }
 
-    /** App back to the foreground, or the card's "Tentar de novo": re-reads only the daily card (00:00 BRT). */
+    /** App back to the foreground: re-reads only the daily card (00:00 BRT). */
     fun refreshDaily() {
         viewModelScope.launch { loader.refreshDaily() }
+    }
+
+    /** The card's "Tentar de novo": spinner while reading, further taps ignored. */
+    fun retryDaily() {
+        viewModelScope.launch { loader.retryDaily() }
     }
 }
 

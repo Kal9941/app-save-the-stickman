@@ -68,6 +68,7 @@ fun HomeScreen(
     daily: DailyCardState? = null,
     onDaily: () -> Unit = {},
     onDailyRetry: () -> Unit = {},
+    onDailyNickname: () -> Unit = {},
 ) {
     RuledPaper {
         Box(Modifier.fillMaxSize()) {
@@ -104,7 +105,7 @@ fun HomeScreen(
                     else -> LoadingSection("home_loading")
                 }
                 if (daily != null && progress != null) {
-                    DailyCard(daily, onTap = { if (!googleBusy) onDaily() }, onRetry = onDailyRetry)
+                    DailyCard(daily, onTap = { if (!googleBusy) onDaily() }, onRetry = onDailyRetry, onNickname = { if (!googleBusy) onDailyNickname() })
                 }
                 Spacer(Modifier.weight(1f))
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {

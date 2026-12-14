@@ -9,7 +9,11 @@ import com.kal9941.forca.shared.daily.toCard
 import com.kal9941.forca.shared.profile.LevelProgress
 import com.kal9941.forca.shared.profile.Profile
 import com.kal9941.forca.shared.profile.levelProgress
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,11 +41,20 @@ class HomeLoader(private val sources: AppSources) {
 
     /** [quiet]: a refresh while Ready (back on Home, nickname saved) — a failure keeps Ready and emits nothing. */
     suspend fun load(quiet: Boolean = false) {
+        val gen = ++generation
         val shown = _state.value
         if (shown !is HomeState.Ready) _state.value = HomeState.Loading
         _state.value = try {
-            val (config, profile, guest) = sources.withSession { Triple(config(), profile(), isGuest()) }
-            HomeState.Ready(progressFor(profile, config.levels), guest, profile.nickname, if (guest) DailyCardState.Locked else dailyCard())
+            sources.withSession {
+                val guest = isGuest()
+                coroutineScope {
+                    // the card is read alongside config and profile, not after them (R2-05 (4))
+                    val card = if (guest) null else async { dailyCard(gen) }
+                    val config = config()
+                    val profile = profile()
+                    HomeState.Ready(progressFor(profile, config.levels), guest, profile.nickname, card?.await() ?: DailyCardState.Locked)
+                }
+            }
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
             if (quiet && shown is HomeState.Ready) return
@@ -54,17 +67,47 @@ class HomeLoader(private val sources: AppSources) {
     suspend fun refreshDaily() {
         val shown = _state.value
         if (shown !is HomeState.Ready || shown.isGuest) return
-        val card = dailyCard()
-        val now = _state.value // a full load may have replaced it meanwhile (account change)
-        if (now is HomeState.Ready && !now.isGuest) _state.value = now.copy(daily = card)
+        val gen = generation
+        val card = dailyCard(gen)
+        val now = _state.value
+        // a full load started meanwhile (account change, quiet reload) owns the card: this read is dropped
+        if (gen == generation && now is HomeState.Ready && !now.isGuest) _state.value = now.copy(daily = card)
     }
 
-    /** A `daily_status` failure never fails Home (Review Focus 1): the card offers a retry instead. */
-    private suspend fun dailyCard(): DailyCardState = try {
-        sources.dailyStatus().also { ForcaLog.event("daily", it.state) }.toCard()
-    } catch (t: Throwable) {
-        classify(t) // rethrows cancellation
-        DailyCardState.Failed
+    /** The card's "Tentar de novo": progress while reading; a tap while it is not [DailyCardState.Failed] does nothing. */
+    suspend fun retryDaily() {
+        val shown = _state.value
+        if (shown !is HomeState.Ready || shown.isGuest || shown.daily != DailyCardState.Failed) return
+        _state.value = shown.copy(daily = DailyCardState.Loading)
+        refreshDaily()
+    }
+
+    /** Bumped by every [load]: a card read for an older load never lands on a newer one (R2-05 (3)). */
+    private var generation = 0
+    private val dailyLock = Mutex()
+    private var readsDone = 0
+    private var lastRead: Pair<Int, DailyCardState>? = null
+
+    /**
+     * One `daily_status` for callers that arrive together (back on Home: quiet reload + ON_RESUME, R2-05 (2)):
+     * a caller that waited while another read of the same [gen] finished reuses its result.
+     * A failure never fails Home (Review Focus 1): the card offers a retry instead.
+     */
+    private suspend fun dailyCard(gen: Int): DailyCardState {
+        val seen = readsDone
+        return dailyLock.withLock {
+            val last = lastRead
+            if (readsDone != seen && last != null && last.first == gen) return@withLock last.second
+            val card = try {
+                sources.dailyStatus().also { ForcaLog.event("daily", it.state) }.toCard()
+            } catch (t: Throwable) {
+                classify(t) // rethrows cancellation
+                DailyCardState.Failed
+            }
+            readsDone++
+            lastRead = gen to card
+            card
+        }
     }
 }
 
