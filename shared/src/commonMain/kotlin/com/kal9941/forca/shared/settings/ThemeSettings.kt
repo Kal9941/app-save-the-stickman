@@ -1,5 +1,6 @@
 package com.kal9941.forca.shared.settings
 
+import com.kal9941.forca.shared.core.ForcaLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,5 +21,6 @@ class ThemeSettings(private val store: SettingsStore) {
     fun setDarkMode(on: Boolean) {
         store.putBoolean(DARK_MODE_KEY, on)
         _darkMode.value = on
+        ForcaLog.event("settings", "dark_mode", if (on) "on" else "off")
     }
 }

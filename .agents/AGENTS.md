@@ -184,7 +184,8 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 ### 1.7 Inspection tools `[R-TOOLS]`
 | Tool | Use |
 |---|---|
-| `adb logcat -s Forca` | app log on the phone (one line per Supabase call, never body/token) |
+| `adb logcat -s Forca` | app log on the phone (Supabase calls + events, never body/token) |
+| `adb shell run-as com.kal9941.forca.dev cat files/forca.log` | `dev` history file of the same lines, survives Logcat rotation |
 | `scripts/listen-phone.sh` (R1) | keeps the filtered logcat recording to `logs-phone/phone.log`, reconnecting |
 | `scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM …]` (R1-07, 2026-12-13) | builds `devDebug`, copies it to the suite's `docs/apk/` (immutable name, range label for 3+ consecutive ids) and appends commit, changes and SHA-256 to `MANIFEST.md`; refuses unknown `T-NNN`, dirty tree, existing file; never calls `adb` (`[R-APK]`) |
 | Supabase dashboard (dev) | RPC logs, auth users (schema and migrations: `bd-jogo-forca`) |
@@ -263,7 +264,7 @@ REPOSITORY
 - **Never overlay a tagged element with a same-size clickable sibling** (`Box(Modifier.matchParentSize().clickable {})`): the top node without a tag wins in the dump and the tag disappears. A "read-only, clickable" field is one single clickable node (`Surface(onClick = …)`) carrying the tag.
 - **Game state for assertions:** errors left, revealed letters, used keys (enabled/disabled), score and level are exposed as tagged text/semantics nodes, never only as drawing.
 - **Keyboard:** `adjustResize` on the Activity; IME handled once at the `NavHost` (`padding(padding).consumeWindowInsets(padding).imePadding()`); a text field inside a separate window (dialog/sheet) applies its own `.imePadding()` (nickname dialog in R2).
-- **App log:** every Supabase call writes one Logcat line with tag `Forca` (`RPC guess_letter -> 200 (115 ms)` or the exception). **Never** body, token, key or the word. "Error on the phone" → read `logs-phone/phone.log` before guessing.
+- **App log (`ForcaLog`, tag `Forca`):** one line per Supabase call (`rpc guess_letter -> 200 (115 ms)` or the error) and one per event: `event screen <Name>`, `event session restored|new_guest|qa_guest|qa_login|qa_login_failed|stored_unusable|failed|invalidated`, `event account google|switch_account|confirm_switch <Outcome>`, `event account sign_out done|kept: <error>`, `event notice <kind> <text>`, `event settings dark_mode on|off`, `event app start <flavor> <version>`, `event app previous_crash <crash line>`; the Google sheet logs `google credential -> <kind> (<type>): <message>`. Unknown errors carry the class chain (`A < B`), never a message. **Never** body, token, key or the word. `dev` also keeps every line in `files/forca.log` (+ `forca.log.1`, 256 KB each): `adb shell run-as com.kal9941.forca.dev cat files/forca.log`; an uncaught crash writes `crash <chain> at <app frame>` there and to `files/last_crash.txt`. "Error on the phone" → read `logs-phone/phone.log` before guessing.
 - **`catch` never swallows `CancellationException`**: every place that classifies an exception rethrows it first (prime-visita-3 `Q-003`).
 - **One request in flight is guarded before any suspension** (2026-12-12, plan 2): the controller writes the pending state synchronously; `viewModelScope` (Main.immediate) runs a tap's `launch` up to that write, so a second tap hits the guard. Navigation to a screen that starts work uses `launchSingleTop` (double tap stacked two Games).
 - **Static texts get ids too** (2026-12-12): titles, labels, row parts, dialog title/body (`StandardDialog` → `<prefix>_text_title`/`_text_body`). Audit: `uiautomator dump`, list nodes with `text`/`content-desc` and empty `resource-id`; the text inside a tagged button/key is fine.

@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.ui.theme.Buttons
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
@@ -34,10 +35,16 @@ class NoticeState {
     var current by mutableStateOf<Notice?>(null)
         private set
 
-    fun success(text: String) { current = Notice(NoticeKind.Success, text) }
-    fun info(text: String) { current = Notice(NoticeKind.Info, text) }
-    fun offline(text: String) { current = Notice(NoticeKind.Offline, text) }
-    fun error(text: String) { current = Notice(NoticeKind.Error, text) }
+    fun success(text: String) = show(NoticeKind.Success, text)
+    fun info(text: String) = show(NoticeKind.Info, text)
+    fun offline(text: String) = show(NoticeKind.Offline, text)
+    fun error(text: String) = show(NoticeKind.Error, text)
+
+    /** Every notice is also logged (`event notice error Não deu pra …`): the texts are fixed pt-BR copy, no server data. */
+    private fun show(kind: NoticeKind, text: String) {
+        current = Notice(kind, text)
+        ForcaLog.event("notice", kind.name.lowercase(), text)
+    }
     fun dismiss() { current = null }
 }
 

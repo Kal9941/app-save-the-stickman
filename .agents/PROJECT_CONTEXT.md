@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 129 | `shared/src/commonTest` 109 · `androidApp/src/test` 20 | static count (`[R-COUNT]`) |
-| **Total tests** | **129** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 141 | `shared/src/commonTest` 117 · `androidApp/src/test` 24 | static count (`[R-COUNT]`) |
+| **Total tests** | **141** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -204,8 +204,8 @@ app-jogo-forca/
 |---|---|---|
 | `settings_button_back` / `settings_text_title` | button / text | back to Home (ignored while signing out or Google runs) / "Configurações" |
 | `settings_text_section_look` / `settings_text_section_account` | text | "APARÊNCIA" / "CONTA" |
-| `settings_row_dark` / `settings_text_dark` | row / text | whole row toggles / "Modo escuro" + "Deixa o app com fundo escuro" |
-| `settings_switch_dark` | switch | checked = dark theme; off by default, saved on the device (`forca_settings`), the whole app follows it at once |
+| `settings_row_dark` / `settings_text_dark` | row / text | whole row toggles and **carries the state** (`checkable="true"`, `checked` = dark theme; `Q-002`) / "Modo escuro" + "Deixa o app com fundo escuro" |
+| `settings_switch_dark` | switch | visual only (always `checked="false"` in the UiAutomator2 dump: read the row); dark mode is off by default, saved on the device (`forca_settings`), the whole app follows it at once |
 | `settings_loading_account` | progress | account section while the session is read |
 | `settings_text_guest` | text | guest only: "Você está jogando como convidado. Entre com Google para guardar seu progresso." |
 | `settings_button_google` | button | guest only: "Entrar com Google" (same outcomes as `home_button_google`; Linked/Switched → fresh Home + notice "Conta conectada.") |

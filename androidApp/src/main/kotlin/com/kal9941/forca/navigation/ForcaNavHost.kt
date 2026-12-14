@@ -16,7 +16,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.compose.runtime.DisposableEffect
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import com.kal9941.forca.shared.core.ForcaLog
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -64,6 +67,13 @@ private const val FROM_GAME = "game"
 @Composable
 fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
     val nav = rememberNavController()
+    DisposableEffect(nav) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
+            ForcaLog.event("screen", screenName(destination.route))
+        }
+        nav.addOnDestinationChangedListener(listener)
+        onDispose { nav.removeOnDestinationChangedListener(listener) }
+    }
     val errorText = stringResource(R.string.error_generic)
     NavHost(
         navController = nav,
@@ -308,6 +318,10 @@ private fun rememberLevels(container: AppContainer): List<LevelConfig> {
     }
     return levels
 }
+
+/** `com.kal9941.forca.navigation.OfflineRoute/{from}` → `Offline` (the log names screens, not classes). */
+internal fun screenName(route: String?): String =
+    route?.substringBefore('/')?.substringBefore('?')?.substringAfterLast('.')?.removeSuffix("Route")?.ifEmpty { null } ?: "?"
 
 /** A result screen opened without its game (process death): back to a fresh Home. */
 @Composable

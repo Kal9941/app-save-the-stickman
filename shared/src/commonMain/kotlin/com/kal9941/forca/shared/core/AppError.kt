@@ -11,6 +11,6 @@ sealed class AppError(message: String) : Exception(message) {
     /** The server answered with a stable error code (Postgres errcode / PostgREST code). */
     data class Contract(val code: String) : AppError("contract $code")
 
-    /** Anything else; [detail] is the exception class name only. */
+    /** Anything else; [detail] is the exception class chain only (`A < B`), never its message. */
     data class Unknown(val detail: String) : AppError("unknown $detail")
 }

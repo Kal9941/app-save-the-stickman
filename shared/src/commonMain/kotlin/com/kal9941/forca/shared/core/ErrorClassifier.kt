@@ -23,6 +23,10 @@ fun classify(t: Throwable): AppError {
             t is PostgrestRestException && t.code != null -> AppError.Contract(t.code!!)
             else -> AppError.Unknown("HTTP ${t.statusCode}")
         }
-        else -> AppError.Unknown(t::class.simpleName ?: "Throwable")
+        else -> AppError.Unknown(causeChain(t))
     }
 }
+
+/** Class names of [t] and up to two causes (`A < B < C`): enough to locate a bug, never a message (it may carry server data). */
+fun causeChain(t: Throwable): String =
+    generateSequence(t) { it.cause?.takeIf { c -> c !== it } }.take(3).joinToString(" < ") { it::class.simpleName ?: "Throwable" }

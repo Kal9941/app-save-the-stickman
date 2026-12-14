@@ -1,6 +1,7 @@
 package com.kal9941.forca.shared.auth
 
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.profile.Profile
 import kotlinx.coroutines.NonCancellable
@@ -29,7 +30,7 @@ class AccountSession(
     private val session: GuestSession,
     private val profile: suspend () -> Profile,
 ) {
-    suspend fun startGoogle(source: GoogleIdTokenSource): GoogleOutcome = attempt {
+    suspend fun startGoogle(source: GoogleIdTokenSource): GoogleOutcome = attempt("google") {
         val token = source.request() ?: return@attempt GoogleOutcome.Cancelled
         try {
             gateway.linkGoogle(token)
@@ -43,13 +44,13 @@ class AccountSession(
     }
 
     /** The player confirmed the D-34 warning. Always asks for a new token: the first may have expired. */
-    suspend fun confirmSwitch(source: GoogleIdTokenSource): GoogleOutcome = attempt { switchWithFreshToken(source) }
+    suspend fun confirmSwitch(source: GoogleIdTokenSource): GoogleOutcome = attempt("confirm_switch") { switchWithFreshToken(source) }
 
     /**
      * Signed in already: the account button in Settings picks another Google account and signs in
      * as it (no linking; the current account keeps its progress on the server).
      */
-    suspend fun switchGoogle(source: GoogleIdTokenSource): GoogleOutcome = attempt { switchWithFreshToken(source) }
+    suspend fun switchGoogle(source: GoogleIdTokenSource): GoogleOutcome = attempt("switch_account") { switchWithFreshToken(source) }
 
     /** The signed-in account for Settings; null for a guest or when it cannot be read. */
     suspend fun accountInfo(): AccountInfo? = gateway.accountInfo()
@@ -61,8 +62,9 @@ class AccountSession(
         try {
             session.signOutToGuest { gateway.signOut() }
         } catch (t: Throwable) {
-            return@withContext classify(t)
+            return@withContext classify(t).also { ForcaLog.event("account", "sign_out", "kept: ${it.message}") }
         }
+        ForcaLog.event("account", "sign_out", "done")
         session.ensure() // a failure here is Home's to show (offline/retry); the sign-out itself is done
         null
     }
@@ -73,11 +75,21 @@ class AccountSession(
         return GoogleOutcome.Switched
     }
 
-    private inline fun attempt(block: () -> GoogleOutcome): GoogleOutcome = try {
-        block()
-    } catch (e: NoGoogleAccount) {
-        GoogleOutcome.NoAccount
-    } catch (t: Throwable) {
-        GoogleOutcome.Failed(classify(t)) // rethrows cancellation
+    private inline fun attempt(op: String, block: () -> GoogleOutcome): GoogleOutcome {
+        val outcome = try {
+            block()
+        } catch (e: NoGoogleAccount) {
+            GoogleOutcome.NoAccount
+        } catch (t: Throwable) {
+            GoogleOutcome.Failed(classify(t)) // rethrows cancellation
+        }
+        ForcaLog.event("account", op, outcomeName(outcome))
+        return outcome
+    }
+
+    private fun outcomeName(o: GoogleOutcome) = when (o) {
+        is GoogleOutcome.NeedsConfirm -> "NeedsConfirm" // the guest's points stay out of the log
+        is GoogleOutcome.Failed -> "Failed ${o.error.message}"
+        else -> o::class.simpleName ?: "?"
     }
 }

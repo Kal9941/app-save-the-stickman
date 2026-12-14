@@ -1,7 +1,6 @@
 package com.kal9941.forca.auth
 
 import android.app.Activity
-import android.util.Log
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -13,6 +12,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.kal9941.forca.shared.auth.GoogleIdTokenSource
 import com.kal9941.forca.shared.auth.GoogleToken
 import com.kal9941.forca.shared.auth.NoGoogleAccount
+import com.kal9941.forca.shared.core.ForcaLog
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -29,12 +29,12 @@ class CredentialManagerTokenSource(private val activity: Activity, private val w
             CredentialManager.create(activity).getCredential(activity, request)
         } catch (e: GetCredentialCancellationException) {
             // Also how a misconfigured OAuth client arrives (UNREGISTERED_ON_API_CONSOLE): log it, stay silent in the UI.
-            Log.i("Forca", credentialLog(e))
+            ForcaLog.raw(credentialLog(e))
             return null
         } catch (e: NoCredentialException) {
             throw NoGoogleAccount()
         } catch (e: GetCredentialException) {
-            Log.w("Forca", credentialLog(e))
+            ForcaLog.raw(credentialLog(e), warn = true)
             throw e
         }
         val credential = result.credential

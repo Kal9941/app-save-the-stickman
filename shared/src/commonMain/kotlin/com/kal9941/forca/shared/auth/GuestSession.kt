@@ -1,6 +1,7 @@
 package com.kal9941.forca.shared.auth
 
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.shared.core.classify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -76,6 +77,7 @@ class GuestSession(private val gateway: AuthGateway) {
             }
             if (freshGuest) {
                 gateway.signInAnonymously()
+                ForcaLog.event("session", "new_guest", "after sign-out")
                 freshGuest = false
                 _state.value = SessionState.Ready
                 return@withLock SessionState.Ready
@@ -85,13 +87,21 @@ class GuestSession(private val gateway: AuthGateway) {
             } catch (t: Throwable) {
                 val error = classify(t) // rethrows cancellation
                 if (error == AppError.Offline) throw error
+                ForcaLog.event("session", "stored_unusable", error.message)
                 false // stored session unusable: start over as a new guest
             }
-            if (!restored) gateway.signInAnonymously()
+            if (restored) {
+                ForcaLog.event("session", "restored")
+            } else {
+                gateway.signInAnonymously()
+                ForcaLog.event("session", "new_guest")
+            }
             SessionState.Ready
         } catch (t: Throwable) {
             if (command != null && pending == null) pending = command // keep the QA command for the retry
-            SessionState.Failed(classify(t))
+            val error = classify(t)
+            ForcaLog.event("session", "failed", error.message)
+            SessionState.Failed(error)
         }
         _state.value = result
         result
@@ -100,18 +110,24 @@ class GuestSession(private val gateway: AuthGateway) {
     private suspend fun applyQa(command: QaCommand) {
         gateway.signOut()
         when (command) {
-            QaCommand.Guest -> gateway.signInAnonymously()
+            QaCommand.Guest -> {
+                gateway.signInAnonymously()
+                ForcaLog.event("session", "qa_guest")
+            }
             is QaCommand.Login -> try {
                 gateway.signInWithEmail(command.email, command.password)
+                ForcaLog.event("session", "qa_login")
             } catch (t: Throwable) {
                 qaError = classify(t) // rethrows cancellation; `timed` already logged `auth qaLogin -> <error>`
                 gateway.signInAnonymously() // fall back to the normal guest flow
+                ForcaLog.event("session", "qa_login_failed", "continues as a new guest")
             }
         }
     }
 
     /** The server rejected the session (401 or no profile): forget it so the next [ensure] signs in again. */
     suspend fun invalidate() = mutex.withLock {
+        ForcaLog.event("session", "invalidated")
         gateway.signOutLocally()
         _state.value = SessionState.Loading
     }

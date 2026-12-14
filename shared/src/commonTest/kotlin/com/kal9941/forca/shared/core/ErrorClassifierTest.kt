@@ -59,4 +59,10 @@ class ErrorClassifierTest {
         val e = io.github.jan.supabase.auth.exception.AuthRestException("identity_already_exists", "Identity is already linked", response(422))
         assertEquals(AppError.Contract("identity_already_exists"), classify(e))
     }
+
+    @Test
+    fun unknownCarriesCauseClassesNeverMessages() = assertEquals(
+        AppError.Unknown("IllegalStateException < IllegalArgumentException"),
+        classify(IllegalStateException("secret word", IllegalArgumentException("another secret"))),
+    )
 }
