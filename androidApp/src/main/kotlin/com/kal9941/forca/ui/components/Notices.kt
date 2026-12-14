@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +48,7 @@ class NoticeState {
     fun dismiss() { current = null }
 }
 
-/** Colored strip at the bottom of the screen; disappears after 3.5 s. */
+/** Colored strip at the top of the screen, below the status bar (operator 2026-12-14); disappears after 3.5 s. */
 @Composable
 fun BoxScope.NoticeHost(state: NoticeState) {
     val notice = state.current ?: return
@@ -64,8 +64,8 @@ fun BoxScope.NoticeHost(state: NoticeState) {
     }
     Box(
         Modifier
-            .align(Alignment.BottomCenter)
-            .navigationBarsPadding()
+            .align(Alignment.TopCenter)
+            .statusBarsPadding()
             .padding(Spacing.lg)
             .fillMaxWidth()
             .background(bg, RoundedCornerShape(Buttons.radius))

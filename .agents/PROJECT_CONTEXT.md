@@ -141,7 +141,7 @@ app-jogo-forca/
 ### 10.4 Shared components
 | Tag | Type | What it is / state exposed |
 |---|---|---|
-| `notice_success` / `notice_info` / `notice_offline` / `notice_error` | text | bottom notice strip (3.5 s) |
+| `notice_success` / `notice_info` / `notice_offline` / `notice_error` | text | notice strip at the top, below the status bar (3.5 s; covers the Home gear meanwhile) |
 | `<button tag>_loading` | progress | spinner inside a `PrimaryButton` in progress |
 
 ### 10.5 Game (route `GameRoute`)
