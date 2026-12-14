@@ -2,6 +2,8 @@ package com.kal9941.forca.shared.game
 
 import com.kal9941.forca.shared.config.ConfigFixtures
 import com.kal9941.forca.shared.config.ConfigJson
+import com.kal9941.forca.shared.practice.PracticeGame
+import com.kal9941.forca.shared.practice.PracticeWord
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -11,6 +13,26 @@ import kotlin.test.assertTrue
 class ResultRowsTest {
     private fun state(json: String) = ConfigJson.decodeFromString(GameState.serializer(), json)
     private val levels = ConfigFixtures.config.levels
+
+    @Test
+    fun practiceSummaryHasNoPoints() {
+        val word = PracticeWord("Animal", "GATO", Difficulty.Easy, listOf("a", "b", "c"))
+        val won = "ZGATO".fold(PracticeGame(1, word).hint()) { g, c -> g.guess(c) }.toState()
+        val s = resultSummary(won, levels)
+        assertTrue(s.practice)
+        assertTrue(s.won)
+        assertEquals(0, s.total)
+        assertNull(s.progress)
+        assertFalse(s.leveledUp)
+        assertEquals(1, s.errors)
+        assertEquals(5, s.maxErrors)
+        assertEquals(1, s.hintsUsed)
+    }
+
+    @Test
+    fun onlineSummaryIsNotPractice() {
+        assertFalse(resultSummary(state(GameFixtures.won), levels).practice)
+    }
 
     @Test
     fun winSummaryFromBreakdown() {

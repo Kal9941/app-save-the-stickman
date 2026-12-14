@@ -27,6 +27,9 @@ data class GameViewState(
 
 enum class GameAction { Start, Guess, Hint }
 
+/** What a hint tap means: ask before spending, take a free one at once, or nothing (guarded). */
+enum class HintRequest { Ask, Free, Refused }
+
 /** One-shot outcomes for navigation and notices. */
 sealed interface GameEvent {
     data object Resumed : GameEvent
@@ -52,6 +55,8 @@ class GameController(
     private val sources: AppSources,
     private val games: GameSource,
     private val retryDelayMs: Long = 300,
+    /** Offline practice (R3-01): start without session or profile; nothing here reaches the network. */
+    private val offline: Boolean = false,
 ) {
     private val _state = MutableStateFlow(GameViewState())
     val state: StateFlow<GameViewState> = _state.asStateFlow()
@@ -62,7 +67,7 @@ class GameController(
     suspend fun start() {
         _state.update { it.copy(loading = true) }
         try {
-            val (profile, game) = sources.withSession { profile() to games.start() }
+            val (profile, game) = if (offline) null to games.start() else sources.withSession { profile() to games.start() }
             // `start_daily` returns today's finished game as is (one attempt per day): straight to its result,
             // without drawing the finished board meanwhile (the screen keeps its loading state)
             if (game.finished) {
@@ -98,11 +103,18 @@ class GameController(
         if (next != null && next.finished) _events.trySend(GameEvent.Finished(next))
     }
 
-    fun requestHint() {
+    /**
+     * Opens the hint confirmation. [HintRequest.Free] (practice, `hintCost` 0): the caller confirms at once,
+     * no dialog is shown; only then may it call [confirmHint] without the player's confirmation.
+     */
+    fun requestHint(): HintRequest {
         val view = _state.value
-        val game = view.game ?: return
-        if (game.finished || view.expired || game.hintsAvailable <= 0 || view.pendingLetter != null || view.pendingHint) return
+        val game = view.game ?: return HintRequest.Refused
+        if (game.finished || view.expired || game.hintsAvailable <= 0 || view.pendingLetter != null || view.pendingHint) {
+            return HintRequest.Refused
+        }
         _state.value = view.copy(hintDialog = true)
+        return if (game.hintCost > 0) HintRequest.Ask else HintRequest.Free
     }
 
     fun dismissHint() = _state.update { it.copy(hintDialog = false) }

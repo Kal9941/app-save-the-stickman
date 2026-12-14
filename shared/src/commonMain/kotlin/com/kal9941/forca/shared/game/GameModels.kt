@@ -23,6 +23,9 @@ enum class Difficulty {
 enum class GameKind {
     @SerialName("normal") Normal,
     @SerialName("daily") Daily,
+
+    /** Offline practice (R3-01): played locally, never sent to the server. */
+    @SerialName("practice") Practice,
 }
 
 @Serializable
@@ -69,4 +72,5 @@ data class GameState(
 ) {
     val finished: Boolean get() = status != GameStatus.InProgress
     val isDaily: Boolean get() = kind == GameKind.Daily
+    val isPractice: Boolean get() = kind == GameKind.Practice
 }

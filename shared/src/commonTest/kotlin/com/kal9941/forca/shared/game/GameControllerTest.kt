@@ -5,6 +5,11 @@ import com.kal9941.forca.shared.config.ConfigFixtures
 import com.kal9941.forca.shared.config.ConfigJson
 import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.home.AppSources
+import com.kal9941.forca.shared.practice.PracticeDeck
+import com.kal9941.forca.shared.practice.PracticePack
+import com.kal9941.forca.shared.practice.PracticeSource
+import com.kal9941.forca.shared.practice.PracticeWord
+import com.kal9941.forca.shared.settings.MemoryStore
 import com.kal9941.forca.shared.profile.Profile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -51,6 +56,57 @@ class GameControllerTest {
         GameController(Sources, games, retryDelayMs = 300).also { it.start() }
 
     private val inProgress get() = state(GameFixtures.inProgress())
+
+    /** Fails the test if anything touches the session or the profile (offline practice must not). */
+    private object NoNetwork : AppSources {
+        override suspend fun ensureSession(): SessionState = error("no session offline")
+        override suspend fun invalidateSession() = error("no session offline")
+        override suspend fun config() = error("no config offline")
+        override suspend fun profile(): Profile = error("no profile offline")
+    }
+
+    private fun practiceSource() = PracticeSource(
+        PracticeDeck(
+            PracticePack(1, listOf(PracticeWord("Animal", "GATO", Difficulty.Easy, listOf("a", "b", "c")))),
+            MemoryStore(),
+        ),
+    )
+
+    @Test
+    fun offlineStartNeverTouchesTheSession() = runTest {
+        val c = GameController(NoNetwork, practiceSource(), offline = true).also { it.start() }
+        assertEquals("____", c.state.value.game?.masked)
+        assertNull(c.state.value.profile)
+        assertFalse(c.state.value.loading)
+        assertNull(c.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun freeHintSkipsTheDialog() = runTest {
+        val c = GameController(NoNetwork, practiceSource(), offline = true).also { it.start() }
+        assertEquals(HintRequest.Free, c.requestHint())
+        c.confirmHint()
+        assertEquals(listOf("a"), c.state.value.game?.hintsShown)
+        assertFalse(c.state.value.hintDialog)
+    }
+
+    @Test
+    fun paidHintStillAsks() = runTest {
+        val c = started(FakeGames(inProgress))
+        assertEquals(HintRequest.Ask, c.requestHint())
+        assertTrue(c.state.value.hintDialog)
+    }
+
+    @Test
+    fun refusedHintIsNotFree() = runTest {
+        // a paid hint refused (a letter in flight) must not read as "free": the caller would confirm it unasked
+        val games = FakeGames(inProgress).apply { gate = CompletableDeferred(); guessAnswers += inProgress }
+        val c = started(games)
+        launch { c.guess('B') }
+        runCurrent()
+        assertEquals(HintRequest.Refused, c.requestHint())
+        games.gate!!.complete(Unit)
+    }
 
     @Test
     fun startShowsGameAndProfile() = runTest {

@@ -4,9 +4,9 @@
 
 ## 1. Status
 - **Current release:** R2 accounts and rankings — **closed 2026-12-14, 4 of 4 items** (R2-01..R2-04, plans 1–3, all on `dev`, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R2 closed and polished: `R2-05` delivered, app version **0.3.1.1** (`[R-VERSION]`, `CHANGELOG.md`), committed `92151d8` (2026-12-14). Next: R3-01 offline practice, after the operator asks. Suite: `T-010` open (R2-05). Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **8 screens · 215 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5) none · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-009` in triage (word of the day, APK `T-009_20261214-1436.apk`).
+- **Resume here:** R3-01 offline practice delivered in the working tree (spec `2026-12-14-r3-offline-practice-design.md`, plan `2026-12-14-r3-plan-1-offline-practice.md`), app version **0.4.0.1**; commit awaits the operator (`[R-COMMITOK]`). Temporary 9-word pack until `F-008` (db) delivers the 150 words. Suite: `T-010` open (R2-05). Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **8 screens · 239 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-008` open (practice word pack, 150 words) · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010` open (R2-05) · `T-011` open (R3-01 offline practice, APK `T-011_20261214-2030.apk`).
 - **Repository:** branch `master`, last commit `92151d8`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -18,7 +18,6 @@
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
-| R3-01 | Offline practice mode | Local word pack, no score, no ranking | §8 |
 | R4-01 | Engagement | Streak, weekly ranking; ads decision revisited | §8 |
 | R5-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R5-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
@@ -65,9 +64,10 @@
 - [x] Nickname (`R2-02`) · Rankings (`R2-04`) — 2026-12-14: plan 2 delivered (nickname dialog in Settings/Home/Ranking, Ranking Diário/Geral, guest login dialog; `B-006` `set_nickname`/`get_ranking` adopted); see `LOGS.md` §2
 - [x] Word of the day (`R2-03`) — 2026-12-14: plan 3 delivered (Home card, daily game with the ×2 badge, daily Result with position, `JF011` day turn; `B-006` done), version 0.3.0.1, checked on the operator's phone; see `LOGS.md` §2
 
-### R3 — Offline practice
 - [x] Word-of-the-day polish (`R2-05`) — 2026-12-14: the 11 plan 3 review minors, version 0.3.1.1, checked on the operator's phone; `T-010` open; see `LOGS.md` §2
-- [ ] Offline practice mode (`R3-01`)
+
+### R3 — Offline practice
+- [x] Offline practice mode (`R3-01`) — 2026-12-14: plan 1 delivered (practice from Offline, bundled pack, free hints, practice Result, "A internet voltou"), version 0.4.0.1; full pack awaits `F-008`; see `LOGS.md` §2
 
 ### R4 — Engagement
 - [ ] Streak, weekly ranking, ads decision (`R4-01`)
@@ -149,9 +149,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-11: R1 spec written (`2026-12-11-r1-app-design.md`): approach A thin client over game RPCs (operator approved the summary), no give-up in R1 (operator); `F-001` opened in the db with the RPC contract the app needs.
 - 2026-12-11: spec approved; R1 split into 3 plans — plan 1 written (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`: bootstrap, guest session, Home, Points, Offline); plan 2 game (after `F-001`), plan 3 results polish + Appium contract + AAB.
 - 2026-12-13: R2 spec approved (`2026-12-13-r2-accounts-rankings-design.md`): approach A (native Google picker + link by ID token), daily game independent of the normal game, no rank without a nickname; 3 plans (QA login + accounts · nickname + rankings · word of the day); `F-004`..`F-007` opened in the db.
-
-#### R3-01 Offline practice mode
-- D-24: bundled word pack separate from the online pool (online words are never shipped in the APK); no score, no ranking.
 
 #### R4-01 Engagement
 - Daily streak with bonus, weekly ranking; monetization decision (D-12) revisited — it must be settled before R5-03 (ads change the Data safety form and the content rating).

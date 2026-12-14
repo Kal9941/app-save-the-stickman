@@ -194,7 +194,20 @@
     <string name="offline_title">Sem conexão</string>
     <string name="offline_body">A partida precisa de internet para valer pontos. Sua palavra fica guardada e continua de onde parou.</string>
     <string name="offline_retry">Tentar de novo</string>
-    <string name="offline_footer">Treino sem internet chega numa próxima versão.</string>
+    <string name="offline_footer">No treino as palavras não valem pontos nem entram no ranking.</string>
+    <string name="offline_practice">Treinar sem internet</string>
+    <string name="practice_title">Treino</string>
+    <string name="practice_badge">Treino · sem pontos</string>
+    <string name="practice_hint_button">Dica grátis</string>
+    <string name="practice_errors">Erros</string>
+    <string name="practice_errors_value">%1$d de %2$d</string>
+    <string name="practice_hints_used">Dicas usadas</string>
+    <string name="practice_note">Treino não vale pontos. Com internet, a próxima vale.</string>
+    <string name="practice_exit">Sair do treino</string>
+    <string name="practice_continue">Continuar treinando</string>
+    <string name="practice_online_title">A internet voltou</string>
+    <string name="practice_online_body">Agora as palavras valem pontos de novo.</string>
+    <string name="practice_play_online">Jogar valendo pontos</string>
 
     <!-- Notices (docs/USER_MESSAGES.md) -->
     <string name="notice_offline">Sem conexão. Tente de novo.</string>

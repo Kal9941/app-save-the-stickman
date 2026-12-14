@@ -23,7 +23,12 @@ data class ResultSummary(
     /** Word of the day: the Result shows the badge, the ×[multiplier] row and today's position. */
     val daily: Boolean = false,
     val multiplier: Int? = null,
-)
+    /** Offline practice (R3-01): no points, no level; the Result shows errors and hints used instead. */
+    val practice: Boolean = false,
+    val maxErrors: Int = 5,
+) {
+    val errors: Int get() = maxErrors - errorsLeft
+}
 
 fun resultSummary(game: GameState, levels: List<LevelConfig>): ResultSummary {
     val b = game.breakdown
@@ -44,5 +49,7 @@ fun resultSummary(game: GameState, levels: List<LevelConfig>): ResultSummary {
         newLevel = p?.takeIf { it.leveledUp }?.level,
         daily = game.isDaily,
         multiplier = b?.dailyMultiplier,
+        practice = game.isPractice,
+        maxErrors = game.maxErrors,
     )
 }

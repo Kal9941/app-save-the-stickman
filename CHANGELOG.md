@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.4.0.1 · 2026-12-14 · code 5
+- R3-01 offline practice: "Treinar sem internet" on the "Sem conexão" screen; words from a pack bundled in the app (never an online word, D-24), mixed difficulties, no repeat until the pack is played; the Game shows "Treino" and the "Treino · sem pontos" badge, hints are free ("Dica grátis", no dialog); a practice Result with errors and hints instead of points, "Próxima palavra" / "Sair do treino", and "A internet voltou" → "Jogar valendo pontos" when the connection is back. No server call while practicing. Temporary 9-word pack until `F-008`.
+
 ## 0.3.1.1 · 2026-12-14 · code 4
 - R2-05 word-of-the-day polish: a finished daily opens its Result without flashing the board; one `daily_status` when Home comes back (no duplicate) and the card is read alongside the profile; a card read for a previous account is dropped; "Tentar de novo" shows a spinner and ignores taps meanwhile; the locked card's dashed border shows whole; the done card offers "Escolher apelido" after a win without a nickname; a double tap (Jogar then the card) cannot open the wrong game; the daily Result keeps "Você não pontuou hoje" after 00:00; card sizes come from the theme.
 

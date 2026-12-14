@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 215 | `shared/src/commonTest` 182 · `androidApp/src/test` 33 | static count (`[R-COUNT]`) |
-| **Total tests** | **215** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 239 | `shared/src/commonTest` 205 · `androidApp/src/test` 34 | static count (`[R-COUNT]`) |
+| **Total tests** | **239** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -90,9 +90,9 @@ app-jogo-forca/
 |---|---|---|---|---|
 | Home · `ui/screens/home/HomeScreen.kt` (§10.1) | `home_` | 27 | R1, R2 | `select profiles`, config tables, `daily_status` (card) |
 | Points · `ui/screens/points/PointsScreen.kt` (§10.2) | `points_` | 11 + 5 per level | R1 | same |
-| Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 4 | R1 | — |
-| Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 20 + 26 keys + 1 per hint | R1, R2 | `start_or_resume_game` or `start_daily` (`GameRoute(daily)`), `guess_letter`, `use_hint`, `get_game` |
-| Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 25 | R1, R2 | — (post-game state in memory); daily: `daily_status` (position), `set_nickname` |
+| Offline · `ui/screens/offline/OfflineScreen.kt` (§10.3) | `offline_` | 5 | R1, R3 | — |
+| Game · `ui/screens/game/GameScreen.kt` (§10.5) | `game_`, `hint_` | 21 + 26 keys + 1 per hint | R1, R2, R3 | `start_or_resume_game` or `start_daily` (`GameRoute(daily)`), `guess_letter`, `use_hint`, `get_game` |
+| Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 37 | R1, R2, R3 | — (post-game state in memory); daily: `daily_status` (position), `set_nickname` |
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
@@ -151,7 +151,8 @@ app-jogo-forca/
 | `offline_image_icon` | image | warning icon |
 | `offline_text_title` | text | "Sem conexão" |
 | `offline_button_retry` | button | "Tentar de novo" → reopens the screen that failed (`OfflineRoute(from)`); Offline replaces that screen in the back stack |
-| `offline_text_footer` | text | "Treino sem internet chega numa próxima versão." |
+| `offline_button_practice` | button | "Treinar sem internet" (R3-01) → practice Game (`GameRoute(practice = true)`) on top of Offline; no network call |
+| `offline_text_footer` | text | "No treino as palavras não valem pontos nem entram no ranking." |
 
 ### 10.4 Shared components
 | Tag | Type | What it is / state exposed |
@@ -166,6 +167,7 @@ app-jogo-forca/
 | `game_text_title` | text | "Partida" |
 | `game_text_level` | text | "Nível N · P pts" |
 | `game_text_daily_badge` | text | daily game only (`GameRoute(daily = true)`, R2 plan 3): pill "Palavra do dia · ×2" under the header |
+| `game_text_practice_badge` | text | practice only (`GameRoute(practice = true)`, R3-01): pill "Treino · sem pontos" under the header; the title reads "Treino", no `game_text_level`, `game_button_hint` reads "Dica grátis" and opens no `hint_dialog`; back → Offline |
 | `game_loading` | progress | starting or resuming |
 | `game_text_category` | text | "Categoria: X" |
 | `game_image_hangman` | image | stickman, content description "Boneco com N partes restantes" (= errors left) |
@@ -199,6 +201,15 @@ app-jogo-forca/
 | `result_text_daily_rank` | text | daily win with a position: "Nº" beside `result_text_daily_position` (today's daily ranking) |
 | `result_button_nickname` | button | daily win without a nickname: "Escolher apelido" → `nickname_dialog` (also opened once on arrival); saved → the position appears |
 | `result_button_ranking` | button | daily only, replaces `result_button_next`: "Ver ranking" → Ranking (Diário); back from there goes Home |
+| `result_text_practice_badge` | text | practice Result only (R3-01): pill "Treino · sem pontos"; no `result_card_points`, no level, no Level up |
+| `result_card_practice` | card | practice: errors and hints instead of points |
+| `result_text_practice_errors` (+ `_label`) | text | "Erros" · "N de 5" |
+| `result_text_practice_hints` (+ `_label`) | text | "Dicas usadas" · "N" |
+| `result_text_practice_note` | text | "Treino não vale pontos. Com internet, a próxima vale." |
+| `result_card_online`, `result_text_online_title` | card / text | practice, only when validated internet is back at that moment: "A internet voltou" · "Agora as palavras valem pontos de novo." |
+| `result_button_practice_next` | button | practice: "Próxima palavra" (offline) / "Continuar treinando" (online) → next practice word |
+| `result_button_practice_exit` | button | practice, offline: "Sair do treino" → Offline (system back too) |
+| `result_button_play_online` | button | practice, online: "Jogar valendo pontos" → normal Game; the practice leaves the back stack |
 
 ### 10.7 Level up (route `LevelUpRoute`, before Result when `leveledUp`)
 | Tag | Type | What it is / state exposed |

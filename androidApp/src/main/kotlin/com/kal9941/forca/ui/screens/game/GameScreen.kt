@@ -37,6 +37,7 @@ import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.GameDims
 import com.kal9941.forca.ui.theme.Spacing
 import com.kal9941.forca.ui.components.DailyBadge
+import com.kal9941.forca.ui.components.PracticeBadge
 
 /** The game (P0-02 artboard `Game`); renders [GameViewState], never computes game rules. */
 @Composable
@@ -54,7 +55,9 @@ fun GameScreen(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            ScreenHeader(stringResource(R.string.game_title), onBack, "game_button_back", titleTag = "game_text_title") {
+            val practice = view.game?.isPractice == true
+            val title = if (practice) R.string.practice_title else R.string.game_title
+            ScreenHeader(stringResource(title), onBack, "game_button_back", titleTag = "game_text_title") {
                 view.profile?.let {
                     Text(
                         stringResource(R.string.game_header_level, it.level, it.totalPoints),
@@ -66,6 +69,7 @@ fun GameScreen(
             }
             val game = view.game
             if (game?.isDaily == true) DailyBadge("game_text_daily_badge", Modifier.align(Alignment.CenterHorizontally))
+            if (practice) PracticeBadge("game_text_practice_badge", Modifier.align(Alignment.CenterHorizontally))
             if (game == null) {
                 LoadingSection("game_loading")
             } else {
@@ -73,7 +77,8 @@ fun GameScreen(
             }
         }
         val game = view.game
-        if (view.hintDialog && game != null) {
+        // a free hint (practice) is confirmed at once: no dialog
+        if (view.hintDialog && game != null && game.hintCost > 0) {
             StandardDialog(
                 tagPrefix = "hint",
                 title = pluralStringResource(R.plurals.hint_dialog_title, game.hintCost, game.hintCost),
@@ -137,7 +142,7 @@ private fun HintCard(game: GameState, enabled: Boolean, onHint: () -> Unit) {
         }
         if (game.hintsAvailable > 0) {
             SecondaryButton(
-                stringResource(R.string.hint_button, game.hintCost),
+                if (game.hintCost > 0) stringResource(R.string.hint_button, game.hintCost) else stringResource(R.string.practice_hint_button),
                 onClick = { if (enabled) onHint() },
                 tag = "game_button_hint",
             )

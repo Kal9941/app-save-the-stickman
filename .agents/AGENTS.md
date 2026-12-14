@@ -379,6 +379,7 @@ The README `🔮 Roadmap` section lists every release as a checkbox (`* [x]`/`* 
 | Touch target | Every clickable ≥ 48 dp, keyboard keys included; a repeated button in a list carries the item name in its `contentDescription`. |
 | Automation id | `[R-SELECTOR]` (§8). |
 | Word of the day (R2 plan 3) | `DailyBadge(tag)` (`ui/components/DailyBadge.kt`): the "Palavra do dia · ×2" pill on the daily Game and Result; Home card in `ui/screens/home/DailyCard.kt` (one clickable `Surface` per state, dashed + lock for guests); warm tint only via `ForcaThemeExt.colors.dailyContainer` (text on it: `points`). |
+| Offline practice (R3-01) | `PracticeBadge(tag)` (`ui/components/PracticeBadge.kt`): the "Treino · sem pontos" pill on the practice Game and Result (`currentTint` fill, `primary` border); the practice Result reuses `StandardCard`/`ScoreRow` and an `OnlineCard` like the daily `PlaceCard` |
 | Game elements (plan 2) | `LetterKeyboard` (7-column A–Z, `GameDims.keyHeight` 50 dp, hit/miss colors from `ForcaColors.key*`, miss struck through), `MaskedWord` (slots sized to fit, underline per hidden letter, screen-reader text "Palavra: …"), `LivesRow` (errors left as dots), `HangmanFigure`. |
 
 When an element fits no row above: create the standard component in `ui/components/` and add the row here, in the same commit.

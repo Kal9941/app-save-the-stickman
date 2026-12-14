@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import com.kal9941.forca.shared.daily.DailyPlace
 import com.kal9941.forca.ui.components.DailyBadge
+import com.kal9941.forca.ui.components.PracticeBadge
 import com.kal9941.forca.ui.components.TextButtonStd
 import com.kal9941.forca.ui.theme.Buttons
 
@@ -48,6 +49,9 @@ fun ResultScreen(
     place: DailyPlace? = null,
     onRanking: () -> Unit = {},
     onNickname: () -> Unit = {},
+    /** Practice only (R3 artboard 28): validated internet is back, offer scored play. */
+    online: Boolean = false,
+    onPlayOnline: () -> Unit = {},
 ) {
     BackHandler(onBack = onHome)
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -57,6 +61,7 @@ fun ResultScreen(
         ) {
             Spacer(Modifier.height(Spacing.xl))
             if (summary.daily) DailyBadge("result_text_daily_badge", Modifier.align(Alignment.CenterHorizontally))
+            if (summary.practice) PracticeBadge("result_text_practice_badge", Modifier.align(Alignment.CenterHorizontally))
             Text(
                 stringResource(if (summary.won) R.string.result_win_title else R.string.result_lose_title),
                 style = MaterialTheme.typography.headlineLarge,
@@ -69,6 +74,13 @@ fun ResultScreen(
                 modifier = Modifier.testTag("result_text_word_label"),
             )
             Text(summary.word, style = MaterialTheme.typography.displayMedium, modifier = Modifier.testTag("result_text_word"))
+            if (summary.practice) {
+                PracticeCard(summary)
+                if (online) OnlineCard()
+                Spacer(Modifier.weight(1f))
+                PracticeButtons(online, onNext, onHome, onPlayOnline)
+                return@Column
+            }
             if (summary.won) WinCard(summary) else LoseCard(summary)
             if (summary.daily && place != null) PlaceCard(place, onNickname)
             Spacer(Modifier.weight(1f))
@@ -84,6 +96,57 @@ fun ResultScreen(
             }
             SecondaryButton(stringResource(R.string.back_to_home), onHome, "result_button_home")
         }
+    }
+}
+
+/** Practice result (R3 artboard 27): errors and hints instead of points. */
+@Composable
+private fun PracticeCard(s: ResultSummary) {
+    StandardCard(tag = "result_card_practice") {
+        ScoreRow(
+            stringResource(R.string.practice_errors),
+            stringResource(R.string.practice_errors_value, s.errors, s.maxErrors),
+            "result_text_practice_errors",
+        )
+        ScoreRow(stringResource(R.string.practice_hints_used), s.hintsUsed.toString(), "result_text_practice_hints")
+        Text(
+            stringResource(R.string.practice_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = ForcaThemeExt.colors.muted,
+            modifier = Modifier.testTag("result_text_practice_note"),
+        )
+    }
+}
+
+/** "A internet voltou" (R3 artboard 28): shown on the practice Result only, never during a word. */
+@Composable
+private fun OnlineCard() {
+    Surface(
+        shape = RoundedCornerShape(Buttons.cardRadius),
+        color = ForcaThemeExt.colors.currentTint,
+        border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.primary),
+        modifier = Modifier.fillMaxWidth().testTag("result_card_online"),
+    ) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(
+                stringResource(R.string.practice_online_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("result_text_online_title"),
+            )
+            Text(stringResource(R.string.practice_online_body), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun PracticeButtons(online: Boolean, onNext: () -> Unit, onExit: () -> Unit, onPlayOnline: () -> Unit) {
+    if (online) {
+        PrimaryButton(stringResource(R.string.practice_play_online), onPlayOnline, "result_button_play_online")
+        SecondaryButton(stringResource(R.string.practice_continue), onNext, "result_button_practice_next")
+    } else {
+        PrimaryButton(stringResource(R.string.result_next), onNext, "result_button_practice_next")
+        SecondaryButton(stringResource(R.string.practice_exit), onExit, "result_button_practice_exit")
     }
 }
 

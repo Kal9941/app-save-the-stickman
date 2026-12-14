@@ -48,6 +48,7 @@ import com.kal9941.forca.shared.home.HomeState
 import com.kal9941.forca.shared.config.LevelConfig
 import com.kal9941.forca.shared.game.GameAction
 import com.kal9941.forca.shared.game.GameEvent
+import com.kal9941.forca.shared.game.GameState
 import com.kal9941.forca.shared.game.resultSummary
 import com.kal9941.forca.shared.home.LoadEvent
 import com.kal9941.forca.ui.components.LoadingScreen
@@ -73,8 +74,8 @@ import kotlinx.serialization.Serializable
 
 /** [tab] `daily` | `overall` (spec §5 `RankingRoute(tab)`). */
 @Serializable data class RankingRoute(val tab: String = "daily")
-/** [daily] = the word of the day (`start_daily`, R2 plan 3); the screen is the same. */
-@Serializable data class GameRoute(val daily: Boolean = false)
+/** [daily] = the word of the day (`start_daily`, R2 plan 3); [practice] = offline practice (R3-01). The screen is the same. */
+@Serializable data class GameRoute(val daily: Boolean = false, val practice: Boolean = false)
 @Serializable data object ResultRoute
 @Serializable data object LevelUpRoute
 
@@ -240,8 +241,9 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             PointsScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::reload)
         }
         composable<GameRoute> { entry ->
-            val daily = entry.toRoute<GameRoute>().daily
-            val vm: GameViewModel = viewModel(factory = viewModelFactory { initializer { GameViewModel(container, daily) } })
+            val route = entry.toRoute<GameRoute>()
+            val daily = route.daily
+            val vm: GameViewModel = viewModel(factory = viewModelFactory { initializer { GameViewModel(container, daily, route.practice) } })
             val view by vm.state.collectAsStateWithLifecycle()
             ConsumeGameEvents(vm.events, nav, notices, container, daily, entry.id)
             GameScreen(
@@ -263,10 +265,11 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onContinue = { nav.navigate(ResultRoute) { popUpTo<LevelUpRoute> { inclusive = true }; launchSingleTop = true } },
             )
         }
-        composable<ResultRoute> {
+        composable<ResultRoute> { entry ->
             val game = container.lastResult
-            val levels = rememberLevels(container)
             if (game == null) { GoHome(nav); return@composable }
+            if (game.isPractice) { PracticeResult(game, container, nav, entry.id); return@composable }
+            val levels = rememberLevels(container)
             val dailyVm: DailyResultViewModel? = if (game.isDaily) {
                 viewModel(factory = viewModelFactory { initializer { DailyResultViewModel(container, game) } })
             } else {
@@ -286,7 +289,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
         }
         composable<OfflineRoute> { entry ->
             val from = entry.toRoute<OfflineRoute>().from
-            OfflineScreen(onRetry = {
+            OfflineScreen(onPractice = { nav.navigate(GameRoute(practice = true)) { launchSingleTop = true } }, onRetry = {
                 val target: Any = when (from) {
                     FROM_POINTS -> PointsRoute
                     FROM_GAME -> GameRoute()
@@ -432,6 +435,29 @@ private fun ConsumeGameEvents(
             }
         }
     }
+}
+
+/**
+ * Practice Result (R3 artboards 27/28): no levels read (no network); back/exit → the Offline screen below it,
+ * popped once (a second tap must not empty the stack); "Jogar valendo pontos" → Home + a normal game, the
+ * practice gone (Offline may be the only entry when the app opened without internet).
+ */
+@Composable
+private fun PracticeResult(game: GameState, container: AppContainer, nav: NavHostController, entryId: String) {
+    // read once on arrival: the buttons must not swap under the player's finger when the connection returns
+    val online = remember { container.connectivity.online.value }
+    ResultScreen(
+        summary = resultSummary(game, emptyList()),
+        onNext = { nav.navigate(GameRoute(practice = true)) { popUpTo<ResultRoute> { inclusive = true }; launchSingleTop = true } },
+        onHome = { if (nav.currentBackStackEntry?.id == entryId) nav.popBackStack() },
+        online = online,
+        onPlayOnline = {
+            if (nav.currentBackStackEntry?.id == entryId) {
+                nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }
+                nav.navigate(GameRoute())
+            }
+        },
+    )
 }
 
 /** Level thresholds for display (cached by ConfigRepository since Home); empty while loading or on failure. */

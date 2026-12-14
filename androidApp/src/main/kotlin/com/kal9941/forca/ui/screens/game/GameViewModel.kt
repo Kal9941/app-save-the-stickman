@@ -7,17 +7,25 @@ import com.kal9941.forca.shared.daily.DailyGameSource
 import com.kal9941.forca.shared.game.GameController
 import com.kal9941.forca.shared.game.GameEvent
 import com.kal9941.forca.shared.game.GameViewState
+import com.kal9941.forca.shared.game.HintRequest
 import com.kal9941.forca.shared.home.RepositoryAppSources
+import com.kal9941.forca.shared.practice.PracticeSource
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** Thin: forwards intents to [GameController] (logic in `shared`). Main.immediate keeps a tap's guard synchronous. */
-class GameViewModel(container: AppContainer, daily: Boolean = false) : ViewModel() {
+class GameViewModel(container: AppContainer, daily: Boolean = false, practice: Boolean = false) : ViewModel() {
     private val controller = GameController(
         RepositoryAppSources(container.session, container.config, container.profile),
-        // the daily game differs only in how it starts (`start_daily`); moves use the same RPCs
-        if (daily) DailyGameSource(container.games, container.daily) else container.games,
+        when {
+            // offline practice (R3-01): played on the device, never touches the session or the network
+            practice -> PracticeSource(container.practice)
+            // the daily game differs only in how it starts (`start_daily`); moves use the same RPCs
+            daily -> DailyGameSource(container.games, container.daily)
+            else -> container.games
+        },
+        offline = practice,
     )
     val state: StateFlow<GameViewState> = controller.state
     val events: ReceiveChannel<GameEvent> = controller.events
@@ -26,7 +34,8 @@ class GameViewModel(container: AppContainer, daily: Boolean = false) : ViewModel
 
     fun start() { viewModelScope.launch { controller.start() } }
     fun guess(key: Char) { viewModelScope.launch { controller.guess(key) } }
-    fun requestHint() = controller.requestHint()
+    /** A free hint (practice) needs no confirmation: it is taken at once. */
+    fun requestHint() { if (controller.requestHint() == HintRequest.Free) confirmHint() }
     fun dismissHint() = controller.dismissHint()
     fun confirmHint() { viewModelScope.launch { controller.confirmHint() } }
 }

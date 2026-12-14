@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.asStateFlow
 interface SettingsStore {
     fun getBoolean(key: String, default: Boolean): Boolean
     fun putBoolean(key: String, value: Boolean)
+    fun getString(key: String, default: String?): String?
+    fun putString(key: String, value: String)
 }
 
 const val DARK_MODE_KEY = "dark_mode"

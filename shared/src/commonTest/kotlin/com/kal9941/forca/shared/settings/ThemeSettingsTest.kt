@@ -7,11 +7,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private class MemoryStore(val values: MutableMap<String, Boolean> = mutableMapOf()) : SettingsStore {
-    override fun getBoolean(key: String, default: Boolean) = values[key] ?: default
-    override fun putBoolean(key: String, value: Boolean) { values[key] = value }
-}
-
 class ThemeSettingsTest {
     @Test
     fun darkModeIsOffByDefault() {

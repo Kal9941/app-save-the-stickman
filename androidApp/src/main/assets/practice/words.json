@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "words": [
+    {"category": "Animal", "word": "VAGALUME", "difficulty": "easy", "hints": ["Aparece à noite", "É um inseto", "Pisca uma luz verde"]},
+    {"category": "Fruta", "word": "JABUTICABA", "difficulty": "easy", "hints": ["Fruta bem brasileira", "É roxa quase preta", "Nasce grudada no tronco"]},
+    {"category": "Objeto", "word": "BALDE", "difficulty": "easy", "hints": ["Tem uma alça", "Usado na limpeza", "Carrega água"]},
+    {"category": "Profissão", "word": "MERGULHADOR", "difficulty": "medium", "hints": ["Usa roupa especial", "Precisa de oxigênio", "Trabalha debaixo d'água"]},
+    {"category": "Lugar", "word": "FAROL", "difficulty": "medium", "hints": ["Fica perto do mar", "É uma torre alta", "Sua luz guia os navios"]},
+    {"category": "Comida", "word": "PÉ DE MOLEQUE", "difficulty": "medium", "hints": ["Doce de festa junina", "Leva rapadura", "Tem amendoim"]},
+    {"category": "Animal", "word": "BEIJA-FLOR", "difficulty": "hard", "hints": ["Ave muito pequena", "Bate as asas muito rápido", "Bebe o néctar das flores"]},
+    {"category": "Instrumento", "word": "ZABUMBA", "difficulty": "hard", "hints": ["É um tambor grande", "Toca no forró", "Fica pendurado no ombro"]},
+    {"category": "Objeto", "word": "BÚSSOLA", "difficulty": "hard", "hints": ["Cabe na mão", "Tem um ponteiro que gira", "Aponta para o norte"]}
+  ]
+}

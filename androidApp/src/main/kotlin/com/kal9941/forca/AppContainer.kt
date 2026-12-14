@@ -2,6 +2,7 @@ package com.kal9941.forca
 
 import android.content.Context
 import com.kal9941.forca.auth.PrefsSettingsStore
+import com.kal9941.forca.net.ConnectivityWatcher
 import com.kal9941.forca.shared.auth.AccountSession
 import com.kal9941.forca.shared.auth.GuestSession
 import com.kal9941.forca.shared.auth.SupabaseAuthGateway
@@ -10,6 +11,8 @@ import com.kal9941.forca.shared.core.createSupabase
 import com.kal9941.forca.shared.daily.DailyRepository
 import com.kal9941.forca.shared.game.GameRepository
 import com.kal9941.forca.shared.game.GameState
+import com.kal9941.forca.shared.practice.PracticeDeck
+import com.kal9941.forca.shared.practice.parsePracticePack
 import com.kal9941.forca.shared.profile.NicknameEditor
 import com.kal9941.forca.shared.profile.ProfileRepository
 import com.kal9941.forca.shared.ranking.RankingRepository
@@ -35,7 +38,16 @@ class AppContainer(context: Context) {
     val daily = DailyRepository(supabase)
 
     /** "Modo escuro" from Settings, saved on this device; the app theme follows it. */
-    val theme = ThemeSettings(PrefsSettingsStore(context))
+    private val store = PrefsSettingsStore(context)
+    val theme = ThemeSettings(store)
+
+    /** Offline practice (R3-01): the bundled pack (`assets/practice/words.json`, D-24) and its played list. */
+    val practice: PracticeDeck by lazy {
+        PracticeDeck(parsePracticePack(context.assets.open("practice/words.json").bufferedReader().use { it.readText() }), store)
+    }
+
+    /** Validated internet, for the practice Result's "A internet voltou". */
+    val connectivity = ConnectivityWatcher(context)
 
     /** The finished game handed from Game to Level up/Result (in memory; lost on process death → Home). */
     var lastResult: GameState? = null
