@@ -1,14 +1,1505 @@
 {
-  "version": 1,
-  "words": [
-    {"category": "Animal", "word": "VAGALUME", "difficulty": "easy", "hints": ["Aparece à noite", "É um inseto", "Pisca uma luz verde"]},
-    {"category": "Fruta", "word": "JABUTICABA", "difficulty": "easy", "hints": ["Fruta bem brasileira", "É roxa quase preta", "Nasce grudada no tronco"]},
-    {"category": "Objeto", "word": "BALDE", "difficulty": "easy", "hints": ["Tem uma alça", "Usado na limpeza", "Carrega água"]},
-    {"category": "Profissão", "word": "MERGULHADOR", "difficulty": "medium", "hints": ["Usa roupa especial", "Precisa de oxigênio", "Trabalha debaixo d'água"]},
-    {"category": "Lugar", "word": "FAROL", "difficulty": "medium", "hints": ["Fica perto do mar", "É uma torre alta", "Sua luz guia os navios"]},
-    {"category": "Comida", "word": "PÉ DE MOLEQUE", "difficulty": "medium", "hints": ["Doce de festa junina", "Leva rapadura", "Tem amendoim"]},
-    {"category": "Animal", "word": "BEIJA-FLOR", "difficulty": "hard", "hints": ["Ave muito pequena", "Bate as asas muito rápido", "Bebe o néctar das flores"]},
-    {"category": "Instrumento", "word": "ZABUMBA", "difficulty": "hard", "hints": ["É um tambor grande", "Toca no forró", "Fica pendurado no ombro"]},
-    {"category": "Objeto", "word": "BÚSSOLA", "difficulty": "hard", "hints": ["Cabe na mão", "Tem um ponteiro que gira", "Aponta para o norte"]}
-  ]
+ "version": 1,
+ "words": [
+  {
+   "category": "Animais",
+   "word": "RATO",
+   "difficulty": "easy",
+   "hints": [
+    "Bicho pequeno e rápido",
+    "Adora queijo nos desenhos",
+    "Roedor que foge do gato"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "SAPO",
+   "difficulty": "easy",
+   "hints": [
+    "Vive perto da água",
+    "Pula e coaxa",
+    "Anfíbio que vira príncipe no conto"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "PEIXE",
+   "difficulty": "easy",
+   "hints": [
+    "Vive debaixo d'água",
+    "Tem escamas e nadadeiras",
+    "Respira por guelras"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "OVELHA",
+   "difficulty": "easy",
+   "hints": [
+    "Animal da fazenda",
+    "Faz bé",
+    "Dá lã e vive em rebanho"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "CABRA",
+   "difficulty": "easy",
+   "hints": [
+    "Sobe morros com facilidade",
+    "Tem chifres e barbicha",
+    "Fêmea do bode"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "LOBO",
+   "difficulty": "medium",
+   "hints": [
+    "Caçador da floresta",
+    "Uiva para a lua",
+    "Vilão da Chapeuzinho Vermelho"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "POLVO",
+   "difficulty": "medium",
+   "hints": [
+    "Animal marinho",
+    "Solta tinta para fugir",
+    "Molusco de oito braços"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "URSO",
+   "difficulty": "medium",
+   "hints": [
+    "Mamífero da floresta",
+    "Adora mel",
+    "Hiberna no inverno; pode ser pardo"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "FLAMINGO",
+   "difficulty": "medium",
+   "hints": [
+    "Ave de pernas longas",
+    "Dorme apoiado numa perna só",
+    "Ave cor-de-rosa de lagoas"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "GOLFINHO",
+   "difficulty": "medium",
+   "hints": [
+    "Mamífero que vive no mar",
+    "Muito inteligente e brincalhão",
+    "Nada em grupo e salta das ondas"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "CAPIVARA",
+   "difficulty": "hard",
+   "hints": [
+    "Animal brasileiro",
+    "Vive à beira de rios e lagos",
+    "Maior roedor do mundo"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "TATU",
+   "difficulty": "hard",
+   "hints": [
+    "Animal de hábitos noturnos",
+    "Cava tocas no chão",
+    "Tem carapaça e vira bola"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "OURIÇO",
+   "difficulty": "hard",
+   "hints": [
+    "Bicho pequeno e noturno",
+    "Tem o corpo coberto de espinhos",
+    "Vira uma bola espinhosa se assustado"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "MORCEGO",
+   "difficulty": "hard",
+   "hints": [
+    "Sai à noite",
+    "Dorme de cabeça para baixo",
+    "Único mamífero que voa"
+   ]
+  },
+  {
+   "category": "Animais",
+   "word": "LHAMA",
+   "difficulty": "hard",
+   "hints": [
+    "Animal de pelo grosso",
+    "Cospe quando se irrita",
+    "Vive nos Andes, parente do camelo"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "ABACATE",
+   "difficulty": "easy",
+   "hints": [
+    "Fruta de casca verde",
+    "Tem um caroço enorme",
+    "Vira guacamole"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "COCO",
+   "difficulty": "easy",
+   "hints": [
+    "Nasce em palmeiras",
+    "Tem água dentro",
+    "Fruta de casca dura da praia"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "MELÃO",
+   "difficulty": "easy",
+   "hints": [
+    "Fruta redonda de verão",
+    "Grande, de polpa clara e sementes no meio",
+    "Servido em fatias com presunto"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "FIGO",
+   "difficulty": "easy",
+   "hints": [
+    "Fruta pequena e macia",
+    "Cheia de sementinhas por dentro",
+    "Fruta roxa de doce em calda"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "AMORA",
+   "difficulty": "easy",
+   "hints": [
+    "Fruta pequena de arbusto",
+    "Mancha a roupa de roxo",
+    "Lembra uma framboesa escura"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "ACEROLA",
+   "difficulty": "medium",
+   "hints": [
+    "Fruta vermelha pequena",
+    "Azedinha e boa para suco",
+    "Campeã em vitamina C"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "JACA",
+   "difficulty": "medium",
+   "hints": [
+    "Fruta pesada",
+    "Casca verde cheia de bicos",
+    "Gomos amarelos e cheiro forte"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "CAJU",
+   "difficulty": "medium",
+   "hints": [
+    "Fruta suculenta",
+    "Muito comum no Nordeste",
+    "A castanha fica pendurada por fora"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "TÂMARA",
+   "difficulty": "medium",
+   "hints": [
+    "Fruta doce e pequena",
+    "Cresce em palmeiras do deserto",
+    "Fruta marrom do Oriente Médio, vendida seca"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "GROSELHA",
+   "difficulty": "medium",
+   "hints": [
+    "Fruta pequena e azeda",
+    "Cresce em cachos",
+    "Vira xarope vermelho de bebida"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "PEQUI",
+   "difficulty": "hard",
+   "hints": [
+    "Fruta de cheiro forte",
+    "Fruta típica de Goiás",
+    "Vai no arroz goiano; tem espinhos no caroço"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "JAMBO",
+   "difficulty": "hard",
+   "hints": [
+    "Fruta tropical",
+    "Em forma de sino, casca vermelha",
+    "Fruta vermelha em forma de sino, polpa branca"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "BACURI",
+   "difficulty": "hard",
+   "hints": [
+    "Fruta do Norte",
+    "Fruta amazônica de casca grossa e amarela",
+    "Vira sorvete e doce famosos em Belém"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "BURITI",
+   "difficulty": "hard",
+   "hints": [
+    "Nasce numa palmeira",
+    "Fruto do Cerrado com casca de escamas",
+    "Palmeira das veredas, fruto alaranjado"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "CAJÁ",
+   "difficulty": "hard",
+   "hints": [
+    "Fruta pequena e azeda",
+    "Prima do umbu, amarela e cheirosa",
+    "Vira suco e sorvete no Nordeste"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "BIFE",
+   "difficulty": "easy",
+   "hints": [
+    "Vai no prato do almoço",
+    "Fatia de carne",
+    "Frito na frigideira com cebola"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "SALADA",
+   "difficulty": "easy",
+   "hints": [
+    "Prato leve",
+    "Leva folhas e tomate",
+    "Temperada com azeite e vinagre"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "BATATA",
+   "difficulty": "easy",
+   "hints": [
+    "Nasce debaixo da terra",
+    "Vira purê",
+    "Frita, acompanha o hambúrguer"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "SORVETE",
+   "difficulty": "easy",
+   "hints": [
+    "Sobremesa gelada",
+    "Vem em casquinha ou pote",
+    "Derrete no calor"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "BOLACHA",
+   "difficulty": "easy",
+   "hints": [
+    "Lanche crocante",
+    "Vem em pacote",
+    "Também chamada de biscoito"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "FAROFA",
+   "difficulty": "medium",
+   "hints": [
+    "Vai no prato do almoço de domingo",
+    "Feita com farinha torrada na manteiga",
+    "Acompanha o churrasco, com bacon e ovo"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "CANJA",
+   "difficulty": "medium",
+   "hints": [
+    "Prato quente",
+    "Servida a quem está doente",
+    "Sopa de galinha com arroz"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "PUDIM",
+   "difficulty": "medium",
+   "hints": [
+    "Sobremesa de geladeira",
+    "Tem calda de caramelo",
+    "Doce de leite condensado com calda"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "ESFIHA",
+   "difficulty": "medium",
+   "hints": [
+    "Salgado de lanchonete",
+    "Salgado de origem árabe",
+    "Massa assada com carne moída, aberta ou fechada"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "PANQUECA",
+   "difficulty": "medium",
+   "hints": [
+    "Prato de massa",
+    "Massa fina feita na frigideira",
+    "Recheada, enrolada e coberta de molho"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "TUTU",
+   "difficulty": "hard",
+   "hints": [
+    "Prato salgado e pastoso",
+    "Típico de Minas Gerais",
+    "Feijão engrossado com farinha"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "CARURU",
+   "difficulty": "hard",
+   "hints": [
+    "Prato baiano",
+    "Leva quiabo e camarão seco",
+    "Servido na festa de São Cosme"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "MUNGUNZÁ",
+   "difficulty": "hard",
+   "hints": [
+    "Doce de festa junina",
+    "Feito de milho branco cozido",
+    "Nome nordestino da canjica"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "SARAPATEL",
+   "difficulty": "hard",
+   "hints": [
+    "Prato forte do Nordeste",
+    "Feito com miúdos de porco",
+    "Leva sangue no molho"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "BOBÓ",
+   "difficulty": "hard",
+   "hints": [
+    "Prato cremoso",
+    "Creme de aipim com frutos do mar",
+    "Prato baiano com camarão e dendê"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "GARÇOM",
+   "difficulty": "easy",
+   "hints": [
+    "Trabalha em restaurante",
+    "Anota o pedido",
+    "Leva a comida até a mesa"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "PEDREIRO",
+   "difficulty": "easy",
+   "hints": [
+    "Trabalha em obra",
+    "Usa cimento e tijolo",
+    "Levanta as paredes da casa"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "PILOTO",
+   "difficulty": "easy",
+   "hints": [
+    "Trabalha nas alturas",
+    "Fica na cabine",
+    "Comanda o avião"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "BARBEIRO",
+   "difficulty": "easy",
+   "hints": [
+    "Atende numa cadeira giratória",
+    "Usa tesoura e navalha",
+    "Corta cabelo e apara bigodes"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "ATOR",
+   "difficulty": "easy",
+   "hints": [
+    "Trabalha no palco ou na tela",
+    "Decora falas",
+    "Interpreta personagens"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "FOTÓGRAFO",
+   "difficulty": "medium",
+   "hints": [
+    "Trabalha em eventos",
+    "Usa lentes e flash",
+    "Registra imagens profissionais"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "ESCRITOR",
+   "difficulty": "medium",
+   "hints": [
+    "Pode trabalhar de casa",
+    "Passa o dia criando histórias",
+    "Cria romances, contos e poemas"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "JARDINEIRO",
+   "difficulty": "medium",
+   "hints": [
+    "Trabalho que suja as mãos",
+    "Usa tesoura de poda",
+    "Cuida das plantas e da grama"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "PESCADOR",
+   "difficulty": "medium",
+   "hints": [
+    "Trabalha de madrugada",
+    "Passa horas no barco",
+    "Usa rede, vara e anzol"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "CIENTISTA",
+   "difficulty": "medium",
+   "hints": [
+    "Trabalha com perguntas",
+    "Faz experimentos",
+    "Pesquisa em laboratório"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "OURIVES",
+   "difficulty": "hard",
+   "hints": [
+    "Trabalho delicado com as mãos",
+    "Usa metais preciosos",
+    "Faz joias de ouro e prata"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "ALFAIATE",
+   "difficulty": "hard",
+   "hints": [
+    "Trabalha com agulha e linha",
+    "Tira as medidas do cliente",
+    "Faz ternos sob medida"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "CARTÓGRAFO",
+   "difficulty": "hard",
+   "hints": [
+    "Trabalha com escalas",
+    "Estuda territórios",
+    "Desenha mapas"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "APICULTOR",
+   "difficulty": "hard",
+   "hints": [
+    "Trabalha com roupa de proteção",
+    "Cuida de colmeias",
+    "Cria abelhas e colhe mel"
+   ]
+  },
+  {
+   "category": "Profissões",
+   "word": "VIDRACEIRO",
+   "difficulty": "hard",
+   "hints": [
+    "Trabalha em obras e reformas",
+    "Corta e instala painéis frágeis",
+    "Instala as placas transparentes das janelas"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "FACA",
+   "difficulty": "easy",
+   "hints": [
+    "Fica na gaveta da cozinha",
+    "Tem lâmina e cabo",
+    "Usada para cortar o bife"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "COLHER",
+   "difficulty": "easy",
+   "hints": [
+    "Talher",
+    "Usada para tomar sopa",
+    "Tem uma conchinha na ponta"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "PANELA",
+   "difficulty": "easy",
+   "hints": [
+    "Vai ao fogo",
+    "Tem tampa e cabo",
+    "Usada para cozinhar arroz e feijão"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "TESOURA",
+   "difficulty": "easy",
+   "hints": [
+    "Fica na gaveta",
+    "Tem duas lâminas",
+    "Usada para cortar papel"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "LÂMPADA",
+   "difficulty": "easy",
+   "hints": [
+    "Fica no teto",
+    "Precisa de energia",
+    "Ilumina o quarto à noite"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "VENTILADOR",
+   "difficulty": "medium",
+   "hints": [
+    "Aparelho da casa",
+    "Tem hélices",
+    "Refresca nos dias quentes"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "CHUVEIRO",
+   "difficulty": "medium",
+   "hints": [
+    "Usado todos os dias",
+    "Fica no banheiro e pode ser elétrico",
+    "Usado para tomar banho"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "RELÓGIO",
+   "difficulty": "medium",
+   "hints": [
+    "Objeto da sala",
+    "Tem ponteiros",
+    "Mostra as horas"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "BALDE",
+   "difficulty": "medium",
+   "hints": [
+    "Usado na faxina",
+    "Tem alça",
+    "Carrega água para lavar o chão"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "MICRO-ONDAS",
+   "difficulty": "medium",
+   "hints": [
+    "Fica na cozinha",
+    "Tem prato giratório",
+    "Esquenta comida em minutos"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "CASTIÇAL",
+   "difficulty": "hard",
+   "hints": [
+    "Peça decorativa da mesa",
+    "Usado em jantares à luz de velas",
+    "Suporte onde se encaixa a vela"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "FUNIL",
+   "difficulty": "hard",
+   "hints": [
+    "Usado na cozinha ou na garagem",
+    "Largo em cima e fino embaixo",
+    "Ajuda a pôr líquido na garrafa"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "RALADOR",
+   "difficulty": "hard",
+   "hints": [
+    "Utensílio de metal com furos",
+    "Furos com bordas cortantes",
+    "Usado no queijo e na cenoura"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "BIOMBO",
+   "difficulty": "hard",
+   "hints": [
+    "Móvel dobrável",
+    "Feito de painéis articulados",
+    "Divide o ambiente sem parede"
+   ]
+  },
+  {
+   "category": "Objetos da casa",
+   "word": "ALMOFARIZ",
+   "difficulty": "hard",
+   "hints": [
+    "Peça pesada de cozinha",
+    "Usado com um pilão",
+    "Tritura temperos e grãos"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "BOLICHE",
+   "difficulty": "easy",
+   "hints": [
+    "Jogado em pista",
+    "Usa uma bola pesada",
+    "Derruba dez pinos"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "FUTSAL",
+   "difficulty": "easy",
+   "hints": [
+    "Jogado em quadra",
+    "Tem cinco jogadores por time",
+    "Futebol de salão"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "CAMINHADA",
+   "difficulty": "easy",
+   "hints": [
+    "Exercício ao ar livre",
+    "Boa para o coração",
+    "Andar em ritmo acelerado"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "QUEIMADA",
+   "difficulty": "easy",
+   "hints": [
+    "Brincadeira de escola",
+    "Dois times tentam acertar o rival com a bola",
+    "Quem leva bolada sai do jogo"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "MARATONA",
+   "difficulty": "easy",
+   "hints": [
+    "Prova de resistência",
+    "Tem muitos quilômetros",
+    "Corrida de 42 km"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "PATINAÇÃO",
+   "difficulty": "medium",
+   "hints": [
+    "Exige equilíbrio",
+    "Pode ser no gelo",
+    "Deslizar sobre rodas ou lâminas"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "FRESCOBOL",
+   "difficulty": "medium",
+   "hints": [
+    "Jogado na praia",
+    "Usa raquetes de madeira",
+    "Dupla rebate a bola sem deixar cair"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "MERGULHO",
+   "difficulty": "medium",
+   "hints": [
+    "Feito no mar",
+    "Usa máscara e cilindro",
+    "Explorar debaixo d'água"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "SINUCA",
+   "difficulty": "medium",
+   "hints": [
+    "Jogo de mesa",
+    "Usa taco e bolas numeradas",
+    "Encaçapar as bolas"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "ESCALADA",
+   "difficulty": "medium",
+   "hints": [
+    "Exige força nos braços",
+    "Usa corda e mosquetão",
+    "Subir paredes de pedra"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "PENTATLO",
+   "difficulty": "hard",
+   "hints": [
+    "Prova olímpica",
+    "Combina várias modalidades",
+    "Tem esgrima, natação, hipismo, corrida e tiro"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "BOCHA",
+   "difficulty": "hard",
+   "hints": [
+    "Jogo de precisão",
+    "Usa bolas pesadas numa cancha",
+    "Chegar mais perto do bolim"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "ASA-DELTA",
+   "difficulty": "hard",
+   "hints": [
+    "Esporte de aventura",
+    "Começa saltando de uma rampa no alto",
+    "Planar pendurado num grande triângulo de tecido"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "SALTO COM VARA",
+   "difficulty": "hard",
+   "hints": [
+    "Prova de atletismo",
+    "O atleta corre e se lança",
+    "Passa por cima de um sarrafo alto"
+   ]
+  },
+  {
+   "category": "Esportes",
+   "word": "BIATLO",
+   "difficulty": "hard",
+   "hints": [
+    "Esporte de inverno",
+    "Mistura esqui e tiro",
+    "Atira entre voltas de esqui"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "PARAGUAI",
+   "difficulty": "easy",
+   "hints": [
+    "Vizinho do Brasil",
+    "Tem Ciudad del Este",
+    "Capital Assunção"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "COLÔMBIA",
+   "difficulty": "easy",
+   "hints": [
+    "País da América do Sul",
+    "Famoso pelo café",
+    "Capital Bogotá"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "CUBA",
+   "difficulty": "easy",
+   "hints": [
+    "Ilha do Caribe",
+    "Famosa por charutos",
+    "Capital Havana"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "BOLÍVIA",
+   "difficulty": "easy",
+   "hints": [
+    "Vizinho do Brasil",
+    "Tem o lago Titicaca",
+    "Sede do governo em La Paz"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "VENEZUELA",
+   "difficulty": "easy",
+   "hints": [
+    "Faz fronteira com Roraima",
+    "Rico em petróleo",
+    "Capital Caracas"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "TURQUIA",
+   "difficulty": "medium",
+   "hints": [
+    "Famosa por tapetes e bazares",
+    "Terra do kebab",
+    "Fica entre Europa e Ásia"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "IRLANDA",
+   "difficulty": "medium",
+   "hints": [
+    "Ilha da Europa",
+    "Símbolo é o trevo",
+    "Capital Dublin"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "SUÉCIA",
+   "difficulty": "medium",
+   "hints": [
+    "País da Europa",
+    "País nórdico, terra do Abba",
+    "Capital Estocolmo"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "HOLANDA",
+   "difficulty": "medium",
+   "hints": [
+    "País europeu e plano",
+    "Famosa por tulipas e moinhos",
+    "Capital Amsterdã"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "EQUADOR",
+   "difficulty": "medium",
+   "hints": [
+    "Fica na costa do Pacífico",
+    "Dono das ilhas Galápagos",
+    "Capital Quito"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "ETIÓPIA",
+   "difficulty": "hard",
+   "hints": [
+    "País africano",
+    "Berço do café",
+    "Capital Adis Abeba"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "MONGÓLIA",
+   "difficulty": "hard",
+   "hints": [
+    "Sem saída para o mar",
+    "Terra de Gengis Khan",
+    "Capital Ulan Bator"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "BUTÃO",
+   "difficulty": "hard",
+   "hints": [
+    "Reino de montanha",
+    "Pequeno país asiático entre gigantes",
+    "Fica entre China e Índia, mede a felicidade"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "ESLOVÊNIA",
+   "difficulty": "hard",
+   "hints": [
+    "País pequeno da Europa",
+    "Já fez parte da Iugoslávia",
+    "Capital Liubliana"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "MADAGASCAR",
+   "difficulty": "hard",
+   "hints": [
+    "Grande ilha",
+    "Terra dos lêmures",
+    "Fica no oceano Índico, perto da África"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "DENTE",
+   "difficulty": "easy",
+   "hints": [
+    "Fica na boca",
+    "Escovado todo dia",
+    "Usado para mastigar"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "BARRIGA",
+   "difficulty": "easy",
+   "hints": [
+    "Parte da frente do corpo",
+    "Ronca de fome",
+    "Onde fica o umbigo"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "CABELO",
+   "difficulty": "easy",
+   "hints": [
+    "Cresce sem parar",
+    "Pode ser liso ou cacheado",
+    "Cortado no salão"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "UNHA",
+   "difficulty": "easy",
+   "hints": [
+    "Fica na ponta",
+    "Pode ser pintada",
+    "Cortada com alicate"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "COSTAS",
+   "difficulty": "easy",
+   "hints": [
+    "Parte de trás do corpo",
+    "Dói depois de carregar peso",
+    "Onde fica a coluna"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "QUEIXO",
+   "difficulty": "medium",
+   "hints": [
+    "Parte do rosto",
+    "Fica abaixo da boca",
+    "Onde cresce a barba"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "BOCHECHA",
+   "difficulty": "medium",
+   "hints": [
+    "Parte do rosto",
+    "Fica vermelha de vergonha",
+    "Lado da face abaixo dos olhos"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "CALCANHAR",
+   "difficulty": "medium",
+   "hints": [
+    "Fica embaixo do corpo",
+    "Bate no chão primeiro ao andar",
+    "Parte de trás do pé"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "SOBRANCELHA",
+   "difficulty": "medium",
+   "hints": [
+    "Fica no rosto",
+    "Pode ser feita com pinça",
+    "Pelos acima dos olhos"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "PULSO",
+   "difficulty": "medium",
+   "hints": [
+    "Parte do braço",
+    "Onde se usa relógio",
+    "Liga a mão ao antebraço"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "BAÇO",
+   "difficulty": "hard",
+   "hints": [
+    "Órgão do abdômen",
+    "Fica do lado esquerdo",
+    "Filtra o sangue e ajuda a defesa"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "FÊMUR",
+   "difficulty": "hard",
+   "hints": [
+    "Fica na perna",
+    "Liga o quadril ao joelho",
+    "Maior osso do corpo"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "LARINGE",
+   "difficulty": "hard",
+   "hints": [
+    "Fica no pescoço",
+    "Tem as cordas vocais",
+    "Liga a faringe à traqueia"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "RÓTULA",
+   "difficulty": "hard",
+   "hints": [
+    "Pequeno osso",
+    "Fica na frente da perna",
+    "Osso que protege o joelho"
+   ]
+  },
+  {
+   "category": "Corpo humano",
+   "word": "APÊNDICE",
+   "difficulty": "hard",
+   "hints": [
+    "Fica na barriga",
+    "Pode inflamar e exigir cirurgia",
+    "Pequena bolsa presa ao intestino"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "VENTO",
+   "difficulty": "easy",
+   "hints": [
+    "Não dá para ver",
+    "Balança as árvores",
+    "Ar em movimento"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "AREIA",
+   "difficulty": "easy",
+   "hints": [
+    "Fica no chão",
+    "Grãos bem pequenos",
+    "Cobre a praia"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "PRAIA",
+   "difficulty": "easy",
+   "hints": [
+    "Lugar de férias",
+    "Tem guarda-sol",
+    "Onde a areia encontra o mar"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "FOLHA",
+   "difficulty": "easy",
+   "hints": [
+    "Fica no galho",
+    "Cai no outono",
+    "Parte verde da planta"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "LAGO",
+   "difficulty": "easy",
+   "hints": [
+    "Tem peixes",
+    "Água parada",
+    "Água doce cercada de terra"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "CACHOEIRA",
+   "difficulty": "medium",
+   "hints": [
+    "Lugar para se refrescar",
+    "Faz muito barulho",
+    "Água caindo de um penhasco"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "ILHA",
+   "difficulty": "medium",
+   "hints": [
+    "Lugar de férias",
+    "Chega-se de barco",
+    "Terra cercada de água por todos os lados"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "TERREMOTO",
+   "difficulty": "medium",
+   "hints": [
+    "Fenômeno perigoso",
+    "Medido na escala Richter",
+    "Faz prédios balançarem e caírem"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "GRANIZO",
+   "difficulty": "medium",
+   "hints": [
+    "Cai do céu",
+    "Pode amassar carros",
+    "Chuva de pedrinhas de gelo"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "ORVALHO",
+   "difficulty": "medium",
+   "hints": [
+    "Aparece de manhã",
+    "Gotas sobre a grama",
+    "Umidade que condensa à noite"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "TUNDRA",
+   "difficulty": "hard",
+   "hints": [
+    "Paisagem fria",
+    "Solo congelado o ano todo",
+    "Vegetação rasteira do Ártico"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "FIORDE",
+   "difficulty": "hard",
+   "hints": [
+    "Paisagem de água e rocha",
+    "Vale cavado por geleira",
+    "Braço de mar entre paredões, comum na Noruega"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "ATOL",
+   "difficulty": "hard",
+   "hints": [
+    "Fica no oceano",
+    "Ilha em forma de anel",
+    "Feito de corais em volta de uma lagoa"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "SAVANA",
+   "difficulty": "hard",
+   "hints": [
+    "Paisagem africana",
+    "Capim alto e poucas árvores",
+    "Onde vivem leões e girafas"
+   ]
+  },
+  {
+   "category": "Natureza",
+   "word": "MAREMOTO",
+   "difficulty": "hard",
+   "hints": [
+    "Fenômeno raro e perigoso",
+    "Causa ondas gigantes",
+    "Tremor do solo debaixo do oceano"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "TAMBORIM",
+   "difficulty": "easy",
+   "hints": [
+    "Instrumento de percussão",
+    "Pequeno e tocado com baqueta",
+    "Instrumento de mão das escolas de samba"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "SINO",
+   "difficulty": "easy",
+   "hints": [
+    "Fica na torre",
+    "Toca na igreja",
+    "Badala com o badalo"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "CORNETA",
+   "difficulty": "easy",
+   "hints": [
+    "Instrumento de sopro",
+    "Tocada no quartel",
+    "Acorda os soldados de manhã"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "SURDO",
+   "difficulty": "easy",
+   "hints": [
+    "Instrumento de percussão",
+    "Tambor grande de som grave",
+    "Marca o tempo na bateria da escola de samba"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "VIOLA",
+   "difficulty": "easy",
+   "hints": [
+    "Instrumento de cordas",
+    "Tem dez cordas em pares",
+    "Símbolo da música caipira"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "ZABUMBA",
+   "difficulty": "medium",
+   "hints": [
+    "Instrumento de percussão",
+    "Marca o ritmo do forró",
+    "Tambor grave do trio de forró"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "ÓRGÃO",
+   "difficulty": "medium",
+   "hints": [
+    "Instrumento grande",
+    "Tem tubos e teclas",
+    "Tocado em igrejas"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "TROMBONE",
+   "difficulty": "medium",
+   "hints": [
+    "Instrumento de sopro",
+    "Feito de metal",
+    "Tem uma vara que desliza"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "BANJO",
+   "difficulty": "medium",
+   "hints": [
+    "Instrumento de cordas",
+    "Tem corpo redondo como tambor",
+    "Típico do country americano"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "CASTANHOLAS",
+   "difficulty": "medium",
+   "hints": [
+    "Instrumento de percussão",
+    "Tocadas nos dedos",
+    "Típicas do flamenco espanhol"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "CÍTARA",
+   "difficulty": "hard",
+   "hints": [
+    "Instrumento antigo",
+    "Cordas esticadas numa caixa",
+    "Tocada no colo com os dedos"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "RABECA",
+   "difficulty": "hard",
+   "hints": [
+    "Instrumento de cordas",
+    "Tocada com arco",
+    "Violino popular do Nordeste"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "GONGO",
+   "difficulty": "hard",
+   "hints": [
+    "Instrumento de percussão",
+    "Disco de metal pendurado",
+    "Disco de bronze batido com uma maça"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "CRAVO",
+   "difficulty": "hard",
+   "hints": [
+    "Instrumento de teclas",
+    "Antepassado do piano",
+    "Belisca as cordas em vez de martelar"
+   ]
+  },
+  {
+   "category": "Instrumentos musicais",
+   "word": "BOMBARDINO",
+   "difficulty": "hard",
+   "hints": [
+    "Instrumento de sopro",
+    "Feito de metal",
+    "Parente pequeno da tuba"
+   ]
+  }
+ ]
 }

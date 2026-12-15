@@ -88,7 +88,7 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `request-monitor
   * [x] **Plan 2 — Nickname & rankings:** nickname dialog, Ranking Diário/Geral with the pinned own row, guest login dialog.
   * [x] **Plan 3 — Word of the day:** one shared word a day, double points, Home card, daily result.
 * [ ] **R3 — Offline practice:** practice mode without internet (no points).
-  * [x] Plan 1 — practice from the "Sem conexão" screen, bundled word pack, free hints, "A internet voltou" on the Result (version 0.4.0.1) — _full 150-word pack awaits the db (`F-008`)_
+  * [x] Plan 1 — practice from the "Sem conexão" screen, bundled word pack, free hints, "A internet voltou" on the Result with the db's 150-word pack (version 0.4.0.2)
 * [ ] **R4 — Engagement:** streak, weekly ranking, ads decision.
 * [ ] **R5 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks.
 

@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.4.0.2 · 2026-12-14 · code 6
+- Offline practice uses the db's pack (`F-008`/`B-007`): 150 words, 50 easy · 50 medium · 50 hard, the 10 categories of the online game, none of its words (replaces the temporary 9).
+
 ## 0.4.0.1 · 2026-12-14 · code 5
 - R3-01 offline practice: "Treinar sem internet" on the "Sem conexão" screen; words from a pack bundled in the app (never an online word, D-24), mixed difficulties, no repeat until the pack is played; the Game shows "Treino" and the "Treino · sem pontos" badge, hints are free ("Dica grátis", no dialog); a practice Result with errors and hints instead of points, "Próxima palavra" / "Sair do treino", and "A internet voltou" → "Jogar valendo pontos" when the connection is back. No server call while practicing. Temporary 9-word pack until `F-008`.
 
