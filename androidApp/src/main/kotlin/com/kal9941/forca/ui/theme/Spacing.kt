@@ -30,6 +30,7 @@ object DailyDims {
     val actionWidth = 132.dp
     val minHeight = 64.dp
     val icon = 28.dp
+    val streakIcon = 20.dp
     val dashOn = 6.dp
     val dashOff = 4.dp
 }

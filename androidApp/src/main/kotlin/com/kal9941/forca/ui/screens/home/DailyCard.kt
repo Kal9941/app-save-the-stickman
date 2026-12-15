@@ -38,6 +38,8 @@ import com.kal9941.forca.ui.theme.Buttons
 import com.kal9941.forca.ui.theme.DailyDims
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
+import com.kal9941.forca.shared.daily.Streak
+import com.kal9941.forca.ui.components.StreakLine
 
 /**
  * Word-of-the-day card on Home (R2 artboard 15, spec §14). The whole card is one clickable node carrying
@@ -54,12 +56,13 @@ fun DailyCard(
 ) {
     when (state) {
         DailyCardState.Locked -> LockedCard(onTap, modifier)
-        DailyCardState.Available -> HighlightCard(onTap, modifier, stringResource(R.string.daily_available_body)) {
+        is DailyCardState.Available -> HighlightCard(onTap, modifier, stringResource(R.string.daily_available_body), state.streak, showNext = true) {
             SecondaryButton(stringResource(R.string.daily_play), onTap, "home_button_daily", Modifier.width(DailyDims.actionWidth))
         }
         is DailyCardState.InProgress -> HighlightCard(
             onTap, modifier,
             pluralStringResource(R.plurals.daily_in_progress_body, state.errorsLeft, state.errorsLeft),
+            state.streak,
         ) {
             SecondaryButton(stringResource(R.string.daily_continue), onTap, "home_button_daily", Modifier.width(DailyDims.actionWidth))
         }
@@ -112,7 +115,14 @@ private fun LockedCard(onTap: () -> Unit, modifier: Modifier) {
 }
 
 @Composable
-private fun HighlightCard(onTap: () -> Unit, modifier: Modifier, body: String, action: @Composable () -> Unit) {
+private fun HighlightCard(
+    onTap: () -> Unit,
+    modifier: Modifier,
+    body: String,
+    streak: Streak?,
+    showNext: Boolean = false,
+    action: @Composable () -> Unit,
+) {
     Surface(
         onClick = onTap,
         shape = RoundedCornerShape(Buttons.cardRadius),
@@ -121,7 +131,10 @@ private fun HighlightCard(onTap: () -> Unit, modifier: Modifier, body: String, a
         modifier = modifier.fillMaxWidth().testTag("home_card_daily"),
     ) {
         CardRow {
-            Column(Modifier.weight(1f)) { Lines(stringResource(R.string.daily_title), body) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Lines(stringResource(R.string.daily_title), body)
+                StreakInfo(streak, showNext)
+            }
             action()
         }
     }
@@ -144,13 +157,31 @@ private fun DoneCard(state: DailyCardState.Done, onTap: () -> Unit, onNickname: 
                 "\n" + stringResource(R.string.daily_done_no_nickname)
             else -> stringResource(R.string.daily_done_body, state.word, state.points)
         }
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Lines(stringResource(R.string.daily_done_title), body)
+            if (state.won) StreakInfo(state.streak, showNext = false)
             // won without a nickname: not listed today until one is chosen (spec §6.4, R2-05 (7))
             if (state.won && state.position == null) {
                 SecondaryButton(stringResource(R.string.ranking_choose_nickname), onNickname, "home_button_daily_nickname")
             }
         }
+    }
+}
+
+/** R4-01 (artboard 29): the streak when the db reports one; the next bonus only before today's word is played. */
+@Composable
+private fun StreakInfo(streak: Streak?, showNext: Boolean) {
+    streak ?: return
+    StreakLine(streak.days, "home_text_daily_streak")
+    val milestone = streak.nextMilestone
+    val bonus = streak.nextBonus
+    if (showNext && milestone != null && bonus != null) {
+        Text(
+            stringResource(R.string.daily_streak_next, bonus, milestone),
+            style = MaterialTheme.typography.bodySmall,
+            color = ForcaThemeExt.colors.muted,
+            modifier = Modifier.testTag("home_text_daily_streak_next"),
+        )
     }
 }
 

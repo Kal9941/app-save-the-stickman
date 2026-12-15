@@ -57,5 +57,6 @@ class RankingLoader(private val source: RankingSource, private val session: susp
         MeView.NeedsNickname -> "no_nickname"
         MeView.NotScoredToday -> "not_scored"
         MeView.NotRanked -> "not_ranked"
+        MeView.NotScoredThisWeek -> "not_scored_week"
     }
 }

@@ -71,6 +71,12 @@ fun RankingScreen(
                     modifier = Modifier.testTag("ranking_tab_daily"),
                 )
                 Tab(
+                    selected = tab == RankingKind.Weekly,
+                    onClick = { onTab(RankingKind.Weekly) },
+                    text = { Text(stringResource(R.string.ranking_tab_weekly), style = MaterialTheme.typography.labelMedium) },
+                    modifier = Modifier.testTag("ranking_tab_weekly"),
+                )
+                Tab(
                     selected = tab == RankingKind.Overall,
                     onClick = { onTab(RankingKind.Overall) },
                     text = { Text(stringResource(R.string.ranking_tab_overall), style = MaterialTheme.typography.labelMedium) },
@@ -78,7 +84,13 @@ fun RankingScreen(
                 )
             }
             Text(
-                stringResource(if (tab == RankingKind.Daily) R.string.ranking_caption_daily else R.string.ranking_caption_overall),
+                stringResource(
+                    when (tab) {
+                        RankingKind.Daily -> R.string.ranking_caption_daily
+                        RankingKind.Weekly -> R.string.ranking_caption_weekly
+                        RankingKind.Overall -> R.string.ranking_caption_overall
+                    },
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = ForcaThemeExt.colors.muted,
                 modifier = Modifier.testTag("ranking_text_caption"),
@@ -88,7 +100,13 @@ fun RankingScreen(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     ready != null && ready.rows.isEmpty() -> Text(
-                        stringResource(if (tab == RankingKind.Daily) R.string.ranking_empty_daily else R.string.ranking_empty_overall),
+                        stringResource(
+                            when (tab) {
+                                RankingKind.Daily -> R.string.ranking_empty_daily
+                                RankingKind.Weekly -> R.string.ranking_empty_weekly
+                                RankingKind.Overall -> R.string.ranking_empty_overall
+                            },
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -175,6 +193,7 @@ private fun MeRow(me: MeView, tab: RankingKind, words: DetailWords, onChooseNick
         )
         MeView.NotScoredToday -> MeNote(stringResource(R.string.ranking_me_not_scored))
         MeView.NotRanked -> MeNote(stringResource(R.string.ranking_me_not_ranked))
+        MeView.NotScoredThisWeek -> MeNote(stringResource(R.string.ranking_me_not_scored_week))
         MeView.NeedsNickname -> MeNote(
             stringResource(if (tab == RankingKind.Daily) R.string.ranking_me_needs_nickname_daily else R.string.ranking_me_needs_nickname_overall),
         ) {

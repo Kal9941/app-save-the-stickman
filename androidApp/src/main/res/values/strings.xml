@@ -196,6 +196,16 @@
     <string name="offline_retry">Tentar de novo</string>
     <string name="offline_footer">No treino as palavras não valem pontos nem entram no ranking.</string>
     <string name="offline_practice">Treinar sem internet</string>
+    <plurals name="streak_days">
+        <item quantity="one">Sequência de %1$d dia</item>
+        <item quantity="other">Sequência de %1$d dias</item>
+    </plurals>
+    <string name="daily_streak_next">Acerte hoje e ganhe +%1$d no %2$dº dia.</string>
+    <string name="result_streak_next">Próximo bônus aos %2$d dias: +%1$d. Errar ou pular um dia zera a sequência.</string>
+    <string name="ranking_tab_weekly">Semanal</string>
+    <string name="ranking_empty_weekly">Ninguém pontuou nesta semana ainda.</string>
+    <string name="ranking_me_not_scored_week">Você ainda não pontuou nesta semana.</string>
+    <string name="ranking_caption_weekly">Pontos ganhos nesta semana, palavra do dia e bônus de sequência incluídos. Termina domingo às 23:59 e zera na segunda.</string>
     <string name="practice_title">Treino</string>
     <string name="practice_badge">Treino · sem pontos</string>
     <string name="practice_hint_button">Dica grátis</string>

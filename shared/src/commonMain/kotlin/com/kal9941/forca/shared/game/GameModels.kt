@@ -39,6 +39,9 @@ data class Breakdown(
     val total: Int,
     /** Daily games only (×2 from `game_rules`); [total] already includes it — the client never multiplies. */
     val dailyMultiplier: Int? = null,
+    /** Daily only (R4-01, `F-009`): won-daily streak after this game (0 when lost); [streakBonus] at a milestone, inside [total], outside ×2. */
+    val streakDays: Int? = null,
+    val streakBonus: Int? = null, // nullable: an explicit JSON null must parse (ConfigJson does not coerce)
 )
 
 /** Profile after the finishing call (and `get_game`); `leveledUp` only from the call that ended the game. */

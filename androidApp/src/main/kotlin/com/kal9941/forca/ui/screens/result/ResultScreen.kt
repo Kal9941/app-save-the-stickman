@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import com.kal9941.forca.shared.daily.DailyPlace
+import com.kal9941.forca.shared.daily.Streak
 import com.kal9941.forca.ui.components.DailyBadge
 import com.kal9941.forca.ui.components.PracticeBadge
 import com.kal9941.forca.ui.components.TextButtonStd
@@ -47,6 +48,8 @@ fun ResultScreen(
     onNext: () -> Unit,
     onHome: () -> Unit,
     place: DailyPlace? = null,
+    /** Daily won (R4 artboard 30): the next milestone line under the place card. */
+    streak: Streak? = null,
     onRanking: () -> Unit = {},
     onNickname: () -> Unit = {},
     /** Practice only (R3 artboard 28): validated internet is back, offer scored play. */
@@ -83,6 +86,7 @@ fun ResultScreen(
             }
             if (summary.won) WinCard(summary) else LoseCard(summary)
             if (summary.daily && place != null) PlaceCard(place, onNickname)
+            if (summary.daily && summary.won) StreakNext(streak)
             Spacer(Modifier.weight(1f))
             if (summary.daily) {
                 // one attempt per day: no "Próxima palavra"; the ranking of today is the next step (artboard 16)
@@ -97,6 +101,19 @@ fun ResultScreen(
             SecondaryButton(stringResource(R.string.back_to_home), onHome, "result_button_home")
         }
     }
+}
+
+/** "Próximo bônus aos M dias: +B…" (R4 artboard 30); nothing without a next milestone. */
+@Composable
+private fun StreakNext(streak: Streak?) {
+    val milestone = streak?.nextMilestone ?: return
+    val bonus = streak.nextBonus ?: return
+    Text(
+        stringResource(R.string.result_streak_next, bonus, milestone),
+        style = MaterialTheme.typography.bodySmall,
+        color = ForcaThemeExt.colors.muted,
+        modifier = Modifier.fillMaxWidth().testTag("result_text_streak_next"),
+    )
 }
 
 /** Practice result (R3 artboard 27): errors and hints instead of points. */
@@ -176,6 +193,15 @@ private fun WinCard(s: ResultSummary) {
                 stringResource(R.string.result_daily_multiplier),
                 stringResource(R.string.result_daily_multiplier_value, m),
                 "result_text_daily_multiplier",
+            )
+        }
+        // R4-01: milestone bonus, outside the ×2 and already in the total
+        val streakDays = s.streakDays
+        if (streakDays != null && s.streakBonus > 0) {
+            ScoreRow(
+                pluralStringResource(R.plurals.streak_days, streakDays, streakDays),
+                stringResource(R.string.value_plus, s.streakBonus),
+                "result_text_streak",
             )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

@@ -17,18 +17,27 @@ data class DailyStatus(
     val points: Int? = null,
     val position: Int? = null,
     val word: String? = null,
+    /** R4-01 (`F-009`): won-daily streak and the next milestone a win today would reach; computed by the db. */
+    val streak: Int? = null, // nullable: an explicit JSON null must parse
+    val nextMilestone: Int? = null,
+    val nextBonus: Int? = null,
 )
+
+/** The streak line of the daily card and Result; [nextMilestone]/[nextBonus] null when the db sends none. */
+data class Streak(val days: Int, val nextMilestone: Int?, val nextBonus: Int?)
+
+fun DailyStatus.streak(): Streak? = streak?.takeIf { it > 0 }?.let { Streak(it, nextMilestone, nextBonus) }
 
 /** What the Home word-of-the-day card shows (spec §5 artboard 15, §14). */
 sealed interface DailyCardState {
     /** Guest: tap opens the login dialog; `daily_status` is never called. */
     data object Locked : DailyCardState
-    data object Available : DailyCardState
+    data class Available(val streak: Streak? = null) : DailyCardState
 
     /** No daily word today and none left in the pool. */
     data object Unavailable : DailyCardState
-    data class InProgress(val errorsLeft: Int) : DailyCardState
-    data class Done(val won: Boolean, val word: String, val points: Int, val position: Int?) : DailyCardState
+    data class InProgress(val errorsLeft: Int, val streak: Streak? = null) : DailyCardState
+    data class Done(val won: Boolean, val word: String, val points: Int, val position: Int?, val streak: Streak? = null) : DailyCardState
 
     /** `daily_status` failed while the rest of Home loaded: the card offers a retry. */
     data object Failed : DailyCardState
@@ -39,9 +48,9 @@ sealed interface DailyCardState {
 
 /** Unknown states (a future db value) fall back to [DailyCardState.Unavailable]: nothing to tap. */
 fun DailyStatus.toCard(): DailyCardState = when (state) {
-    "available" -> DailyCardState.Available
-    "in_progress" -> DailyCardState.InProgress(errorsLeft ?: 0)
-    "done" -> DailyCardState.Done(won == true, word.orEmpty(), points ?: 0, position)
+    "available" -> DailyCardState.Available(streak())
+    "in_progress" -> DailyCardState.InProgress(errorsLeft ?: 0, streak())
+    "done" -> DailyCardState.Done(won == true, word.orEmpty(), points ?: 0, position, streak())
     else -> DailyCardState.Unavailable
 }
 
@@ -73,4 +82,14 @@ fun dailyPlace(status: DailyStatus?, game: GameState): DailyPlace? = when {
     status != null && status.state == "done" && (status.gameId == null || status.gameId == game.gameId) -> status.place()
     game.status == GameStatus.Lost -> DailyPlace.NotScored
     else -> null
+}
+
+/**
+ * The streak line under the daily Result (R4 artboard 30): only for a won [game] whose day is still today
+ * (`done` for this game); a lost game, a failed read or a read after 00:00 BRT shows none.
+ */
+fun dailyStreak(status: DailyStatus?, game: GameState): Streak? {
+    if (game.status != GameStatus.Won || status?.state != "done") return null
+    if (status.gameId != null && status.gameId != game.gameId) return null
+    return status.streak()
 }

@@ -4,9 +4,9 @@
 
 ## 1. Status
 - **Current release:** R2 accounts and rankings — **closed 2026-12-14, 4 of 4 items** (R2-01..R2-04, plans 1–3, all on `dev`, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R3-01 offline practice delivered (spec `2026-12-14-r3-offline-practice-design.md`, plan `2026-12-14-r3-plan-1-offline-practice.md`), app version **0.4.0.1**, committed `944b6fd` (2026-12-14). Pack: the db's 150 words (`F-008`/`B-007`, version 0.4.0.2). Suite: `T-010` open (R2-05). Flow exception in force (operator 2026-12-14): build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **8 screens · 239 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5) none · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010` open (R2-05) · `T-011` open (R3-01 offline practice, APK `T-011_20261214-2030.apk`).
+- **Resume here:** R3-01 offline practice delivered (`944b6fd`, pack `af82a9f`, version 0.4.0.2). R4-01 engagement: app side built in the working tree (version 0.5.0.1, uncommitted), awaits `F-009` (db) for the phone check; commit on the operator's approval (`[R-COMMITOK]`). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **8 screens · 252 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-009` open (streak, milestone bonus, weekly ranking) · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010` open (R2-05) · `T-011` open (R3-01 offline practice, APK `T-011_20261214-2030.apk`).
 - **Repository:** branch `master`, last commit `944b6fd`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -70,7 +70,7 @@
 - [x] Offline practice mode (`R3-01`) — 2026-12-14: plan 1 delivered (practice from Offline, bundled pack, free hints, practice Result, "A internet voltou"), version 0.4.0.1; 150-word pack adopted in 0.4.0.2 (`B-007`); see `LOGS.md` §2
 
 ### R4 — Engagement
-- [ ] Streak, weekly ranking, ads decision (`R4-01`)
+- [ ] Streak, weekly ranking, ads decision (`R4-01`) — 2026-12-14: spec `2026-12-14-r4-engagement-design.md`, plan `2026-12-14-r4-plan-1-engagement.md`; app side done (0.5.0.1, 252 tests), ads settled (D-12); awaits `F-009` (db) for the phone check and `T-NNN`
 
 ### R5 — Play Store launch (last release, D-33)
 - [ ] Production environment (`R5-01`) · Release build and signing (`R5-02`) · Play policy compliance (`R5-03`) · Store listing (`R5-04`) · Release tracks: internal → closed → production (`R5-05`)
@@ -106,7 +106,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-09 QA from day one: E2E via **Appium** in `appium-jogo-forca`; this repo owns testability (`AGENTS.md` `[R-SELECTOR]`).
 - D-10 Agent governance with **ACF**, DEV profile.
 - D-11 Database modeled in Supabase from R1 (operator's words); schema via **Supabase CLI migrations** and words via **versioned seed** in the repo (`supabase/migrations`, `supabase/seed.sql`, in `bd-jogo-forca` since D-30); new words = new migration; same content in `dev` and `prod`.
-- D-12 **No monetization** in R1–R3; revisit in R4.
+- D-12 **No monetization** in R1–R4 and **no ads at launch** (operator 2026-12-14, R4-01); revisit after launch with real players. R5-03 Data safety stays ad-free.
 
 **Game rules**
 - D-07 **5 wrong guesses**; the hangman starts whole and loses one part per error; gone on the 5th.

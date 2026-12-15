@@ -276,11 +276,13 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 null
             }
             val place = dailyVm?.place?.collectAsStateWithLifecycle()?.value
+            val streak = dailyVm?.streak?.collectAsStateWithLifecycle()?.value
             ResultScreen(
                 summary = resultSummary(game, levels),
                 onNext = { nav.navigate(GameRoute()) { popUpTo<ResultRoute> { inclusive = true }; launchSingleTop = true } },
                 onHome = { nav.navigate(HomeRoute) { popUpTo<HomeRoute> { inclusive = true } } },
                 place = place,
+                streak = streak,
                 // Result leaves the stack: back from Ranking goes Home, as from the Result itself
                 onRanking = { nav.navigate(RankingRoute(RankingKind.Daily.arg)) { popUpTo<HomeRoute>(); launchSingleTop = true } },
                 onNickname = { dailyVm?.nickname?.open(null) },

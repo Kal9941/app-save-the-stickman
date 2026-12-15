@@ -2,7 +2,8 @@ package com.kal9941.forca.shared.ranking
 
 import kotlinx.serialization.Serializable
 
-enum class RankingKind(val arg: String) { Daily("daily"), Overall("overall") }
+/** Tabs in display order (R4: Diário · Semanal · Geral). */
+enum class RankingKind(val arg: String) { Daily("daily"), Weekly("weekly"), Overall("overall") }
 
 /**
  * One `get_ranking` row (`B-006`): daily `{position, nickname, errors, hints, finishedAt}`, overall

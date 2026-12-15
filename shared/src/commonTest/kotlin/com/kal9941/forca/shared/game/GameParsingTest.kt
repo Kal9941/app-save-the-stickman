@@ -12,6 +12,22 @@ class GameParsingTest {
     private fun parse(json: String) = ConfigJson.decodeFromString(GameState.serializer(), json)
 
     @Test
+    fun breakdownParsesStreakBonus() {
+        val withStreak = parse(GameFixtures.dailyWon.replace("\"dailyMultiplier\":2,", "\"dailyMultiplier\":2,\"streakDays\":7,\"streakBonus\":25,"))
+        assertEquals(7, withStreak.breakdown?.streakDays)
+        assertEquals(25, withStreak.breakdown?.streakBonus)
+        val without = parse(GameFixtures.dailyWon)
+        assertNull(without.breakdown?.streakDays)
+        assertNull(without.breakdown?.streakBonus)
+    }
+
+    @Test
+    fun explicitNullStreakBonusParses() {
+        val g = parse(GameFixtures.dailyWon.replace("\"dailyMultiplier\":2,", "\"dailyMultiplier\":2,\"streakDays\":null,\"streakBonus\":null,"))
+        assertEquals(0, resultSummary(g, emptyList()).streakBonus)
+    }
+
+    @Test
     fun inProgressHasNoWordNorScore() {
         val g = parse(GameFixtures.inProgress())
         assertNull(g.word); assertNull(g.breakdown); assertNull(g.profile)

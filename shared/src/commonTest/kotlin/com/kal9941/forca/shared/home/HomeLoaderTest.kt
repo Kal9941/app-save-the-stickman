@@ -200,7 +200,7 @@ class HomeLoaderTest {
         val sources = Sources(guest = false, profile = { delay(100); Profile(140, 2) }, daily = { delay(100); DailyStatus("available") })
         val loader = HomeLoader(sources)
         loader.load()
-        assertEquals(DailyCardState.Available, (loader.state.value as HomeState.Ready).daily)
+        assertEquals(DailyCardState.Available(), (loader.state.value as HomeState.Ready).daily)
         assertEquals(100, currentTime)
     }
 
@@ -213,7 +213,7 @@ class HomeLoaderTest {
         launch { loader.refreshDaily() }
         advanceUntilIdle()
         assertEquals(2, sources.dailyCalls)
-        assertEquals(DailyCardState.Available, (loader.state.value as HomeState.Ready).daily)
+        assertEquals(DailyCardState.Available(), (loader.state.value as HomeState.Ready).daily)
     }
 
     @Test // R2-05 (3): a card read for the previous account never lands on the new one
@@ -252,7 +252,7 @@ class HomeLoaderTest {
         loader.retryDaily() // second tap while loading: nothing
         gate.complete(Unit)
         advanceUntilIdle()
-        assertEquals(DailyCardState.Available, (loader.state.value as HomeState.Ready).daily)
+        assertEquals(DailyCardState.Available(), (loader.state.value as HomeState.Ready).daily)
         assertEquals(2, sources.dailyCalls)
     }
 }

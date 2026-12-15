@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.5.0.1 · 2026-12-14 · code 7
+- R4-01 engagement, app side: "Sequência de N dias" (flame) on the word-of-the-day card with "Acerte hoje e ganhe +B no Mº dia."; daily Result row "Sequência de N dias +B" at a milestone and the next-milestone line; Ranking tab "Semanal" between Diário and Geral. Numbers come from the db (`F-009`); until it lands the Semanal tab shows the load error (`get_ranking` rejects `weekly` with `JF016`), so this build is not handed off before the db's `B-NNN`. No ads at launch (D-12).
+
 ## 0.4.0.2 · 2026-12-14 · code 6
 - Offline practice uses the db's pack (`F-008`/`B-007`): 150 words, 50 easy · 50 medium · 50 hard, the 10 categories of the online game, none of its words (replaces the temporary 9).
 

@@ -15,6 +15,22 @@ class ResultRowsTest {
     private val levels = ConfigFixtures.config.levels
 
     @Test
+    fun dailyMilestoneSummary() {
+        val json = GameFixtures.dailyWon.replace("\"dailyMultiplier\":2,\"total\":52", "\"dailyMultiplier\":2,\"streakDays\":7,\"streakBonus\":25,\"total\":77")
+        val s = resultSummary(state(json), levels)
+        assertEquals(7, s.streakDays)
+        assertEquals(25, s.streakBonus)
+        assertEquals(77, s.total)
+    }
+
+    @Test
+    fun lostDailyHasNoBonus() {
+        val s = resultSummary(state(GameFixtures.dailyLost), levels)
+        assertEquals(0, s.streakBonus)
+        assertNull(s.streakDays)
+    }
+
+    @Test
     fun practiceSummaryHasNoPoints() {
         val word = PracticeWord("Animal", "GATO", Difficulty.Easy, listOf("a", "b", "c"))
         val won = "ZGATO".fold(PracticeGame(1, word).hint()) { g, c -> g.guess(c) }.toState()

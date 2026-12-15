@@ -18,7 +18,7 @@ class DailyTapTest {
 
     @Test
     fun playableStatesOpenTheDailyGame() {
-        assertEquals(DailyTap.Play, dailyTap(signed(DailyCardState.Available)))
+        assertEquals(DailyTap.Play, dailyTap(signed(DailyCardState.Available())))
         assertEquals(DailyTap.Play, dailyTap(signed(DailyCardState.InProgress(3))))
         // done: start_daily returns the finished game, which opens its result (Review Focus 2)
         assertEquals(DailyTap.Play, dailyTap(signed(DailyCardState.Done(true, "LIMÃO", 52, 3))))

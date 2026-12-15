@@ -8,6 +8,21 @@ class RankingViewTest {
     private fun daily(pos: Int, e: Int, h: Int, at: String = "2026-12-14T1$pos:00:00Z") = RankingEntry(pos, "p$pos", e, h, at)
 
     @Test
+    fun weeklyKindArg() {
+        assertEquals("weekly", RankingKind.Weekly.arg)
+        assertEquals(listOf(RankingKind.Daily, RankingKind.Weekly, RankingKind.Overall), RankingKind.entries)
+    }
+
+    @Test
+    fun weeklyViewLikeOverall() {
+        val rows = listOf(RankingEntry(1, "tavo", totalPoints = 612), RankingEntry(2, "lia", totalPoints = 575))
+        val view = rankingView(RankingKind.Weekly, Ranking(rows, RankingEntry(null, "kal_9", totalPoints = 0)))
+        assertEquals(listOf(612, 575), view.rows.map { it.points })
+        assertNull(view.rows[0].time)
+        assertEquals(MeView.NotScoredThisWeek, view.me)
+    }
+
+    @Test
     fun brtTimeIsUtcMinusThree() {
         assertEquals("07:12", brtTime("2026-12-14T10:12:00Z"))
         assertEquals("21:05", brtTime("2026-12-15T00:05:30.123+00:00"))
