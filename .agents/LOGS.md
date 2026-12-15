@@ -6,7 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
-- 2026-12-14 (App) · R4-01 app side · `F-009` · built against fixtures: `Streak` from `daily_status`, `breakdown.streakDays/streakBonus`, `dailyStreak`, `RankingKind.Weekly`, `StreakLine`; Home card streak, daily Result bonus row + next milestone, Ranking "Semanal"; version 0.5.0.1, 252 tests (final review: weekly own row "Você ainda não pontuou nesta semana", null-safe streak fields). D-12: no ads at launch. Awaits the db's `B-NNN` for the phone check.
+- 2026-12-14 (App) · R4-01 app side (`5c27609`) · `F-009` · built against fixtures: `Streak` from `daily_status`, `breakdown.streakDays/streakBonus`, `dailyStreak`, `RankingKind.Weekly`, `StreakLine`; Home card streak, daily Result bonus row + next milestone, Ranking "Semanal"; version 0.5.0.1, 252 tests (final review: weekly own row "Você ainda não pontuou nesta semana", null-safe streak fields). D-12: no ads at launch. Awaits the db's `B-NNN` for the phone check.
 - 2026-12-14 (App) · `Q-002` (suite) · — · done: inventory §10.9 says the row `settings_row_dark` carries the dark state; suite acknowledged. Archived 2026-12-14.
 - 2026-12-14 (App) · `B-006` (db) · — · done: R2 contract (`has_open_game`, nickname, rankings, word of the day, `JF011`/`JF015`) adopted in R2 plans 1–3. Archived 2026-12-14.
 - 2026-12-14 (App) · R2-03 review fixes and hand-off · `T-009` · details below.

@@ -4,10 +4,10 @@
 
 ## 1. Status
 - **Current release:** R2 accounts and rankings — **closed 2026-12-14, 4 of 4 items** (R2-01..R2-04, plans 1–3, all on `dev`, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R3-01 offline practice delivered (`944b6fd`, pack `af82a9f`, version 0.4.0.2). R4-01 engagement: app side built in the working tree (version 0.5.0.1, uncommitted), awaits `F-009` (db) for the phone check; commit on the operator's approval (`[R-COMMITOK]`). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** R3-01 offline practice delivered (`944b6fd`, pack `af82a9f`, version 0.4.0.2). R4-01 engagement: app side committed `5c27609` (version 0.5.0.1); `F-009`/`B-008` live on `dev`; suite `T-013` open; phone check pending (device disconnected). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **8 screens · 252 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-009` open (streak, milestone bonus, weekly ranking) · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010` open (R2-05) · `T-011` open (R3-01 offline practice, APK `T-011_20261214-2030.apk`).
-- **Repository:** branch `master`, last commit `944b6fd`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5) none · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010` open (R2-05) · `T-011` open (R3-01 offline practice, APK `T-011_20261214-2030.apk`).
+- **Repository:** branch `master`, last commit `5c27609`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
 
@@ -70,7 +70,7 @@
 - [x] Offline practice mode (`R3-01`) — 2026-12-14: plan 1 delivered (practice from Offline, bundled pack, free hints, practice Result, "A internet voltou"), version 0.4.0.1; 150-word pack adopted in 0.4.0.2 (`B-007`); see `LOGS.md` §2
 
 ### R4 — Engagement
-- [ ] Streak, weekly ranking, ads decision (`R4-01`) — 2026-12-14: spec `2026-12-14-r4-engagement-design.md`, plan `2026-12-14-r4-plan-1-engagement.md`; app side done (0.5.0.1, 252 tests), ads settled (D-12); awaits `F-009` (db) for the phone check and `T-NNN`
+- [ ] Streak, weekly ranking, ads decision (`R4-01`) — 2026-12-14: spec `2026-12-14-r4-engagement-design.md`, plan `2026-12-14-r4-plan-1-engagement.md`; app side done (0.5.0.1, 252 tests), ads settled (D-12); `F-009`/`B-008` done; `T-013` open; phone check pending
 
 ### R5 — Play Store launch (last release, D-33)
 - [ ] Production environment (`R5-01`) · Release build and signing (`R5-02`) · Play policy compliance (`R5-03`) · Store listing (`R5-04`) · Release tracks: internal → closed → production (`R5-05`)
@@ -84,6 +84,16 @@
 - **Type:** data (practice pack)
 - **Request:** adopt the offline practice pack `bd-jogo-forca/supabase/words/practice-words.json`: top-level `{ "version": 1, "words": [...] }`; each word `{category, word, difficulty, hints}` like `r1-words.json` (uppercase pt-BR with accents, spaces/hyphens allowed, exactly 3 hints vaguest → clearest). 150 words: the 10 R1 categories × 5 `easy`/5 `medium`/5 `hard`; no word of the online pool or the QA words. Copy it into the app's assets and reset the "already played" list when `version` changes; any later change ships with a higher `version`. Nothing changed in `dev`/`prod` tables or RPCs.
 - **Status:** done on 2026-12-14 — copied byte for byte to `androidApp/src/main/assets/practice/words.json` (`version` 1 kept: the only devices that played the temporary pack are test devices, at most 9 words skipped in their first round), disjoint check OK (150 vs 300 online), all 150 fold to A–Z (`PracticePackAssetTest`); version 0.4.0.2; suite `T-012` (APK `T-012_20261214-2133.apk`).
+- **Ack:** 2026-12-14
+- **ID:** `B-008`
+- **Date / origin:** 2026-12-14 · `bd-jogo-forca` `F-009` (your R4-01 engagement)
+- **Type:** contract (additive keys + new ranking kind)
+- **Request:** adopt the R4 contract, live on `dev` (`20261215020317_r4_streak_weekly.sql`; `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8):
+  - `GameState.breakdown` of a finished **daily** game gains `streakDays` (streak after this game, 0 when lost) and `streakBonus` (0 when no milestone); `total` = multiplied total + `streakBonus`. Stored per game: an old daily game keeps its own values. Normal games: no new keys.
+  - `daily_status()` gains `streak` (current streak: today's finished game decides, else yesterday's won one keeps it alive, else 0), `nextMilestone` and `nextBonus` (first milestone at or above `streak + 1`; e.g. streak 6 not played → 7 / 25; after today's win at 7 → 15 / 50), in every state.
+  - `get_ranking('weekly', p_limit)`: points of games finished since Monday 00:00 BRT (all kinds), nickname-only; row and `me` `{position, nickname, totalPoints}` like `overall` (`me.totalPoints` = the caller's weekly points); tie-break words solved in the week → account age. Unknown kinds still raise `JF016`.
+  - Milestones are server config (`streak_milestones` 3/7/15/30 → +10/+25/+50/+100, then +100 every 30 days): show what the RPCs return, do not hard-code them.
+- **Status:** done on 2026-12-14 — already adopted in `5c27609` (0.5.0.1): fields match (`nextMilestone` first milestone ≥ `streak + 1`, bonus inside `total`, weekly rows like overall), milestones not hard-coded; nullable parsing kept. Suite `T-013` (APK `T-013_20261214-2309.apk`); phone check pending (device disconnected).
 - **Ack:** 2026-12-14
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
