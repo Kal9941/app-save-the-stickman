@@ -3,7 +3,14 @@ package com.kal9941.forca.shared.ranking
 import kotlinx.serialization.Serializable
 
 /** Tabs in display order (R4: Diário · Semanal · Geral). */
-enum class RankingKind(val arg: String) { Daily("daily"), Weekly("weekly"), Overall("overall") }
+enum class RankingKind(val arg: String) {
+    Daily("daily"), Weekly("weekly"), Overall("overall");
+
+    companion object {
+        /** The tab a `RankingRoute(tab)` opens on; unknown or missing → Diário. */
+        fun fromArg(arg: String?): RankingKind = entries.firstOrNull { it.arg == arg } ?: Daily
+    }
+}
 
 /**
  * One `get_ranking` row (`B-006`): daily `{position, nickname, errors, hints, finishedAt}`, overall

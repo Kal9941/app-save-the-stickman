@@ -22,17 +22,22 @@ class PracticeDeck(private val pack: PracticePack, private val store: SettingsSt
     fun next(): PracticeWord {
         val all = pack.words.indices.toSet()
         val played = readPlayed().intersect(all)
-        val left = (all - played).ifEmpty { all }
+        // a new cycle never opens with the word that closed the last one (the played list keeps deal order)
+        val left = (all - played).ifEmpty { if (all.size > 1) all - readLast() else all }
         val pick = left.random(random)
-        val now = if (left.size == all.size && played.isNotEmpty()) setOf(pick) else played + pick
+        val now = if (played.size == all.size) setOf(pick) else played + pick
         store.putString(PRACTICE_PLAYED_KEY, "${pack.version}:" + now.joinToString(","))
         return pack.words[pick]
     }
 
-    private fun readPlayed(): Set<Int> {
-        val raw = store.getString(PRACTICE_PLAYED_KEY, null) ?: return emptySet()
+    private fun readLast(): Set<Int> = setOfNotNull(readOrder().lastOrNull())
+
+    private fun readPlayed(): Set<Int> = readOrder().toSet()
+
+    private fun readOrder(): List<Int> {
+        val raw = store.getString(PRACTICE_PLAYED_KEY, null) ?: return emptyList()
         val version = raw.substringBefore(':', "").toIntOrNull()
-        if (version != pack.version) return emptySet()
-        return raw.substringAfter(':').split(',').mapNotNull { it.toIntOrNull() }.toSet()
+        if (version != pack.version) return emptyList()
+        return raw.substringAfter(':').split(',').mapNotNull { it.toIntOrNull() }.filter { it in pack.words.indices }
     }
 }

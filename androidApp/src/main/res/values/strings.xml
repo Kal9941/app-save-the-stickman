@@ -215,8 +215,8 @@
     <string name="practice_note">Treino não vale pontos. Com internet, a próxima vale.</string>
     <string name="practice_exit">Sair do treino</string>
     <string name="practice_continue">Continuar treinando</string>
-    <string name="practice_online_title">A internet voltou</string>
-    <string name="practice_online_body">Agora as palavras valem pontos de novo.</string>
+    <string name="practice_online_title">Conexão disponível</string>
+    <string name="practice_online_body">Quer voltar a jogar valendo pontos?</string>
     <string name="practice_play_online">Jogar valendo pontos</string>
 
     <!-- Notices (docs/USER_MESSAGES.md) -->

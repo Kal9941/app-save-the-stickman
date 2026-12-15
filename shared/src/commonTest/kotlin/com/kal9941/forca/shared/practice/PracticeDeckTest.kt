@@ -5,6 +5,7 @@ import com.kal9941.forca.shared.settings.MemoryStore
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 class PracticeDeckTest {
     private fun pack(version: Int = 1) = PracticePack(
@@ -24,6 +25,15 @@ class PracticeDeckTest {
         val deck = PracticeDeck(pack(), store, Random(2))
         repeat(5) { deck.next() }
         assertEquals(1, store.strings[PRACTICE_PLAYED_KEY]!!.substringAfter(':').split(',').size)
+    }
+
+    @Test
+    fun newCycleNeverStartsWithTheLastWord() {
+        for (seed in 0 until 60) {
+            val deck = PracticeDeck(pack(), MemoryStore(), Random(seed))
+            val cycle = List(4) { deck.next().word }
+            assertNotEquals(cycle.last(), deck.next().word, "seed $seed")
+        }
     }
 
     @Test

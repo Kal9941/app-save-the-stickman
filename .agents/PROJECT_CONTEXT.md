@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 6 | app UI | Home, Points, Offline, Game, Result, Level up (R1 plans 1–2) |
-| Unit tests (`@Test`) | 252 | `shared/src/commonTest` 218 · `androidApp/src/test` 34 | static count (`[R-COUNT]`) |
-| **Total tests** | **252** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 255 | `shared/src/commonTest` 221 · `androidApp/src/test` 34 | static count (`[R-COUNT]`) |
+| **Total tests** | **255** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -210,7 +210,7 @@ app-jogo-forca/
 | `result_text_practice_errors` (+ `_label`) | text | "Erros" · "N de 5" |
 | `result_text_practice_hints` (+ `_label`) | text | "Dicas usadas" · "N" |
 | `result_text_practice_note` | text | "Treino não vale pontos. Com internet, a próxima vale." |
-| `result_card_online`, `result_text_online_title` | card / text | practice, only when validated internet is back at that moment: "A internet voltou" · "Agora as palavras valem pontos de novo." |
+| `result_card_online`, `result_text_online_title` | card / text | practice, only when validated internet is back at that moment: "Conexão disponível" · "Quer voltar a jogar valendo pontos?" |
 | `result_button_practice_next` | button | practice: "Próxima palavra" (offline) / "Continuar treinando" (online) → next practice word |
 | `result_button_practice_exit` | button | practice, offline: "Sair do treino" → Offline (system back too) |
 | `result_button_play_online` | button | practice, online: "Jogar valendo pontos" → normal Game; the practice leaves the back stack |

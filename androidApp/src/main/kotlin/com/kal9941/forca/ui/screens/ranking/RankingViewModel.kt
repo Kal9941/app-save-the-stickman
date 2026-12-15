@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** Ranking (R2 artboard 17/18): Diário/Geral tabs over [RankingLoader]; asks for a nickname once per visit. */
+/** Ranking (R2 artboard 17/18): Diário/Semanal/Geral tabs over [RankingLoader]; asks for a nickname once per visit. */
 class RankingViewModel(container: AppContainer, initial: RankingKind, private val saved: SavedStateHandle) : ViewModel() {
     private val loader = RankingLoader(container.rankings) {
         val s = container.session.ensure()

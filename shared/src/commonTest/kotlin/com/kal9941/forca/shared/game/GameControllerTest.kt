@@ -91,6 +91,18 @@ class GameControllerTest {
     }
 
     @Test
+    fun secondFreeHintWithinASecondIsIgnored() = runTest {
+        var now = 0L
+        val c = GameController(NoNetwork, practiceSource(), offline = true, clock = { now }).also { it.start() }
+        assertEquals(HintRequest.Free, c.requestHint()); c.confirmHint()
+        now = 400
+        assertEquals(HintRequest.Refused, c.requestHint()) // an accidental double tap
+        now = 1_100
+        assertEquals(HintRequest.Free, c.requestHint()); c.confirmHint()
+        assertEquals(listOf("a", "b"), c.state.value.game?.hintsShown)
+    }
+
+    @Test
     fun paidHintStillAsks() = runTest {
         val c = started(FakeGames(inProgress))
         assertEquals(HintRequest.Ask, c.requestHint())

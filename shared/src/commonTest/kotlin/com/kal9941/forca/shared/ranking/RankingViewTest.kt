@@ -14,6 +14,14 @@ class RankingViewTest {
     }
 
     @Test
+    fun routeArgOpensItsTab() {
+        assertEquals(RankingKind.Weekly, RankingKind.fromArg("weekly"))
+        assertEquals(RankingKind.Overall, RankingKind.fromArg("overall"))
+        assertEquals(RankingKind.Daily, RankingKind.fromArg(null))
+        assertEquals(RankingKind.Daily, RankingKind.fromArg("monthly"))
+    }
+
+    @Test
     fun weeklyViewLikeOverall() {
         val rows = listOf(RankingEntry(1, "tavo", totalPoints = 612), RankingEntry(2, "lia", totalPoints = 575))
         val view = rankingView(RankingKind.Weekly, Ranking(rows, RankingEntry(null, "kal_9", totalPoints = 0)))

@@ -205,7 +205,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             NicknameDialogHost(vm.nickname, notices)
         }
         composable<RankingRoute> { entry ->
-            val initial = if (entry.toRoute<RankingRoute>().tab == RankingKind.Overall.arg) RankingKind.Overall else RankingKind.Daily
+            val initial = RankingKind.fromArg(entry.toRoute<RankingRoute>().tab)
             val vm: RankingViewModel = viewModel(factory = viewModelFactory { initializer { RankingViewModel(container, initial, createSavedStateHandle()) } })
             val state by vm.state.collectAsStateWithLifecycle()
             val tab by vm.tab.collectAsStateWithLifecycle()

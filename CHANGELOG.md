@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.5.1.1 · 2026-12-15 · code 8
+- Deferred review minors: Ranking opened with `tab=weekly` lands on Semanal; a new practice cycle never starts with the word that closed the last one; a second free hint within 1 s is ignored (accidental double tap); practice Result card "Conexão disponível · Quer voltar a jogar valendo pontos?" (was "A internet voltou", wrong when only the server was down).
+
 ## 0.5.0.1 · 2026-12-14 · code 7
 - R4-01 engagement, app side: "Sequência de N dias" (flame) on the word-of-the-day card with "Acerte hoje e ganhe +B no Mº dia."; daily Result row "Sequência de N dias +B" at a milestone and the next-milestone line; Ranking tab "Semanal" between Diário and Geral. Numbers come from the db (`F-009`); until it lands the Semanal tab shows the load error (`get_ranking` rejects `weekly` with `JF016`), so this build is not handed off before the db's `B-NNN`. No ads at launch (D-12).
 

@@ -1,5 +1,6 @@
 package com.kal9941.forca.shared.game
 
+import kotlin.time.TimeSource
 import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.home.AppSources
@@ -51,13 +52,20 @@ sealed interface GameEvent {
  */
 private val RESTART = setOf(GameError.NotAuthenticated, GameError.NotFound)
 
+private const val FREE_HINT_GUARD_MS = 1_000L
+private val EPOCH = TimeSource.Monotonic.markNow()
+
 class GameController(
     private val sources: AppSources,
     private val games: GameSource,
     private val retryDelayMs: Long = 300,
     /** Offline practice (R3-01): start without session or profile; nothing here reaches the network. */
     private val offline: Boolean = false,
+    /** Monotonic millis; only the free-hint double-tap guard reads it. */
+    private val clock: () -> Long = { EPOCH.elapsedNow().inWholeMilliseconds },
 ) {
+    private var lastFreeHintAt: Long? = null
+
     private val _state = MutableStateFlow(GameViewState())
     val state: StateFlow<GameViewState> = _state.asStateFlow()
 
@@ -113,8 +121,16 @@ class GameController(
         if (game.finished || view.expired || game.hintsAvailable <= 0 || view.pendingLetter != null || view.pendingHint) {
             return HintRequest.Refused
         }
+        if (game.hintCost > 0) {
+            _state.value = view.copy(hintDialog = true)
+            return HintRequest.Ask
+        }
+        // a free hint has no dialog to absorb an accidental double tap: ignore taps for a second after one
+        val now = clock()
+        lastFreeHintAt?.let { if (now - it < FREE_HINT_GUARD_MS) return HintRequest.Refused }
+        lastFreeHintAt = now
         _state.value = view.copy(hintDialog = true)
-        return if (game.hintCost > 0) HintRequest.Ask else HintRequest.Free
+        return HintRequest.Free
     }
 
     fun dismissHint() = _state.update { it.copy(hintDialog = false) }
