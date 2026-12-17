@@ -1,6 +1,6 @@
 # ROADMAP.md — Status, Release Plan, Backlog and Queues · app-jogo-forca
 
-> **Updated:** 2026-12-14 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-17 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
 - **Current release:** R4 engagement — **closed 2026-12-15, 1 of 1** (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
@@ -23,6 +23,7 @@
 | R5-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
 | R5-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR + en-US text | §8 |
 | R5-05 | Release tracks | Internal → closed testing (Play's tester rule) → production | §8 |
+| R5-06 | Minimum app version | Forced-update gate before the first production upload (D-37) | §8 |
 
 ---
 
@@ -69,10 +70,10 @@
 - [x] Offline practice mode (`R3-01`) — 2026-12-14: plan 1 delivered (practice from Offline, bundled pack, free hints, practice Result, "A internet voltou"), version 0.4.0.1; 150-word pack adopted in 0.4.0.2 (`B-007`); see `LOGS.md` §2
 
 ### R4 — Engagement
-- [x] Streak, weekly ranking, ads decision (`R4-01`) — 2026-12-15: app `5c27609` (0.5.0.1) + db `F-009`/`B-008`; ads: none at launch (D-12); phone and suite `T-013` (partial: milestone row waits for `S-003`); see `LOGS.md` §2
+- [x] Streak, weekly ranking, ads decision (`R4-01`) — 2026-12-15: app `5c27609` (0.5.0.1) + db `F-009`/`B-008`; ads: none at launch (D-12); phone and suite `T-013` (passed 2026-12-15); see `LOGS.md` §2
 
 ### R5 — Play Store launch (last release, D-33)
-- [ ] Production environment (`R5-01`) · Release build and signing (`R5-02`) · Play policy compliance (`R5-03`) · Store listing (`R5-04`) · Release tracks: internal → closed → production (`R5-05`)
+- [ ] Production environment (`R5-01`) · Release build and signing (`R5-02`) · Play policy compliance (`R5-03`) · Store listing (`R5-04`) · Release tracks: internal → closed → production (`R5-05`) · Minimum app version (`R5-06`, D-37)
 
 ## 6. Queue of requests from the database (`bd-jogo-forca`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
@@ -151,6 +152,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-34 **Google account already in use** (operator, 2026-12-13): when a guest with progress signs in with a Google account that already has progress, the app warns "Essa conta já tem progresso. Entrar nela descarta o progresso deste convidado (N pts)" with Entrar/Cancelar; no merge of points (no farming through guests).
 - D-35 **Daily ranking order** (operator, 2026-12-13, closes Q-02): solved the word of the day → fewer errors → fewer hints → earlier finish.
 - D-36 **QA login for the suite** (operator, 2026-12-13, accepts P-06): `dev` flavor only, intent extras `qa_email` / `qa_password` replace the guest session with an email/password sign-in (ignored in `prod`); first deliverable of R2-01, with `T-NNN` + APK (unblocks `Q-001` scenarios).
+- D-37 **Minimum app version** (operator, 2026-12-17): the first production build already ships a forced-update gate (`R5-06`), so a contract break that cannot stay compatible can block old installs; without it no installed version can be made to update.
+- D-38 **Backward-compatible `prod` contract** (operator, 2026-12-17): from the first production upload on, RPC/table changes on `prod` are additive only (new optional params, new fields, new RPCs); rename/remove only after a transition in which every supported app version no longer uses it, or behind the D-37 gate. Users keep old versions installed. Sent to the db with the `R5-01` `F-NNN`.
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.
@@ -166,6 +169,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 
 #### R5-01 Production environment
 - Last release (D-33); starts only when R2–R4 are done. `F-NNN` to `bd-jogo-forca`: create `prod` (sa-east-1), apply every migration and the word seed, anonymous sign-ins on, `enable_manual_linking` as in `dev` (R2-01).
+- The same `F-NNN` carries D-38 (additive-only `prod` contract) so the db records it as its own rule for `prod` migrations.
 - Google OAuth client for the **Play app signing** certificate SHA-1 (not only the upload key); `forca.prod.*` values in git-ignored properties (operator); smoke run of the `prod` flavor on the phone.
 
 #### R5-02 Release build and signing
@@ -182,3 +186,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R5-05 Release tracks
 - Internal testing (operator + agent devices) → closed testing → production. A new personal developer account must run a closed test with a minimum number of testers for a minimum period before production access: check the current numbers in the Play Console at R5 time (no fixed value recorded here).
 - Each upload: `T-NNN` + APK for the suite on the release candidate (`[R-APKUPDATE]`); `prod` crash/ANR review in Play Console before widening the rollout.
+
+#### R5-06 Minimum app version
+- D-37: the first production build already carries a forced-update gate; added later it would not reach the versions already installed.
+- Mechanism decided at the R5 spec (`P0-03`): Play In-App Updates API (immediate flow, Play-installed builds only) and/or a minimum `versionCode` the app reads at start from the db (needs an `F-NNN`, `[R-DBREQ]`, opened when chosen). Below the minimum: a blocking screen "Atualize o app" with the Play link.
+- Pairs with D-38: the gate is the exit when a `prod` contract change cannot stay backward compatible.
