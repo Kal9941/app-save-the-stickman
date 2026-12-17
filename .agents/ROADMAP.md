@@ -4,9 +4,9 @@
 
 ## 1. Status
 - **Current release:** R5 improvements — **0 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R5 plan 1 (`docs/superpowers/plans/2026-12-17-r5-plan-1-nickname-filter.md`): `F-010` open in the db; when done → `T-015` to the suite. Then R5-02 (mockups first), R5-03 (operator configures SMTP first), then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** R5 plan 1: `F-010` done on `dev` 2026-12-17, `T-015` open on the suite (R5-01 closes when it passes). R5-02: mockups 32–34 (canvas page "R5 · melhorias") approved 2026-12-17, plan next, R5-03 (operator configures SMTP first), then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **8 screens · 255 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` open (R5-01 nickname filter) · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010`–`T-012` passed, `T-013` passed 2026-12-15 (final Ack 2026-12-17); all acked · `T-014` passed (acked).
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `T-NNN` (suite §6): `T-015` open (R5-01 filter, no APK) · `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010`–`T-012` passed, `T-013` passed 2026-12-15 (final Ack 2026-12-17); all acked · `T-014` passed (acked).
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---

@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-17 (App) · `F-010` (db) · R5-01 · done on `dev` (`20261217225319_f010_nickname_filter.sql`, 269/269 pgTAP): leetspeak map, repeated letters as patterns, bigger list with `whole_only` short terms; contract unchanged (`JF014`), no app change; known false hit kept: `aviador`. Suite `T-015` opened (no APK).
 - 2026-12-15 (App) · deferred review minors (version 0.5.1.1, 255 tests): Ranking route `tab=weekly` → Semanal (`RankingKind.fromArg`); a new practice cycle never opens with the last word; second free hint within 1 s ignored; practice Result card "Conexão disponível". Process death on the practice Result left as is (ends on Home/Offline, the right place). Validated by the suite 2026-12-15 (`T-014` passed: 7.1–7.7, 5.x, 6.x).
 - 2026-12-14 (App) · `Q-002` (suite) · — · done: inventory §10.9 says the row `settings_row_dark` carries the dark state; suite acknowledged. Archived 2026-12-14.
 - 2026-12-14 (App) · `B-006` (db) · — · done: R2 contract (`has_open_game`, nickname, rankings, word of the day, `JF011`/`JF015`) adopted in R2 plans 1–3. Archived 2026-12-14.
