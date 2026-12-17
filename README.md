@@ -82,7 +82,7 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `request-monitor
 * [x] **R1 — Core:** three plans, each one shippable and testable on its own.
   * [x] **Plan 1 — Foundation & Home:** KMP + Compose project, `dev`/`prod` flavors, notebook theme, guest session, Home with real level and points, Points screen with solved words, Offline screen. *Validated on a phone against `dev`.*
   * [x] **Plan 2 — Game:** game repository over the database RPCs, A–Z keyboard with accents, paid hints, win/lose with points breakdown, level-up feedback, resume. *Validated on a phone against `dev`: win, loss, hint, resume.*
-  * [x] **Plan 3 — Appium contract:** selector inventory guarded by a unit test, APK publish script, first test request (guest scenarios) + APK. *Suite result pending; win, level-up and accent scenarios wait for the R2 test login.*
+  * [x] **Plan 3 — Appium contract:** selector inventory guarded by a unit test, APK publish script, first test request (guest scenarios) + APK. *Guest scenarios passed on the suite (`T-001`); win, level-up and accent scenarios came with the R2 test login.*
 * [x] **R2 — Accounts & rankings:** Google login (plus a dev-only test login for the suite), nickname, word of the day, daily and overall rankings.
   * [x] **Plan 1 — Accounts:** dev QA login, Google sign-in that keeps the guest progress, sign-out, Settings (dark mode, account).
   * [x] **Plan 2 — Nickname & rankings:** nickname dialog, Ranking Diário/Geral with the pinned own row, guest login dialog.

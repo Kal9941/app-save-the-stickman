@@ -6,7 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
-- 2026-12-15 (App) · deferred review minors (version 0.5.1.1, 255 tests): Ranking route `tab=weekly` → Semanal (`RankingKind.fromArg`); a new practice cycle never opens with the last word; second free hint within 1 s ignored; practice Result card "Conexão disponível". Process death on the practice Result left as is (ends on Home/Offline, the right place). Suite `T-014`.
+- 2026-12-15 (App) · deferred review minors (version 0.5.1.1, 255 tests): Ranking route `tab=weekly` → Semanal (`RankingKind.fromArg`); a new practice cycle never opens with the last word; second free hint within 1 s ignored; practice Result card "Conexão disponível". Process death on the practice Result left as is (ends on Home/Offline, the right place). Validated by the suite 2026-12-15 (`T-014` passed: 7.1–7.7, 5.x, 6.x).
 - 2026-12-14 (App) · `Q-002` (suite) · — · done: inventory §10.9 says the row `settings_row_dark` carries the dark state; suite acknowledged. Archived 2026-12-14.
 - 2026-12-14 (App) · `B-006` (db) · — · done: R2 contract (`has_open_game`, nickname, rankings, word of the day, `JF011`/`JF015`) adopted in R2 plans 1–3. Archived 2026-12-14.
 - 2026-12-14 (App) · R2-03 review fixes and hand-off · `T-009` · details below.

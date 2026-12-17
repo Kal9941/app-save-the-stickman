@@ -3,10 +3,10 @@
 > **Updated:** 2026-12-14 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R4 engagement — **closed 2026-12-15, 1 of 1** (R4-01, `T-013` partial: milestone row waits for `S-003`). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
+- **Current release:** R4 engagement — **closed 2026-12-15, 1 of 1** (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R3 and R4 delivered (R3-01 `944b6fd`/`af82a9f`; R4-01 `5c27609`, version 0.5.0.1, validated by `T-011`–`T-013`). Next: R5 Play Store launch (`R5-01`…`R5-05`), after the operator asks. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **8 screens · 255 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5) none · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010`–`T-012` passed, `T-013` passed partially (milestone row waits for the suite's `S-003` to the db); all acked · `T-014` open (deferred minors, 0.5.1.1).
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5) none · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010`–`T-012` passed, `T-013` passed 2026-12-15 (final Ack 2026-12-17); all acked · `T-014` passed (acked).
 - **Repository:** branch `master`, last commit `5c27609`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
