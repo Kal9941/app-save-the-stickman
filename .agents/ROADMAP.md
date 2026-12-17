@@ -5,8 +5,8 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02: built (0.6.0.1, plan `docs/superpowers/plans/2026-12-17-r5-plan-2-daily-reminder.md`), `T-016` + APK on the suite; R5-02 closes when it passes, R5-03 (operator configures SMTP first), then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **8 screens · 294 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready for R6-01; waits for the operator's `forca.prod.*` values) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `T-NNN` (suite §6): `T-015` passed 2026-12-17, acked · `T-016` in triage (R5-02 reminder, APK `T-016_20261217-2036.apk`, 0.6.0.1) · `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010`–`T-014` passed and acked.
+- **8 screens · 297 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): `Q-003` done 2026-12-17 (hint card reachable, `T-017`) · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `T-NNN` (suite §6): `T-015` passed 2026-12-17, acked · `T-016` in triage (R5-02, APK `T-016_20261217-2036.apk`) · `T-017` open (Q-003 fix, 0.6.1.1, `T-017_20261217-2047.apk`) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-010`–`T-014` passed and acked.
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -118,7 +118,7 @@
 - **Date / origin:** 2026-12-17 · suite finding `A-003`, scenario `7.offline.feature › 7.3` (regression on the operator's new phone, Samsung Galaxy A25 SM-A256E, 1080×2340, Android 16), APK `T-014_20261215-0130.apk` (0.5.1.1).
 - **Request:** on the practice game (offline), after the 3 free hints, the game content ends right above the keyboard — the `ScrollView` is `[45,390][1035,1533]` — so the 3rd hint is cut in half and "Sem mais dicas" (`game_text_hint_none`) is not reachable: it is outside the UI tree and two scroll gestures inside that area did not move the content. Please make the whole hint card reachable on short screens (content scrolls, or the card/keyboard fit), keeping the tags. The ranked game likely shares the layout when 3 hints are open (2.x only opens 1 hint, not seen there).
 - **Validate:** suite re-runs 7.3 (free hints → "Sem mais dicas" read after scrolling) on the APK that ships the fix.
-- **Status:** open
+- **Status:** done on 2026-12-17 — 0.6.1.1 (code 10): opening a hint scrolls the game content to the end of the hint card (new hint and "Sem mais dicas" visible without a gesture; also on resume); tags unchanged. Checked on the A25 (7.3 path offline: `game_text_hint_none [90,1434][360,1488]` inside the scroll area). Not reproduced: why the suite's scroll gesture did not move the content. Suite `T-017` + APK `T-017_20261217-2047.apk`.
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.

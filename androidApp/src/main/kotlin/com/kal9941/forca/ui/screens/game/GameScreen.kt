@@ -15,6 +15,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -96,8 +102,19 @@ fun GameScreen(
 private fun GameBody(game: GameState, view: GameViewState, onKey: (Char) -> Unit, onHint: () -> Unit) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         // Top part scrolls so the keyboard keeps its full height on short screens, landscape and large fonts
+        val scroll = rememberScrollState()
+        // a new hint opens at the card's end, below the fold on short screens: bring it into view (Q-003)
+        var revealedHints by rememberSaveable { mutableStateOf<Int?>(null) }
+        LaunchedEffect(game.hintsShown.size) {
+            val shown = game.hintsShown.size
+            if (revealHintCardEnd(revealedHints, shown)) {
+                withFrameNanos { } // after the new hint is laid out, so maxValue includes it
+                scroll.animateScrollTo(scroll.maxValue)
+            }
+            revealedHints = shown
+        }
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            Modifier.weight(1f).verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
         Text(
@@ -156,3 +173,6 @@ private fun HintCard(game: GameState, enabled: Boolean, onHint: () -> Unit) {
         }
     }
 }
+
+/** Scroll the game content to the hint card's end when more hints are shown than were revealed (Q-003). */
+fun revealHintCardEnd(previous: Int?, shown: Int): Boolean = shown > (previous ?: 0)
