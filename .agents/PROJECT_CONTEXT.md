@@ -17,7 +17,7 @@
 ---
 
 ## 1. Overview and Canonical Count
-Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §5 `P0-01` D-08). Phase: R1–R4 closed (R1 2026-12-13, R2 2026-12-14, R3 and R4 2026-12-15); next is R5, the Play Store launch (last release, D-33). Releases: `ROADMAP.md` §2.
+Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §5 `P0-01` D-08). Phase: R1–R4 closed (R1 2026-12-13, R2 2026-12-14, R3 and R4 2026-12-15); next is R5 improvements (D-39), then R6, the Play Store launch (last release, D-33). Releases: `ROADMAP.md` §2.
 
 | Area | Qty | Scope | Notes |
 |---|---|---|---|

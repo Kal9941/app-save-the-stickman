@@ -91,7 +91,8 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `request-monitor
   * [x] Plan 1 — practice from the "Sem conexão" screen, bundled word pack, free hints, "A internet voltou" on the Result with the db's 150-word pack (version 0.4.0.2)
 * [x] **R4 — Engagement:** streak, weekly ranking, ads decision.
   * [x] Plan 1 — streak on the daily card and Result, weekly ranking tab; no ads at launch (version 0.5.0.1)
-* [ ] **R5 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks, minimum app version (forced update).
+* [ ] **R5 — Improvements:** stronger nickname filter, 9:00 reminder for the word of the day (Settings toggle), email + password login with a 6-digit email code.
+* [ ] **R6 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks, minimum app version (forced update).
 
 ---
 

@@ -57,7 +57,7 @@ Three small improvements before the game opens to the public: bring logged-in pl
 - **Data safety (R6-03):** the account email is already declared for Google; email accounts add the same data type, no new category.
 
 ## Release bookkeeping (part of the first plan)
-- `ROADMAP.md`: new §2 block and table rows `R5-01` nickname filter, `R5-02` daily reminder, `R5-03` email + password; the Play items become `R6-01`…`R6-06` (D-37 references updated); decisions D-39…D-41 recorded in `P0-01`.
+- `ROADMAP.md`: new §2 block and table rows `R5-01` nickname filter, `R5-02` daily reminder, `R5-03` email + password; the Play items become `R6-01`…`R6-06` (D-37 references updated); decisions D-39 (release) and D-40…D-42 (one per part) recorded in `P0-01`.
 - README Roadmap: R5 Improvements `[ ]`, R6 Play Store launch `[ ]`.
 - Each part ships its own `T-NNN` + APK and version bump (`[R-SUITEHANDOFF]`, `[R-VERSION]`): part 2 → 0.6.0.1, part 3 → 0.7.0.1 (part 1 has no APK change).
 

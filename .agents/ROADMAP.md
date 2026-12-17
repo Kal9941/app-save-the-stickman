@@ -3,27 +3,30 @@
 > **Updated:** 2026-12-17 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R4 engagement — **closed 2026-12-15, 1 of 1** (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R3 and R4 delivered (R3-01 `944b6fd`/`af82a9f`; R4-01 `5c27609`, version 0.5.0.1, validated by `T-011`–`T-013`). Next: R5 Play Store launch (`R5-01`…`R5-05`), after the operator asks. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Current release:** R5 improvements — **0 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
+- **Resume here:** R5 plan 1 (`docs/superpowers/plans/2026-12-17-r5-plan-1-nickname-filter.md`): `F-010` open in the db; when done → `T-015` to the suite. Then R5-02 (mockups first), R5-03 (operator configures SMTP first), then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **8 screens · 255 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5) none · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010`–`T-012` passed, `T-013` passed 2026-12-15 (final Ack 2026-12-17); all acked · `T-014` passed (acked).
-- **Repository:** branch `master`, last commit `5c27609`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6) none · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` open (R5-01 nickname filter) · `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link and D-34 stay manual: need a Google test user and a deterministic way to give a guest points) · `T-010`–`T-012` passed, `T-013` passed 2026-12-15 (final Ack 2026-12-17); all acked · `T-014` passed (acked).
+- **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
 
 ## 3. Prioritized backlog
-> One row per item. ID prefix = release (`P0` pre-code · `R1` core · `R2` accounts and rankings · `R3` offline practice · `R4` engagement · `R5` Play Store launch, last). Body in §8 (cold). A delivered item leaves this table, is `[x]` in §2 and becomes ≤ 3 lines in `LOGS.md` §2. Never write investigation notes here.
+> One row per item. ID prefix = release (`P0` pre-code · `R1` core · `R2` accounts and rankings · `R3` offline practice · `R4` engagement · `R5` improvements · `R6` Play Store launch, last). Body in §8 (cold). A delivered item leaves this table, is `[x]` in §2 and becomes ≤ 3 lines in `LOGS.md` §2. Never write investigation notes here.
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
-| R5-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
-| R5-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
-| R5-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
-| R5-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR + en-US text | §8 |
-| R5-05 | Release tracks | Internal → closed testing (Play's tester rule) → production | §8 |
-| R5-06 | Minimum app version | Forced-update gate before the first production upload (D-37) | §8 |
+| R5-01 | Nickname filter | db-only, leetspeak-aware, bigger pt-BR + English list (D-40); db `F-010` | §8 |
+| R5-02 | Daily reminder | 9:00 WorkManager notification, logged-in only, Settings toggle (D-41) | §8 |
+| R5-03 | Email + password | Linked to the guest, 6-digit email code, Criar conta · Entrar tabs (D-42) | §8 |
+| R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
+| R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
+| R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
+| R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR + en-US text | §8 |
+| R6-05 | Release tracks | Internal → closed testing (Play's tester rule) → production | §8 |
+| R6-06 | Minimum app version | Forced-update gate before the first production upload (D-37) | §8 |
 
 ---
 
@@ -72,8 +75,11 @@
 ### R4 — Engagement
 - [x] Streak, weekly ranking, ads decision (`R4-01`) — 2026-12-15: app `5c27609` (0.5.0.1) + db `F-009`/`B-008`; ads: none at launch (D-12); phone and suite `T-013` (passed 2026-12-15); see `LOGS.md` §2
 
-### R5 — Play Store launch (last release, D-33)
-- [ ] Production environment (`R5-01`) · Release build and signing (`R5-02`) · Play policy compliance (`R5-03`) · Store listing (`R5-04`) · Release tracks: internal → closed → production (`R5-05`) · Minimum app version (`R5-06`, D-37)
+### R5 — Improvements (before the Play launch, D-39)
+- [ ] Nickname filter (`R5-01`, D-40) · Daily reminder (`R5-02`, D-41) · Email + password (`R5-03`, D-42) — spec `docs/superpowers/specs/2026-12-17-r5-improvements-design.md`
+
+### R6 — Play Store launch (last release, D-33)
+- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Minimum app version (`R6-06`, D-37)
 
 ## 6. Queue of requests from the database (`bd-jogo-forca`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
@@ -116,7 +122,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-09 QA from day one: E2E via **Appium** in `appium-jogo-forca`; this repo owns testability (`AGENTS.md` `[R-SELECTOR]`).
 - D-10 Agent governance with **ACF**, DEV profile.
 - D-11 Database modeled in Supabase from R1 (operator's words); schema via **Supabase CLI migrations** and words via **versioned seed** in the repo (`supabase/migrations`, `supabase/seed.sql`, in `bd-jogo-forca` since D-30); new words = new migration; same content in `dev` and `prod`.
-- D-12 **No monetization** in R1–R4 and **no ads at launch** (operator 2026-12-14, R4-01); revisit after launch with real players. R5-03 Data safety stays ad-free.
+- D-12 **No monetization** in R1–R4 and **no ads at launch** (operator 2026-12-14, R4-01); revisit after launch with real players. R6-03 Data safety stays ad-free.
 
 **Game rules**
 - D-07 **5 wrong guesses**; the hangman starts whole and loses one part per error; gone on the 5th.
@@ -138,7 +144,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-24 **Offline**: a "no connection" screen with retry for ranked play, plus an **offline practice mode** (local word pack, no score/ranking) — scheduled for R3.
 - D-21 **Visual identity and screens are created as artifacts (mockups) before any code** (operator's instruction).
 
-**Releases (D-25, reordered by D-33)** — each adds to the previous: R1 core · R2 accounts and rankings · R3 offline practice · R4 engagement · R5 Play Store launch (last; all earlier releases run on `dev` only).
+**Releases (D-25, reordered by D-33)** — each adds to the previous: R1 core · R2 accounts and rankings · R3 offline practice · R4 engagement · R5 improvements (D-39) · R6 Play Store launch (last; all earlier releases run on `dev` only).
 
 **Process and architecture (adopted from `prime-visita-3`, 2026-12-11)**
 - D-26 **Two modules like prime-visita-3**: `shared` (Kotlin Multiplatform, Android target only for now; models, Supabase, game logic, tests) + `androidApp` (Compose UI only).
@@ -152,8 +158,12 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-34 **Google account already in use** (operator, 2026-12-13): when a guest with progress signs in with a Google account that already has progress, the app warns "Essa conta já tem progresso. Entrar nela descarta o progresso deste convidado (N pts)" with Entrar/Cancelar; no merge of points (no farming through guests).
 - D-35 **Daily ranking order** (operator, 2026-12-13, closes Q-02): solved the word of the day → fewer errors → fewer hints → earlier finish.
 - D-36 **QA login for the suite** (operator, 2026-12-13, accepts P-06): `dev` flavor only, intent extras `qa_email` / `qa_password` replace the guest session with an email/password sign-in (ignored in `prod`); first deliverable of R2-01, with `T-NNN` + APK (unblocks `Q-001` scenarios).
-- D-37 **Minimum app version** (operator, 2026-12-17): the first production build already ships a forced-update gate (`R5-06`), so a contract break that cannot stay compatible can block old installs; without it no installed version can be made to update.
-- D-38 **Backward-compatible `prod` contract** (operator, 2026-12-17): from the first production upload on, RPC/table changes on `prod` are additive only (new optional params, new fields, new RPCs); rename/remove only after a transition in which every supported app version no longer uses it, or behind the D-37 gate. Users keep old versions installed. Sent to the db with the `R5-01` `F-NNN`.
+- D-37 **Minimum app version** (operator, 2026-12-17): the first production build already ships a forced-update gate (`R6-06`), so a contract break that cannot stay compatible can block old installs; without it no installed version can be made to update.
+- D-38 **Backward-compatible `prod` contract** (operator, 2026-12-17): from the first production upload on, RPC/table changes on `prod` are additive only (new optional params, new fields, new RPCs); rename/remove only after a transition in which every supported app version no longer uses it, or behind the D-37 gate. Users keep old versions installed. Sent to the db with the `R6-01` `F-NNN`.
+- D-39 **R5 Improvements before the Play launch** (operator, 2026-12-17): nickname filter → daily reminder → email + password; the Play launch becomes R6 (D-33 holds: Play is last). Spec `docs/superpowers/specs/2026-12-17-r5-improvements-design.md`.
+- D-40 **Nickname filter** (operator, 2026-12-17): stays db-only (no client copy); bigger pt-BR list (insults, slurs/prejudice), common English terms, digit/symbol variants and repeated letters normalized; existing nicknames not re-checked.
+- D-41 **Daily reminder** (operator, 2026-12-17): fixed 9:00 local, WorkManager daily work (no exact alarm, no FCM), logged-in accounts only, skipped when today's daily is done; Settings row "Avisar da palavra do dia".
+- D-42 **Email + password** (operator, 2026-12-17): linked to the existing guest (same user, progress kept, D-34 on sign-in), 6-digit email code (no deep link), tabs Criar conta · Entrar, "Esqueci a senha"; operator configures custom SMTP first.
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.
@@ -167,27 +177,36 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-11: spec approved; R1 split into 3 plans — plan 1 written (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`: bootstrap, guest session, Home, Points, Offline); plan 2 game (after `F-001`), plan 3 results polish + Appium contract + AAB.
 - 2026-12-13: R2 spec approved (`2026-12-13-r2-accounts-rankings-design.md`): approach A (native Google picker + link by ID token), daily game independent of the normal game, no rank without a nickname; 3 plans (QA login + accounts · nickname + rankings · word of the day); `F-004`..`F-007` opened in the db.
 
-#### R5-01 Production environment
+#### R5-01 Nickname filter
+- D-40, spec part 1, plan `docs/superpowers/plans/2026-12-17-r5-plan-1-nickname-filter.md`. Db-only: `F-010` (leetspeak map, repeated letters, bigger list, pgTAP); app unchanged (`JF014` notice); suite revalidates with `T-015` (no APK).
+
+#### R5-02 Daily reminder
+- D-41, spec part 2. WorkManager daily work at 9:00 local, `daily_status` skip rule, `POST_NOTIFICATIONS` asked after the first finished daily, Settings section "NOTIFICAÇÕES"; `dev`-only `qa_notify=true` extra for the suite. Mockups first.
+
+#### R5-03 Email + password
+- D-42, spec part 3. Needs the operator's SMTP + `{{ .Token }}` templates on `dev` first. Email route with Criar conta · Entrar tabs, code step, "Esqueci a senha"; Settings shows "Conta com email". Mockups first.
+
+#### R6-01 Production environment
 - Last release (D-33); starts only when R2–R4 are done. `F-NNN` to `bd-jogo-forca`: create `prod` (sa-east-1), apply every migration and the word seed, anonymous sign-ins on, `enable_manual_linking` as in `dev` (R2-01).
 - The same `F-NNN` carries D-38 (additive-only `prod` contract) so the db records it as its own rule for `prod` migrations.
 - Google OAuth client for the **Play app signing** certificate SHA-1 (not only the upload key); `forca.prod.*` values in git-ignored properties (operator); smoke run of the `prod` flavor on the phone.
 
-#### R5-02 Release build and signing
+#### R6-02 Release build and signing
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
 - App: `signingConfigs.release` from git-ignored properties (path, passwords, alias; never committed, `[R-IGNORE]`); release build type with R8 + keep rules for supabase-kt/serialization/Ktor, checked by a full game on the phone; `versionCode` bumped on every upload; `bundleProdRelease` AAB (was `R1-08`).
 
-#### R5-03 Play policy compliance
+#### R6-03 Play policy compliance
 - In-app account deletion plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`).
 - Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; no ads unless R4 decided otherwise); content rating questionnaire; target API level at the Play minimum of the upload date.
 
-#### R5-04 Store listing
+#### R6-04 Store listing
 - Title "Salve o Boneco – Jogo da Forca" (D-32), short and full description in pt-BR plus an en-US listing "Save the Stickman"; 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
 
-#### R5-05 Release tracks
+#### R6-05 Release tracks
 - Internal testing (operator + agent devices) → closed testing → production. A new personal developer account must run a closed test with a minimum number of testers for a minimum period before production access: check the current numbers in the Play Console at R5 time (no fixed value recorded here).
 - Each upload: `T-NNN` + APK for the suite on the release candidate (`[R-APKUPDATE]`); `prod` crash/ANR review in Play Console before widening the rollout.
 
-#### R5-06 Minimum app version
+#### R6-06 Minimum app version
 - D-37: the first production build already carries a forced-update gate; added later it would not reach the versions already installed.
-- Mechanism decided at the R5 spec (`P0-03`): Play In-App Updates API (immediate flow, Play-installed builds only) and/or a minimum `versionCode` the app reads at start from the db (needs an `F-NNN`, `[R-DBREQ]`, opened when chosen). Below the minimum: a blocking screen "Atualize o app" with the Play link.
+- Mechanism decided at the R6 spec (`P0-03`): Play In-App Updates API (immediate flow, Play-installed builds only) and/or a minimum `versionCode` the app reads at start from the db (needs an `F-NNN`, `[R-DBREQ]`, opened when chosen). Below the minimum: a blocking screen "Atualize o app" with the Play link.
 - Pairs with D-38: the gate is the exit when a `prod` contract change cannot stay backward compatible.
