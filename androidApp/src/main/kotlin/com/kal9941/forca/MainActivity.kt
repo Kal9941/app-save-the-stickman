@@ -20,6 +20,8 @@ import com.kal9941.forca.shared.auth.QA_EXTRA_GUEST
 import com.kal9941.forca.shared.auth.QA_EXTRA_PASSWORD
 import com.kal9941.forca.shared.auth.QaCommand
 import com.kal9941.forca.shared.auth.parseQaCommand
+import com.kal9941.forca.shared.auth.QA_EXTRA_NOTIFY
+import com.kal9941.forca.shared.auth.parseQaNotify
 import com.kal9941.forca.ui.components.NoticeHost
 import com.kal9941.forca.ui.components.NoticeState
 import com.kal9941.forca.ui.theme.ForcaTheme
@@ -30,7 +32,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as ForcaApp).container
-        if (savedInstanceState == null) qaCommand(intent)?.let(container.session::request)
+        if (savedInstanceState == null) {
+            qaCommand(intent)?.let(container.session::request)
+            if (qaNotify(intent)) container.reminderScheduler.runNow()
+        }
         setContent {
             val dark by container.theme.darkMode.collectAsStateWithLifecycle()
             ForcaTheme(darkTheme = dark) {
@@ -50,10 +55,14 @@ class MainActivity : ComponentActivity() {
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (qaNotify(intent)) (application as ForcaApp).container.reminderScheduler.runNow()
         if (qaCommand(intent) == null) return
         finish()
         startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     }
+
+    private fun qaNotify(intent: Intent?): Boolean =
+        parseQaNotify(mapOf(QA_EXTRA_NOTIFY to intent?.getStringExtra(QA_EXTRA_NOTIFY)), BuildConfig.QA_LOGIN_ENABLED)
 
     private fun qaCommand(intent: Intent?): QaCommand? = parseQaCommand(
         listOf(QA_EXTRA_EMAIL, QA_EXTRA_PASSWORD, QA_EXTRA_GUEST).associateWith { intent?.getStringExtra(it) },

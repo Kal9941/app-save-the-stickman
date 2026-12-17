@@ -55,6 +55,25 @@ class GuestSession(private val gateway: AuthGateway) {
     suspend fun isGuest(): Boolean = gateway.isGuest()
 
     /**
+     * What the saved session is, for background work (the 9:00 reminder). Never signs in. No stored session,
+     * or one the server rejected, is a [StoredAccount.Guest]. Offline with an expired token there is no
+     * current user yet, so the session saved on the device decides; anything else is [StoredAccount.Unknown].
+     */
+    suspend fun storedAccount(): StoredAccount = mutex.withLock {
+        val restored = try {
+            gateway.awaitRestored()
+        } catch (t: Throwable) {
+            if (classify(t) != AppError.Offline) return@withLock StoredAccount.Unknown // rethrows cancellation
+            return@withLock when (gateway.storedIsAnonymous()) {
+                true -> StoredAccount.Guest
+                false -> StoredAccount.Account
+                null -> StoredAccount.Unknown
+            }
+        }
+        if (restored && !gateway.isGuest()) StoredAccount.Account else StoredAccount.Guest
+    }
+
+    /**
      * Queues a QA command (D-36) applied by the next [ensure], even when a session is already ready.
      * Never blocks: the Activity calls it on the main thread while an [ensure] may be on the network.
      */
@@ -132,3 +151,6 @@ class GuestSession(private val gateway: AuthGateway) {
         _state.value = SessionState.Loading
     }
 }
+
+/** The saved session as background work sees it: only a certain [Guest] cancels the reminder. */
+enum class StoredAccount { Account, Guest, Unknown }

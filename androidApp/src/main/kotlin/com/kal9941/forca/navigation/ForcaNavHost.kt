@@ -38,6 +38,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.kal9941.forca.shared.core.ForcaLog
+import com.kal9941.forca.reminder.rememberNotificationPermission
+import com.kal9941.forca.shared.auth.StoredAccount
+import android.os.Build
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.kal9941.forca.ui.screens.settings.NotifyTap
+import com.kal9941.forca.ui.screens.settings.notifyRowChecked
+import com.kal9941.forca.ui.screens.settings.notifyTap
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -118,6 +126,18 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             LaunchedEffect(vm) { vm.onShown() }
             // back from the background (e.g. after 00:00 BRT): the card is re-read without a restart
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshDaily() }
+            // back from the first finished daily: Android 13+ asks once for the 9:00 reminder (R5-02, artboard 34)
+            val homeScope = rememberCoroutineScope()
+            val permission = rememberNotificationPermission { granted ->
+                if (granted) homeScope.launch { container.syncReminder() }
+            }
+            LaunchedEffect(vm) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permission.granted &&
+                    container.reminder.takePermissionAsk(isAccount = container.session.storedAccount() == StoredAccount.Account)
+                ) {
+                    permission.request()
+                }
+            }
             val activity = LocalActivity.current
             DisposableEffect(vm) { onDispose { if (activity?.isChangingConfigurations != true) vm.onLeft() } }
             val qaErrorText = stringResource(R.string.error_qa_login)
@@ -174,6 +194,9 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val account by vm.account.collectAsStateWithLifecycle()
             val google by vm.google.ui.collectAsStateWithLifecycle()
             val signingOut by vm.signingOut.collectAsStateWithLifecycle()
+            val reminderOn by vm.reminderEnabled.collectAsStateWithLifecycle()
+            val permission = rememberNotificationPermission { granted -> if (granted) vm.setReminder(true) }
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.syncReminder() }
             val tokens = rememberGoogleTokens()
             val freshHome = { nav.navigate(HomeRoute) { popUpTo<HomeRoute> { inclusive = true } } }
             ConsumeGoogleEvents(vm.google.events, notices, onChanged = freshHome)
@@ -191,6 +214,14 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             SettingsScreen(
                 darkMode = dark,
                 onDarkMode = vm::setDarkMode,
+                notifyChecked = notifyRowChecked(reminderOn, permission.granted),
+                onNotify = { on ->
+                    when (notifyTap(on, permission.granted, vm.reminderAsked(), permission.rationale())) {
+                        NotifyTap.Toggle -> vm.setReminder(on)
+                        NotifyTap.RequestPermission -> { vm.markReminderAsked(); permission.request() }
+                        NotifyTap.OpenSystemSettings -> { vm.setReminder(true); permission.openSystemSettings() }
+                    }
+                },
                 account = account,
                 googleBusy = google.busy,
                 signingOut = signingOut,

@@ -17,8 +17,10 @@ googleid = "1.2.1"
 firebaseBom = "35.3.0"
 googleServices = "4.6.0"
 crashlyticsPlugin = "3.0.8"
+work = "2.12.0"
 
 [libraries]
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }

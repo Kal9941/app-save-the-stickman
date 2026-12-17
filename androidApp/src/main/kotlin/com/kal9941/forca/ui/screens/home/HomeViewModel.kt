@@ -23,6 +23,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     /** "Entrar com Google" for a guest; a new account also drops the last result (spec §6.1). */
     val google = GoogleFlow(viewModelScope, container.account) {
         container.lastResult = null
+        container.syncReminder() // a linked or switched account may now get the 9:00 reminder
         loader.load()
     }
 

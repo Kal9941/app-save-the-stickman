@@ -24,7 +24,10 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     val account = _account.asStateFlow()
 
     /** Linked/Switched here: the caller leaves to a fresh Home (it shows the new account's progress). */
-    val google = GoogleFlow(viewModelScope, container.account) { container.lastResult = null }
+    val google = GoogleFlow(viewModelScope, container.account) {
+        container.lastResult = null
+        container.syncReminder()
+    }
 
     /** "Apelido" row: the saved name shows at once. */
     val nickname = NicknameFlow(viewModelScope, container.nicknames) { name ->
@@ -34,6 +37,23 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     init { load() }
 
     fun setDarkMode(on: Boolean) = container.theme.setDarkMode(on)
+
+    /** "Avisar da palavra do dia" (R5-02): the saved choice; the row also needs the system permission. */
+    val reminderEnabled: StateFlow<Boolean> = container.reminder.enabled
+
+    fun reminderAsked(): Boolean = container.reminder.permissionAsked()
+
+    fun markReminderAsked() = container.reminder.markPermissionAsked()
+
+    fun setReminder(on: Boolean) {
+        container.reminder.setEnabled(on)
+        syncReminder()
+    }
+
+    /** After a permission answer or a return from system settings: schedule or cancel to match. */
+    fun syncReminder() {
+        viewModelScope.launch { container.syncReminder() }
+    }
 
     private fun load() {
         viewModelScope.launch {
@@ -77,7 +97,10 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         _signingOut.value = true
         viewModelScope.launch {
             val error = container.account.signOut()
-            if (error == null) container.lastResult = null
+            if (error == null) {
+                container.lastResult = null
+                container.reminderScheduler.sync(false) // a guest gets no reminder
+            }
             _signingOut.value = false
             _signOutResults.trySend(error)
         }

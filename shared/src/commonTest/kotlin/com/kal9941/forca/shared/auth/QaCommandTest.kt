@@ -21,4 +21,13 @@ class QaCommandTest {
             QaCommand.Guest,
             parseQaCommand(mapOf("qa_guest" to "true", "qa_email" to "a@b.c", "qa_password" to "x"), true),
         )
+
+    @Test
+    fun notifyExtraRunsTheReminderInDev() = assertEquals(true, parseQaNotify(mapOf("qa_notify" to "true"), enabled = true))
+
+    @Test
+    fun notifyExtraIgnoredInProd() = assertEquals(false, parseQaNotify(mapOf("qa_notify" to "true"), enabled = false))
+
+    @Test
+    fun notifyExtraAbsentDoesNothing() = assertEquals(false, parseQaNotify(mapOf("qa_guest" to "true"), enabled = true))
 }

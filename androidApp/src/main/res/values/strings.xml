@@ -84,6 +84,13 @@
     <string name="settings_section_account">Conta</string>
     <string name="settings_dark">Modo escuro</string>
     <string name="settings_dark_hint">Deixa o app com fundo escuro</string>
+    <string name="settings_section_notify">Notificações</string>
+    <string name="settings_notify">Avisar da palavra do dia</string>
+    <string name="settings_notify_hint_on">Todo dia às 9h, se você ainda não jogou</string>
+    <string name="settings_notify_hint_off">Desligado</string>
+    <string name="notify_channel_daily">Palavra do dia</string>
+    <string name="notify_daily_title">Palavra do dia</string>
+    <string name="notify_daily_text">A palavra do dia já está esperando por você.</string>
     <string name="settings_guest">Você está jogando como convidado. Entre com Google para guardar seu progresso.</string>
     <string name="settings_account_fallback">Conta Google</string>
     <string name="settings_account_state">Conta Google conectada</string>

@@ -23,3 +23,8 @@ fun parseQaCommand(extras: Map<String, String?>, enabled: Boolean): QaCommand? {
     val password = extras[QA_EXTRA_PASSWORD]?.takeIf { it.isNotBlank() } ?: return null
     return QaCommand.Login(email, password)
 }
+
+const val QA_EXTRA_NOTIFY = "qa_notify"
+
+/** `qa_notify=true` (dev only, R5-02): run the 9:00 reminder check now, so the suite need not wait for 9:00. */
+fun parseQaNotify(extras: Map<String, String?>, enabled: Boolean): Boolean = enabled && extras[QA_EXTRA_NOTIFY] == "true"

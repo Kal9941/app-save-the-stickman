@@ -15,6 +15,8 @@ private class FakeGateway(
     private val delayMs: Long = 0,
     private val emailThrows: AppError? = null,
     var signOutThrows: AppError? = null,
+    private val guest: Boolean = true,
+    private val storedAnonymous: Boolean? = null,
 ) : AuthGateway {
     var emailSignIns = 0
         private set
@@ -27,7 +29,8 @@ private class FakeGateway(
 
     override suspend fun signOut() { signOutThrows?.let { throw it }; signOuts++ }
 
-    override suspend fun isGuest() = true
+    override suspend fun isGuest() = guest
+    override suspend fun storedIsAnonymous() = storedAnonymous
     override suspend fun linkGoogle(token: GoogleToken) {}
     override suspend fun signInWithGoogle(token: GoogleToken) {}
 
@@ -49,6 +52,46 @@ private class FakeGateway(
 }
 
 class GuestSessionTest {
+    @Test
+    fun storedAccountNeverSignsInAnonymously() = runTest {
+        val g = FakeGateway(restored = false)
+        assertEquals(StoredAccount.Guest, GuestSession(g).storedAccount())
+        assertEquals(0, g.signIns)
+    }
+
+    @Test
+    fun storedAccountForRestoredNonAnonymous() = runTest {
+        assertEquals(StoredAccount.Account, GuestSession(FakeGateway(restored = true, guest = false)).storedAccount())
+    }
+
+    @Test
+    fun storedAccountGuestForRestoredAnonymous() = runTest {
+        assertEquals(StoredAccount.Guest, GuestSession(FakeGateway(restored = true)).storedAccount())
+    }
+
+    // offline with an expired token there is no current user yet (isGuest() says true): the saved session decides
+    @Test
+    fun offlineExpiredAccountIsStillAnAccount() = runTest {
+        val g = FakeGateway(restoreThrows = AppError.Offline, guest = true, storedAnonymous = false)
+        assertEquals(StoredAccount.Account, GuestSession(g).storedAccount())
+        assertEquals(0, g.signIns)
+    }
+
+    @Test
+    fun offlineSavedGuestIsAGuest() = runTest {
+        assertEquals(StoredAccount.Guest, GuestSession(FakeGateway(restoreThrows = AppError.Offline, storedAnonymous = true)).storedAccount())
+    }
+
+    @Test
+    fun offlineWithoutSavedUserIsUnknown() = runTest {
+        assertEquals(StoredAccount.Unknown, GuestSession(FakeGateway(restoreThrows = AppError.Offline)).storedAccount())
+    }
+
+    @Test
+    fun otherRestoreErrorIsUnknownNotGuest() = runTest {
+        assertEquals(StoredAccount.Unknown, GuestSession(FakeGateway(restoreThrows = AppError.Unknown("503"), guest = false)).storedAccount())
+    }
+
     @Test
     fun restoredSessionDoesNotSignIn() = runTest {
         val g = FakeGateway(restored = true)

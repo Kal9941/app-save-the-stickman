@@ -59,6 +59,8 @@ import com.kal9941.forca.ui.theme.Spacing
 fun SettingsScreen(
     darkMode: Boolean,
     onDarkMode: (Boolean) -> Unit,
+    notifyChecked: Boolean,
+    onNotify: (Boolean) -> Unit,
     account: SettingsAccount,
     googleBusy: Boolean,
     signingOut: Boolean,
@@ -100,7 +102,25 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 Section(stringResource(R.string.settings_section_look), "settings_text_section_look") {
-                    DarkModeRow(darkMode, onDarkMode)
+                    SwitchRow(
+                        stringResource(R.string.settings_dark),
+                        stringResource(R.string.settings_dark_hint),
+                        darkMode,
+                        onDarkMode,
+                        tag = "dark",
+                    )
+                }
+                // the 9:00 reminder is for accounts only (D-41): guests never see the section
+                if (!account.loading && !account.isGuest) {
+                    Section(stringResource(R.string.settings_section_notify), "settings_text_section_notify") {
+                        SwitchRow(
+                            stringResource(R.string.settings_notify),
+                            stringResource(if (notifyChecked) R.string.settings_notify_hint_on else R.string.settings_notify_hint_off),
+                            notifyChecked,
+                            onNotify,
+                            tag = "notify",
+                        )
+                    }
                 }
                 Section(stringResource(R.string.settings_section_account), "settings_text_section_account") {
                     when {
@@ -152,7 +172,7 @@ private fun Section(title: String, tag: String, content: @Composable () -> Unit)
 
 /** "Modo escuro" row: the whole row toggles (48 dp+ target); the switch carries the automation id. */
 @Composable
-private fun DarkModeRow(on: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, hint: String, on: Boolean, onChange: (Boolean) -> Unit, tag: String) {
     val shape = RoundedCornerShape(Buttons.cardRadius)
     Surface(
         checked = on,
@@ -160,7 +180,7 @@ private fun DarkModeRow(on: Boolean, onChange: (Boolean) -> Unit) {
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("settings_row_dark"),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("settings_row_$tag"),
     ) {
         Row(
             Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
@@ -169,17 +189,17 @@ private fun DarkModeRow(on: Boolean, onChange: (Boolean) -> Unit) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.settings_dark),
+                    title,
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.testTag("settings_text_dark"),
+                    modifier = Modifier.testTag("settings_text_$tag"),
                 )
                 Text(
-                    stringResource(R.string.settings_dark_hint),
+                    hint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = on, onCheckedChange = null, modifier = Modifier.testTag("settings_switch_dark"))
+            Switch(checked = on, onCheckedChange = null, modifier = Modifier.testTag("settings_switch_$tag"))
         }
     }
 }
@@ -298,4 +318,20 @@ private fun AccountButton(info: AccountInfo?, busy: Boolean, onClick: () -> Unit
             }
         }
     }
+}
+
+/** The "Avisar da palavra do dia" switch shows on only when the setting is on and Android lets the app notify. */
+fun notifyRowChecked(enabled: Boolean, permitted: Boolean): Boolean = enabled && permitted
+
+/** What a tap on the reminder row does. */
+enum class NotifyTap { Toggle, RequestPermission, OpenSystemSettings }
+
+/**
+ * Turning the reminder on without the permission asks for it; after a permanent denial (asked before and
+ * Android shows no rationale) the system prompt no longer appears, so the app's notification settings open.
+ */
+fun notifyTap(turningOn: Boolean, permitted: Boolean, asked: Boolean, rationale: Boolean): NotifyTap = when {
+    !turningOn || permitted -> NotifyTap.Toggle
+    asked && !rationale -> NotifyTap.OpenSystemSettings
+    else -> NotifyTap.RequestPermission
 }

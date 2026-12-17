@@ -17,6 +17,7 @@
 | `nickname_error_taken` | Esse apelido já está em uso. | field | nickname dialog: `JF013` |
 | `nickname_error_not_allowed` | Esse apelido não é permitido. Escolha outro. | field | nickname dialog: `JF014` |
 | `error_qa_login` | Não deu pra entrar na conta de teste: tente de novo. | error | `dev` QA login (D-36) failed; the app continues as a new guest |
+| `notify_daily_title` / `notify_daily_text` | Palavra do dia / A palavra do dia já está esperando por você. | notification | 9:00 reminder (R5-02, D-41): logged-in account, daily not done; channel `notify_channel_daily` "Palavra do dia"; tap opens Home |
 | `notice_resumed` | Partida retomada | info | Game opened on a game left in progress (`resumed`) |
 | `error_letter` | Não deu pra enviar a letra: tente de novo. | error | `guess_letter` failure (not offline, after the quiet `JF007` retry) |
 | `error_hint` | Não deu pra usar a dica: tente de novo. | error | `use_hint` failure, incl. `JF006` |

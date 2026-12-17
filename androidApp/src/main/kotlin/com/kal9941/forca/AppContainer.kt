@@ -17,6 +17,10 @@ import com.kal9941.forca.shared.profile.NicknameEditor
 import com.kal9941.forca.shared.profile.ProfileRepository
 import com.kal9941.forca.shared.ranking.RankingRepository
 import com.kal9941.forca.shared.settings.ThemeSettings
+import com.kal9941.forca.reminder.ReminderScheduler
+import com.kal9941.forca.shared.reminder.ReminderSettings
+import com.kal9941.forca.shared.reminder.reminderSchedule
+import com.kal9941.forca.shared.auth.StoredAccount
 
 /** Manual dependency container, one per process (spec §8: no DI framework for four repositories). */
 class AppContainer(context: Context) {
@@ -40,6 +44,19 @@ class AppContainer(context: Context) {
     /** "Modo escuro" from Settings, saved on this device; the app theme follows it. */
     private val store = PrefsSettingsStore(context)
     val theme = ThemeSettings(store)
+
+    /** 9:00 word-of-the-day reminder (R5-02, D-41): the Settings switch and the WorkManager schedule. */
+    val reminder = ReminderSettings(store)
+    val reminderScheduler = ReminderScheduler(context)
+
+    /** Schedules or cancels the reminder for the current setting, account and permission (never signs in). */
+    suspend fun syncReminder() {
+        val enabled = reminder.enabled.value
+        val permitted = reminderScheduler.notificationsAllowed()
+        // the session is read only when it matters: it waits for the saved session to restore
+        val account = if (enabled && permitted) session.storedAccount() else StoredAccount.Unknown
+        reminderSchedule(enabled, permitted, account)?.let { reminderScheduler.sync(it) }
+    }
 
     /** Offline practice (R3-01): the bundled pack (`assets/practice/words.json`, D-24) and its played list. */
     val practice: PracticeDeck by lazy {

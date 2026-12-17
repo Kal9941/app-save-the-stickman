@@ -32,7 +32,11 @@ class DailyResultViewModel(private val container: AppContainer, private val game
 
     val nickname = NicknameFlow(viewModelScope, container.nicknames) { load(askNickname = false) }
 
-    init { viewModelScope.launch { load(askNickname = true) } }
+    init {
+        // the first finished daily: the next Home asks for the notification permission once (R5-02)
+        container.reminder.markDailyFinished()
+        viewModelScope.launch { load(askNickname = true) }
+    }
 
     private suspend fun load(askNickname: Boolean) {
         val status: DailyStatus? = try {

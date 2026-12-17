@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 8 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) |
-| Unit tests (`@Test`) | 255 | `shared/src/commonTest` 221 · `androidApp/src/test` 34 | static count (`[R-COUNT]`) |
-| **Total tests** | **255** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 294 | `shared/src/commonTest` 246 · `androidApp/src/test` 48 | static count (`[R-COUNT]`) |
+| **Total tests** | **294** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -96,7 +96,7 @@ app-jogo-forca/
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
-| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 19 | R2 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
+| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 23 | R2, R5 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
 | Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 9 | R2 | `set_nickname` |
 | Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_` | 14 + 3 per row | R2, R4 | `get_ranking` |
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
@@ -243,6 +243,9 @@ app-jogo-forca/
 | `settings_text_section_look` / `settings_text_section_account` | text | "APARÊNCIA" / "CONTA" |
 | `settings_row_dark` / `settings_text_dark` | row / text | whole row toggles and **carries the state** (`checkable="true"`, `checked` = dark theme; `Q-002`) / "Modo escuro" + "Deixa o app com fundo escuro" |
 | `settings_switch_dark` | switch | visual only (always `checked="false"` in the UiAutomator2 dump: read the row); dark mode is off by default, saved on the device (`forca_settings`), the whole app follows it at once |
+| `settings_text_section_notify` | text | "NOTIFICAÇÕES", between Aparência and Conta; **logged-in accounts only** (absent for guests and while the account loads; R5-02, artboard 32) |
+| `settings_row_notify` / `settings_text_notify` | row / text | whole row toggles and **carries the state** (`checked` = setting on **and** Android allows notifications) / "Avisar da palavra do dia" + "Todo dia às 9h, se você ainda não jogou" (on) or "Desligado" (off). Turning on without permission → Android 13+ prompt (once), later → the app's notification settings |
+| `settings_switch_notify` | switch | visual only, like `settings_switch_dark`: read the row. On by default; saved on the device (`daily_reminder`); `qa_notify=true` (dev launch extra) runs the 9:00 check at once |
 | `settings_loading_account` | progress | account section while the session is read |
 | `settings_text_guest` | text | guest only: "Você está jogando como convidado. Entre com Google para guardar seu progresso." |
 | `settings_button_google` | button | guest only: "Entrar com Google" (same outcomes as `home_button_google`; Linked/Switched → fresh Home + notice "Conta conectada.") |

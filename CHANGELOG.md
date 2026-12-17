@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.6.0.1 · 2026-12-17 · code 9
+- Daily-word reminder (R5-02, D-41): a 9:00 notification "Palavra do dia" for logged-in accounts whose word of the day is not played yet (WorkManager one-time work re-aimed at 9:00 after each run; skipped when done; offline still reminds, an expired token offline still counts as the account); Settings section "Notificações" with "Avisar da palavra do dia" (accounts only); Android 13+ asks a logged-in account for the permission once, back on Home after the first finished daily; dev-only launch extra `qa_notify=true` runs the check at once.
+
 ## 0.5.1.1 · 2026-12-15 · code 8
 - Deferred review minors: Ranking opened with `tab=weekly` lands on Semanal; a new practice cycle never starts with the word that closed the last one; a second free hint within 1 s is ignored (accidental double tap); practice Result card "Conexão disponível · Quer voltar a jogar valendo pontos?" (was "A internet voltou", wrong when only the server was down).
 

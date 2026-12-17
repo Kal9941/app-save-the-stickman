@@ -34,6 +34,9 @@ interface AuthGateway {
     /** True when there is no session or the current user is anonymous (a guest). */
     suspend fun isGuest(): Boolean
 
+    /** Whether the session saved on the device is anonymous, read without the network; null when there is none. */
+    suspend fun storedIsAnonymous(): Boolean? = null
+
     /** Turns the anonymous user into the Google user (same id). Throws `AppError.Contract(IDENTITY_IN_USE)` when that Google identity has its own user. */
     suspend fun linkGoogle(token: GoogleToken)
 
@@ -88,6 +91,9 @@ class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
     }
 
     override suspend fun isGuest(): Boolean = client.auth.currentUserOrNull()?.isAnonymous ?: true
+
+    override suspend fun storedIsAnonymous(): Boolean? =
+        client.auth.sessionManager.loadSessionOrNull()?.user?.let { it.isAnonymous ?: false }
 
     override suspend fun accountInfo(): AccountInfo? {
         val user = client.auth.currentUserOrNull()?.takeUnless { it.isAnonymous ?: true } ?: return null
