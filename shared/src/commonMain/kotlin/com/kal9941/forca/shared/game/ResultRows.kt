@@ -29,6 +29,8 @@ data class ResultSummary(
     /** Daily (R4-01): streak after this game and its milestone bonus (already in [total]); from the db's breakdown. */
     val streakDays: Int? = null,
     val streakBonus: Int = 0,
+    /** Anti-farm reason (`B-013`): shown instead of "+0". */
+    val noScore: String? = null,
 ) {
     val errors: Int get() = maxErrors - errorsLeft
 }
@@ -57,5 +59,6 @@ fun resultSummary(game: GameState, levels: List<LevelConfig>, monthly: Boolean =
         streakDays = b?.streakDays,
         // a bonus without its day count is not shown: the row would read "Sequência de 0 dia"
         streakBonus = if (b?.streakDays != null) b.streakBonus ?: 0 else 0,
+        noScore = b?.noScore,
     )
 }

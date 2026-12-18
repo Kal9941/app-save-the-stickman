@@ -42,6 +42,8 @@ data class Breakdown(
     /** Daily only (R4-01, `F-009`): won-daily streak after this game (0 when lost); [streakBonus] at a milestone, inside [total], outside ×2. */
     val streakDays: Int? = null,
     val streakBonus: Int? = null, // nullable: an explicit JSON null must parse (ConfigJson does not coerce)
+    /** Anti-farm (db `B-013`): why a won game scored 0 — `too_fast`, `repeat` or `daily_cap`; null when it scored. */
+    val noScore: String? = null,
 )
 
 /** Profile after the finishing call (and `get_game`); `leveledUp` only from the call that ended the game. */

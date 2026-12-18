@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.7.6.1 · 2026-12-18 · code 20
+- Anti-farm (db `B-013`): a won game that scored 0 shows why instead of "+0": too fast (< 3 s), word already won, or 50 scored games today.
+
 ## 0.7.5.1 · 2026-12-18 · code 19
 - D-54: the UI scales to the screen like a fitted picture (base 1220×2712 px at 520 dpi), so elements keep their size and place on every phone; system font followed up to 130%.
 

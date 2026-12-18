@@ -114,4 +114,17 @@ class ResultRowsTest {
         assertEquals(40, resultSummary(g, levels, monthly = true).progress?.points)
         assertEquals(1240, resultSummary(g, levels).progress?.points)
     }
+
+    @Test // B-013 anti-farm: a 0-point win carries its reason to the result screen
+    fun noScoreReasonReachesTheSummary() {
+        val g = state(GameFixtures.won).let { it.copy(breakdown = it.breakdown!!.copy(total = 0, noScore = "too_fast")) }
+        assertEquals("too_fast", resultSummary(g, levels).noScore)
+        assertNull(resultSummary(state(GameFixtures.won), levels).noScore)
+    }
+
+    @Test
+    fun breakdownParsesNoScore() {
+        val b = ConfigJson.decodeFromString<Breakdown>("""{"base":0,"errorBonus":0,"hintPenalty":0,"total":0,"noScore":"repeat"}""")
+        assertEquals("repeat", b.noScore)
+    }
 }

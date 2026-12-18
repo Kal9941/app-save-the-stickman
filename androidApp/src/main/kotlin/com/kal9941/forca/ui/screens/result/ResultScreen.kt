@@ -205,7 +205,19 @@ private fun WinCard(s: ResultSummary) {
             )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ScoreRow(stringResource(R.string.result_total), stringResource(R.string.points_plus, s.total), "result_text_total", strong = true)
+        val noScore = when (s.noScore) {
+            null -> null
+            "too_fast" -> stringResource(R.string.result_no_score_too_fast)
+            "repeat" -> stringResource(R.string.result_no_score_repeat)
+            "daily_cap" -> stringResource(R.string.result_no_score_daily_cap)
+            else -> stringResource(R.string.result_no_score_other)
+        }
+        if (noScore == null) {
+            ScoreRow(stringResource(R.string.result_total), stringResource(R.string.points_plus, s.total), "result_text_total", strong = true)
+        } else {
+            // anti-farm (B-013): the reason instead of "+0"
+            Text(noScore, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("result_text_no_score"))
+        }
         s.progress?.let { p ->
             Text(
                 stringResource(R.string.game_header_level, p.level, p.points),

@@ -257,6 +257,10 @@
     <string name="ranking_turn_fresh_daily">Hoje começou do zero: boa sorte!</string>
     <string name="ranking_turn_fresh_weekly">Uma nova semana começou do zero: boa sorte!</string>
     <string name="ranking_turn_fresh_monthly">%1$s começou do zero: boa sorte!</string>
+    <string name="result_no_score_too_fast">Rápido demais! Vitórias em menos de 3 segundos não valem pontos.</string>
+    <string name="result_no_score_repeat">Você já acertou essa palavra antes: desta vez, sem pontos.</string>
+    <string name="result_no_score_daily_cap">Você chegou ao limite de 50 partidas com pontos hoje. Volte amanhã!</string>
+    <string name="result_no_score_other">Esta vitória não vale pontos.</string>
     <string name="ranking_turn_level_reset">Seu nível voltou para o 1. Bora subir de novo!</string>
     <string name="ranking_turn_go_daily">Ver o ranking de hoje</string>
     <string name="ranking_turn_go_weekly">Ver o ranking desta semana</string>

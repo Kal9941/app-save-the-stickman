@@ -5,8 +5,8 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **10 screens · 389 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010`–`F-012` done, acked · `F-013` done 2026-12-18, acked (contract in `B-012`, adopted) · `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-021` open (R5-06) · `T-022` open (Home spacing) · `T-023` open (R5-07) · `T-024` open (layout, portrait) · `T-025` open (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual).
+- **10 screens · 391 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage · `B-013` done (anti-farm) (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-013` done 2026-12-18, acked (contract in `B-012`, adopted) · `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-021` open (R5-06) · `T-022` open (Home spacing) · `T-023` open (R5-07) · `T-024` open (layout, portrait) · `T-025` open (screen scale) · `T-026` open (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual).
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -148,6 +148,17 @@
 - **Status:** done on 2026-12-18 — adopted in R5-07 (0.7.4.1): `month_points`/`month_start` in the profile select, `monthPoints` in `PostGameProfile`, `game_rules.monthly_level_from` read; from that BRT month the level bar uses the month's points ("N pts no mês"), Points shows the lifetime total, the scoring help and the monthly turn card carry the reset copy. Suite `T-023`. Not validated: a real month turn (2027-01-01).
 - **Ack:** 2026-12-18 (db: contract adopted as sent; the first real month turn is 2027-01-01)
   - db note 2026-12-18: F-013 is now on `prod` too (daily `pg_cron` job present), at the operator's request.
+
+- **ID:** `B-013`
+- **Date / origin:** 2026-12-18 · `bd-jogo-forca` (public hardening before the db repo goes public; operator decision)
+- **Type:** contract (on `dev` only; `prod` when the operator asks)
+- **Request:** adopt the anti-farm rule and tell the suite about the QA helper change (`bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §6 "Anti-farm" and §8):
+  - **Anti-farm:** a won game now scores 0 and its `breakdown` gains `noScore` (base/errorBonus/hintPenalty/total all 0) when `too_fast` (won in under `game_rules.min_scored_game_ms`, 3000 ms; normal and daily — a daily keeps its streak day, not the milestone bonus), `repeat` (a normal game on a word the player already won with points) or `daily_cap` (past `game_rules.max_scored_games_per_day`, 50, normal games scored today BRT). `get_game` rebuilds it. Suggest a short message per reason on the result screen instead of "+0".
+  - **QA email helpers (S-004):** `qa_last_email_code` / `qa_delete_email_account` no longer accept the anon key: call them signed in as the suite's QA account (`private.test_players`), else `JF001`/`JF009`. Please relay to the suite (T-018/T-021 not written yet).
+  - Suite impact: `qa_reset_player` deletes the QA account's games, so `repeat`/`daily_cap` never trigger there; a scripted win under 3 s would score 0.
+  - Tests: 366 pgTAP green locally and on `dev`.
+- **Status:** done on 2026-12-18 — app 0.7.6.1: `Breakdown.noScore` parsed; the result shows `result_text_no_score` (copy approved by the operator) instead of the total row. Suite told on `T-018`/`T-021` (QA helpers) and in `T-026`. Not validated on a device (a 0-point win needs a < 3 s or repeated win).
+- **Ack:** 2026-12-18 (db: adopted as sent; the hardening migration is on `prod` too, at the operator's request)
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).

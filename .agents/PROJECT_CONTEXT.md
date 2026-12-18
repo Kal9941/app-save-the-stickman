@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 10 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) |
-| Unit tests (`@Test`) | 389 | `shared/src/commonTest` 305 · `androidApp/src/test` 84 | static count (`[R-COUNT]`) |
-| **Total tests** | **389** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 391 | `shared/src/commonTest` 307 · `androidApp/src/test` 84 | static count (`[R-COUNT]`) |
+| **Total tests** | **391** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -198,6 +198,7 @@ app-jogo-forca/
 | `result_card_points` | card | score card |
 | `result_text_base`, `result_text_bonus`, `result_text_hints` | text | win only: "+20", "+9", "−5" (`breakdown`); hints row only when hints were used |
 | `result_text_total` | text | win "+24 pts"; lose "0" |
+| `result_text_no_score` | text | anti-farm (db `B-013`): replaces `result_text_total` on a 0-point win: "Rápido demais! Vitórias em menos de 3 segundos não valem pontos." / "Você já acertou essa palavra antes: desta vez, sem pontos." / "Você chegou ao limite de 50 partidas com pontos hoje. Volte amanhã!" |
 | `result_text_base_label`, `result_text_bonus_label`, `result_text_hints_label`, `result_text_total_label` | text | row labels: "Palavra fácil/média/difícil", "N erros sobrando", "N dica(s) usada(s)", "Total" / lose "Pontos desta palavra" |
 | `result_text_level`, `result_text_next_level` | text | win only: "Nível N · P pts", "Nível X em Y" |
 | `result_text_category`, `result_text_lose_note` | text | lose only |
