@@ -4,6 +4,7 @@ import android.content.Context
 import com.kal9941.forca.auth.PrefsSettingsStore
 import com.kal9941.forca.net.ConnectivityWatcher
 import com.kal9941.forca.shared.auth.AccountSession
+import com.kal9941.forca.shared.auth.EmailAccount
 import com.kal9941.forca.shared.auth.GuestSession
 import com.kal9941.forca.shared.auth.SupabaseAuthGateway
 import com.kal9941.forca.shared.config.ConfigRepository
@@ -35,6 +36,9 @@ class AppContainer(context: Context) {
 
     /** Google link / D-34 switch / sign-out (R2). Every account change also clears [lastResult] (spec §6.1). */
     val account = AccountSession(auth, session) { profile.mine() }
+
+    /** Email + password accounts (R5-03, D-42). */
+    val email = EmailAccount(auth, session) { profile.mine() }
     val games = GameRepository(supabase)
     val rankings = RankingRepository(supabase)
 

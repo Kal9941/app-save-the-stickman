@@ -44,6 +44,7 @@ import com.kal9941.forca.R
 import com.kal9941.forca.shared.auth.AccountInfo
 import com.kal9941.forca.ui.components.DangerButton
 import com.kal9941.forca.ui.components.GoogleButton
+import com.kal9941.forca.ui.components.SecondaryButton
 import com.kal9941.forca.ui.components.LoadingSection
 import com.kal9941.forca.ui.components.ScreenHeader
 import com.kal9941.forca.ui.components.StandardDialog
@@ -70,6 +71,7 @@ fun SettingsScreen(
     onSwitchAccount: () -> Unit,
     onSignOut: () -> Unit,
     onNickname: () -> Unit = {},
+    onEmail: () -> Unit = {},
 ) {
     var askLogout by rememberSaveable { mutableStateOf(false) }
     // stay until the sign-out or Google switch finishes: leaving would cancel it half-way
@@ -133,6 +135,7 @@ fun SettingsScreen(
                                 modifier = Modifier.padding(horizontal = Spacing.xs).testTag("settings_text_guest"),
                             )
                             GoogleButton(stringResource(R.string.home_google), onGoogle, "settings_button_google", loading = googleBusy)
+                            SecondaryButton(stringResource(R.string.login_email), { if (!googleBusy) onEmail() }, "settings_button_email")
                         }
                         else -> {
                             AccountButton(account.info, googleBusy, onSwitchAccount)
@@ -197,6 +200,8 @@ private fun SwitchRow(title: String, hint: String, on: Boolean, onChange: (Boole
                     hint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // the row's second line (state wording for the reminder; Q-004)
+                    modifier = Modifier.testTag("settings_text_${tag}_hint"),
                 )
             }
             Switch(checked = on, onCheckedChange = null, modifier = Modifier.testTag("settings_switch_$tag"))
@@ -246,20 +251,16 @@ private fun NicknameRow(nickname: String?, onClick: () -> Unit) {
 private fun AccountButton(info: AccountInfo?, busy: Boolean, onClick: () -> Unit) {
     val title = info?.name ?: info?.email ?: stringResource(R.string.settings_account_fallback)
     val email = info?.email?.takeIf { info.name != null }
-    val state = stringResource(R.string.settings_account_state)
+    // an email account (R5-03, artboard 40) has no Google account to switch: no badge, no chevron, not clickable
+    val isEmail = info?.isEmail == true
+    val state = stringResource(if (isEmail) R.string.settings_account_email else R.string.settings_account_state)
     val shape = RoundedCornerShape(Buttons.cardRadius)
-    Surface(
-        onClick = onClick,
-        enabled = !busy,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outline),
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(title, email, state).joinToString(", ") }
-            .testTag("settings_button_account"),
-    ) {
+    val modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 72.dp)
+        .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(title, email, state).joinToString(", ") }
+        .testTag("settings_button_account")
+    val content: @Composable () -> Unit = {
         Row(
             Modifier.padding(horizontal = Spacing.md, vertical = Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
@@ -272,7 +273,7 @@ private fun AccountButton(info: AccountInfo?, busy: Boolean, onClick: () -> Unit
                 ) {
                     Text(info?.initial ?: "?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary)
                 }
-                Image(
+                if (!isEmail) Image(
                     painterResource(R.drawable.ic_google_g),
                     contentDescription = null,
                     modifier = Modifier
@@ -313,10 +314,24 @@ private fun AccountButton(info: AccountInfo?, busy: Boolean, onClick: () -> Unit
                     modifier = Modifier.size(Spacing.lg).testTag("settings_button_account_loading"),
                     strokeWidth = Spacing.xs / 2,
                 )
-            } else {
+            } else if (!isEmail) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
         }
+    }
+    // an email account is information, not a button: a plain Surface (TalkBack must not read "disabled")
+    if (isEmail) {
+        Surface(shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outline), modifier = modifier, content = content)
+    } else {
+        Surface(
+            onClick = onClick,
+            enabled = !busy,
+            shape = shape,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(Buttons.border, MaterialTheme.colorScheme.outline),
+            modifier = modifier,
+            content = content,
+        )
     }
 }
 

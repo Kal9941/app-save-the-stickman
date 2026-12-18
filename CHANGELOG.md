@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.7.0.1 · 2026-12-17 · code 11
+- Email + password accounts (R5-03, D-42): "Entrar com email" in the login dialog and in the guest block of Settings opens a new email screen with Criar conta · Entrar tabs. Criar conta links the email to the current guest (same user, progress kept) and confirms it with a 6-digit code (resend after 60 s); Entrar signs in to an email account (D-34 discard warning first when the guest has progress); "Esqueci a senha" sends a code, then a new password signs in. Settings shows an email account as "Conta com email". New standard components: password `TextInput` (show/hide), `CodeInput`, a dialog's extra action.
+
 ## 0.6.1.1 · 2026-12-17 · code 10
 - Game (Q-003): opening a hint scrolls the game content to the end of the hint card, so the new hint and, after the last one, "Sem mais dicas" are visible on short screens (Samsung A25) without a gesture; also when a game resumes with hints open.
 

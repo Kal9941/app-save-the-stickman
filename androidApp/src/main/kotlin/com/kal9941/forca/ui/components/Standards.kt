@@ -1,6 +1,9 @@
 package com.kal9941.forca.ui.components
 
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +41,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -197,6 +203,8 @@ fun StandardDialog(
     confirmLoading: Boolean = false,
     /** Replaces the filled confirm (e.g. the Google button); actions then stack, confirm on top. */
     confirmSlot: (@Composable (Modifier) -> Unit)? = null,
+    /** A second action between confirm and cancel (e.g. "Entrar com email"); actions then stack. */
+    extraSlot: (@Composable (Modifier) -> Unit)? = null,
     /** Extra content between the body and the actions (e.g. a [TextInput]). Keep it the LAST parameter: a trailing lambda binds here. */
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -238,10 +246,11 @@ fun StandardDialog(
                     }
                 }
             }
-            if (confirmSlot != null || stackDialogActions(confirmText, cancelText)) {
+            if (confirmSlot != null || extraSlot != null || stackDialogActions(confirmText, cancelText)) {
                 // long labels: confirm on top, full width (R2 artboard 13)
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     (confirmSlot ?: confirm)(Modifier.fillMaxWidth())
+                    extraSlot?.invoke(Modifier.fillMaxWidth())
                     if (cancelText != null) SecondaryButton(cancelText, { if (!confirmLoading) onDismiss() }, "${tagPrefix}_button_cancel")
                 }
             } else {
@@ -272,8 +281,14 @@ fun TextInput(
     error: String? = null,
     enabled: Boolean = true,
     onDone: () -> Unit = {},
+    keyboardType: KeyboardType = KeyboardType.Ascii,
+    /** A password: hidden text and an eye button (tag `<tag>_toggle`) that shows it (R5-03). */
+    secret: Boolean = false,
+    /** Prefix of the error/support tags; several fields on one screen need their own (`email_password`). */
+    messagePrefix: String = tag.substringBefore('_'),
 ) {
-    val prefix = tag.substringBefore('_')
+    val prefix = messagePrefix
+    var shown by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -285,9 +300,21 @@ fun TextInput(
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
-            keyboardType = KeyboardType.Ascii,
+            keyboardType = if (secret) KeyboardType.Password else keyboardType,
             imeAction = ImeAction.Done,
         ),
+        visualTransformation = if (secret && !shown) PasswordVisualTransformation() else VisualTransformation.None,
+        trailingIcon = if (!secret) null else {
+            {
+                IconButton(onClick = { shown = !shown }, modifier = Modifier.testTag("${tag}_toggle")) {
+                    Icon(
+                        painterResource(if (shown) R.drawable.ic_visibility_off else R.drawable.ic_visibility),
+                        contentDescription = stringResource(if (shown) R.string.password_hide else R.string.password_show),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        },
         keyboardActions = KeyboardActions(onDone = { onDone() }),
         supportingText = when {
             error != null -> { { Text(error, modifier = Modifier.testTag("${prefix}_text_error")) } }

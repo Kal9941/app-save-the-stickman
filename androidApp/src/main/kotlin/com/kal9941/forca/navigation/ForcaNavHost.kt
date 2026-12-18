@@ -38,6 +38,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.kal9941.forca.shared.core.ForcaLog
+import com.kal9941.forca.shared.auth.EmailError
+import com.kal9941.forca.ui.screens.email.EmailActions
+import com.kal9941.forca.ui.screens.email.EmailEvent
+import com.kal9941.forca.ui.screens.email.EmailScreen
+import com.kal9941.forca.ui.screens.email.EmailTab
+import com.kal9941.forca.ui.screens.email.EmailViewModel
 import com.kal9941.forca.reminder.rememberNotificationPermission
 import com.kal9941.forca.shared.auth.StoredAccount
 import android.os.Build
@@ -79,6 +85,9 @@ import kotlinx.serialization.Serializable
 @Serializable data object HomeRoute
 @Serializable data object PointsRoute
 @Serializable data object SettingsRoute
+
+/** "Entrar com email" (R5-03); [tab] `create` | `signin`. */
+@Serializable data class EmailRoute(val tab: String = "create")
 
 /** [tab] `daily` | `overall` (spec §5 `RankingRoute(tab)`). */
 @Serializable data class RankingRoute(val tab: String = "daily")
@@ -183,10 +192,65 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 LoginDialog(
                     onGoogle = { askLogin = false; tokens?.let(vm.google::start) },
                     onDismiss = { askLogin = false },
+                    onEmail = { askLogin = false; fromHome { nav.navigate(EmailRoute()) } },
                 )
             }
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
             NicknameDialogHost(vm.nickname, notices)
+        }
+        composable<EmailRoute> { entry ->
+            val initial = if (entry.toRoute<EmailRoute>().tab == "signin") EmailTab.SignIn else EmailTab.Create
+            val vm: EmailViewModel = viewModel(factory = viewModelFactory { initializer { EmailViewModel(container, initial) } })
+            val ui by vm.ui.collectAsStateWithLifecycle()
+            val created = stringResource(R.string.notice_account_created)
+            val linked = stringResource(R.string.notice_account_linked)
+            val offline = stringResource(R.string.notice_offline)
+            val rateLimited = stringResource(R.string.notice_rate_limited)
+            val notConfirmed = stringResource(R.string.email_error_not_confirmed)
+            val failed = stringResource(R.string.error_email)
+            val noPassword = stringResource(R.string.notice_password_not_set)
+            LaunchedEffect(vm) {
+                for (event in vm.events) {
+                    when (event) {
+                        is EmailEvent.Done -> {
+                            nav.navigate(HomeRoute) { popUpTo<HomeRoute> { inclusive = true } }
+                            if (!event.passwordSaved) notices.info(noPassword)
+                            else notices.success(if (event.created) created else linked)
+                        }
+                        is EmailEvent.Notice -> when (event.error) {
+                            EmailError.Offline -> notices.offline(offline)
+                            EmailError.RateLimited -> notices.info(rateLimited)
+                            EmailError.EmailNotConfirmed -> notices.info(notConfirmed)
+                            else -> notices.error(failed)
+                        }
+                    }
+                }
+            }
+            val leave = { if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack() }
+            EmailScreen(
+                ui,
+                EmailActions(
+                    onBack = { if (!vm.back()) leave() },
+                    onTab = vm::onTab,
+                    onEmail = vm::onEmail,
+                    onPassword = vm::onPassword,
+                    onCode = vm::onCode,
+                    onNewPassword = vm::onNewPassword,
+                    onCreate = vm::create,
+                    onSignIn = vm::signIn,
+                    onForgot = vm::forgot,
+                    onConfirm = vm::confirmCode,
+                    onSaveNewPassword = vm::saveNewPassword,
+                    onResend = vm::resend,
+                    onChangeEmail = { vm.back() },
+                ),
+            )
+            AccountInUseDialog(
+                ui.confirmPoints,
+                onConfirm = vm::confirmDiscard,
+                onDismiss = vm::dismissDiscard,
+                body = ui.confirmPoints?.let { stringResource(R.string.account_in_use_body_email, it) },
+            )
         }
         composable<SettingsRoute> {
             val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
@@ -231,6 +295,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onSwitchAccount = { tokens?.let(vm.google::switchAccount) },
                 onSignOut = vm::signOut,
                 onNickname = { vm.nickname.open(account.nickname) },
+                onEmail = { nav.navigate(EmailRoute()) { launchSingleTop = true } },
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
             NicknameDialogHost(vm.nickname, notices)
@@ -371,12 +436,13 @@ private fun rememberGoogleTokens(): CredentialManagerTokenSource? {
 
 /** D-34: the Google account already has progress; confirming discards this guest's [points]. */
 @Composable
-private fun AccountInUseDialog(points: Int?, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun AccountInUseDialog(points: Int?, onConfirm: () -> Unit, onDismiss: () -> Unit, body: String? = null) {
     if (points == null) return
     StandardDialog(
         tagPrefix = "account",
         title = stringResource(R.string.account_in_use_title),
-        body = stringResource(R.string.account_in_use_body, points),
+        // the Google wording by default; the email flow says "a conta" (R5-03)
+        body = body ?: stringResource(R.string.account_in_use_body, points),
         confirmText = stringResource(R.string.account_in_use_confirm),
         cancelText = stringResource(R.string.account_in_use_cancel),
         confirmDanger = true,

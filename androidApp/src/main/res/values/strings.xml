@@ -58,7 +58,7 @@
     <string name="ranking_choose_nickname">Escolher apelido</string>
     <!-- Login dialog for guests (R2 artboard 12) -->
     <string name="login_title">Entre para jogar a palavra do dia</string>
-    <string name="login_body">Com a conta Google seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece.</string>
+    <string name="login_body">Com uma conta seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece.</string>
     <string name="login_cancel">Agora não</string>
     <!-- Nickname dialog (R2 artboard 19) -->
     <string name="nickname_title">Escolha seu apelido</string>
@@ -232,4 +232,45 @@
     <string name="error_session">Não deu pra entrar: tente de novo.</string>
     <string name="error_qa_login">Não deu pra entrar na conta de teste: tente de novo.</string>
     <string name="error_nickname">Não deu pra salvar o apelido: tente de novo.</string>
+    <!-- R5-03 standard components -->
+    <string name="password_show">Mostrar senha</string>
+    <string name="password_hide">Ocultar senha</string>
+    <string name="code_input_label">Código de 6 dígitos</string>
+    <!-- R5-03 email + password (artboards 35–40) -->
+    <string name="login_email">Entrar com email</string>
+    <string name="email_title">Entrar com email</string>
+    <string name="email_tab_create">Criar conta</string>
+    <string name="email_tab_signin">Entrar</string>
+    <string name="email_field_address">Email</string>
+    <string name="email_field_password">Senha</string>
+    <string name="email_field_new_password">Nova senha</string>
+    <string name="email_password_support">Mínimo de 8 caracteres</string>
+    <string name="email_create_info">Vamos mandar um código de 6 dígitos para o seu email. Seu progresso de convidado continua nesta conta.</string>
+    <string name="email_button_create">Criar conta</string>
+    <string name="email_button_signin">Entrar</string>
+    <string name="email_forgot">Esqueci a senha</string>
+    <string name="email_signin_info">Se este convidado tem pontos, avisamos antes de entrar: o progresso dele é descartado.</string>
+    <string name="email_code_screen_title">Criar conta</string>
+    <string name="email_code_title">Confira seu email</string>
+    <string name="email_code_info">Mandamos um código de 6 dígitos para %1$s. Ele vale por 1 hora.</string>
+    <string name="email_button_confirm">Confirmar</string>
+    <string name="email_resend_wait">Reenviar código em %1$d:%2$02d</string>
+    <string name="email_resend">Reenviar código</string>
+    <string name="email_change">Trocar email</string>
+    <string name="email_spam">Não chegou? Veja a caixa de spam.</string>
+    <string name="email_reset_title">Nova senha</string>
+    <string name="email_reset_info">Mandamos um código para %1$s. Digite o código e a nova senha.</string>
+    <string name="email_button_save">Salvar e entrar</string>
+    <string name="email_error_invalid">Digite um email válido.</string>
+    <string name="email_error_weak">A senha precisa ter pelo menos 8 caracteres.</string>
+    <string name="email_error_taken">Esse email já tem conta. Use a aba Entrar.</string>
+    <string name="email_error_credentials">Email ou senha incorretos.</string>
+    <string name="email_error_code">Código errado ou vencido.</string>
+    <string name="email_error_not_confirmed">Confirme seu email com o código que mandamos.</string>
+    <string name="notice_rate_limited">Muitas tentativas. Tente de novo em alguns minutos.</string>
+    <string name="error_email">Não deu pra entrar com email: tente de novo.</string>
+    <string name="notice_account_created">Conta criada.</string>
+    <string name="notice_password_not_set">A senha não foi salva. Use Esqueci a senha para criar uma.</string>
+    <string name="settings_account_email">Conta com email</string>
+    <string name="account_in_use_body_email">Entrar nela descarta o progresso deste convidado (%1$d pts). O progresso da conta continua como está.</string>
 </resources>

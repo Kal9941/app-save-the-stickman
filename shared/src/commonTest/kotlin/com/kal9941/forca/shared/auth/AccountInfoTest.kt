@@ -28,3 +28,14 @@ class AccountInfoTest {
         assertEquals("?", AccountInfo(null, null).initial)
     }
 }
+
+class AccountProviderTest {
+    @Test
+    fun emailIdentityIsAnEmailAccount() = assertEquals(true, accountInfoOf(null, "a@b.co", listOf("email")).isEmail)
+
+    @Test
+    fun googleWinsOverEmail() = assertEquals(false, accountInfoOf(null, "a@b.co", listOf("email", "google")).isEmail)
+
+    @Test
+    fun noIdentityIsNotEmail() = assertEquals(false, accountInfoOf(null, "a@b.co").isEmail)
+}

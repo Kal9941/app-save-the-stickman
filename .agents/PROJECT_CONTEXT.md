@@ -21,9 +21,9 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
-| Screens | 8 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) |
-| Unit tests (`@Test`) | 297 | `shared/src/commonTest` 246 · `androidApp/src/test` 51 | static count (`[R-COUNT]`) |
-| **Total tests** | **297** | | E2E lives in `appium-jogo-forca` |
+| Screens | 9 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email (R5) |
+| Unit tests (`@Test`) | 332 | `shared/src/commonTest` 271 · `androidApp/src/test` 61 | static count (`[R-COUNT]`) |
+| **Total tests** | **332** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -96,10 +96,11 @@ app-jogo-forca/
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
-| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 23 | R2, R5 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
+| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 26 | R2, R5 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
 | Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 9 | R2 | `set_nickname` |
 | Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_` | 14 + 3 per row | R2, R4 | `get_ranking` |
-| Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
+| Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
+| Email · `ui/screens/email/EmailScreen.kt` (§10.13) | `email_` | 34 | R5 | Supabase Auth (`updateUser` email/password, `verifyEmailOtp` email_change/recovery, `resendEmail`, `resetPasswordForEmail`, `signInWith(Email)`) |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
 | Tag | Type | What it is / state exposed |
@@ -161,6 +162,8 @@ app-jogo-forca/
 |---|---|---|
 | `notice_success` / `notice_info` / `notice_offline` / `notice_error` | text | notice strip at the top, below the status bar (3.5 s; covers the Home gear meanwhile) |
 | `<button tag>_loading` | progress | spinner inside a `PrimaryButton` in progress |
+| `<field tag>_toggle` | button | eye inside a password `TextInput` (`secret`): shows/hides the text, description "Mostrar senha"/"Ocultar senha" (R5-03); e.g. `email_field_password_toggle` |
+| `<code tag>_error` | text | error under a 6-digit `CodeInput` (R5-03); e.g. `email_field_code_error` |
 
 ### 10.5 Game (route `GameRoute`)
 | Tag | Type | What it is / state exposed |
@@ -245,14 +248,16 @@ app-jogo-forca/
 | `settings_switch_dark` | switch | visual only (always `checked="false"` in the UiAutomator2 dump: read the row); dark mode is off by default, saved on the device (`forca_settings`), the whole app follows it at once |
 | `settings_text_section_notify` | text | "NOTIFICAÇÕES", between Aparência and Conta; **logged-in accounts only** (absent for guests and while the account loads; R5-02, artboard 32) |
 | `settings_row_notify` / `settings_text_notify` | row / text | whole row toggles and **carries the state** (`checked` = setting on **and** Android allows notifications) / "Avisar da palavra do dia" + "Todo dia às 9h, se você ainda não jogou" (on) or "Desligado" (off). Turning on without permission → Android 13+ prompt (once), later → the app's notification settings |
+| `settings_text_dark_hint` / `settings_text_notify_hint` | text | each row's second line: "Deixa o app com fundo escuro" / "Todo dia às 9h, se você ainda não jogou" or "Desligado" (follows `checked`; `Q-004`) |
 | `settings_switch_notify` | switch | visual only, like `settings_switch_dark`: read the row. On by default; saved on the device (`daily_reminder`); `qa_notify=true` (dev launch extra) runs the 9:00 check at once |
 | `settings_loading_account` | progress | account section while the session is read |
 | `settings_text_guest` | text | guest only: "Você está jogando como convidado. Entre com Google para guardar seu progresso." |
 | `settings_button_google` | button | guest only: "Entrar com Google" (same outcomes as `home_button_google`; Linked/Switched → fresh Home + notice "Conta conectada.") |
-| `settings_button_account` | button | signed in only: the Google account; tap → Google sheet to pick another account (signs in as it; `settings_button_account_loading` while it runs) → fresh Home + notice |
+| `settings_button_email` | button | guest only, under Google: "Entrar com email" → `EmailRoute` (§10.13, R5-03) |
+| `settings_button_account` | button | signed in only: the account. Google: tap → Google sheet to pick another account (signs in as it; `settings_button_account_loading` while it runs) → fresh Home + notice. Email account (R5-03, artboard 40): the email as the name, no Google badge, no chevron, not clickable (`enabled=false`) |
 | `settings_image_account` | image | avatar circle with the initial of the name (else email) |
 | `settings_text_account_name` / `settings_text_account_email` | text | Google name (falls back to the email, then "Conta Google") / email (only when a name exists) |
-| `settings_text_account_state` | text | "Conta Google conectada" |
+| `settings_text_account_state` | text | "Conta Google conectada", or "Conta com email" for an email account (R5-03) |
 | `settings_button_nickname` / `settings_text_nickname` | button / text | signed in only (hidden when the profile cannot be read): row "Apelido" with the nickname, or "Escolha seu apelido" when none → `nickname_dialog` ("Trocar apelido", pre-filled); saved → the row shows it |
 | `settings_button_logout` | button | signed in only: "Sair da conta" (`settings_button_logout_loading` while signing out) → `logout_dialog` |
 | `settings_text_version` | text | "Salve o Boneco · versão 0.3.0.1" (`versionName`, 4 parts, from `version.properties`) |
@@ -286,5 +291,26 @@ app-jogo-forca/
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `login_dialog` | dialog | guest taps `home_button_ranking` |
-| `login_text_title` / `login_text_body` | text | "Entre para jogar a palavra do dia" / "Com a conta Google seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece." |
+| `login_text_title` / `login_text_body` | text | "Entre para jogar a palavra do dia" / "Com uma conta seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece." |
 | `login_button_confirm` / `login_button_cancel` | button | Google button "Entrar com Google" on top (closes the dialog; same outcomes as `home_button_google`, spinner on `home_button_google`) / "Agora não" |
+| `login_button_email` | button | "Entrar com email", between Google and "Agora não" (R5-03, artboard 35): closes the dialog and opens `EmailRoute` (§10.13) |
+
+### 10.13 Email (route `EmailRoute(tab)`, from `login_button_email` / `settings_button_email`; R5-03 artboards 36–39)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `email_button_back` / `email_text_title` | button / text | back: from the code or reset step to the form, else leaves; title "Entrar com email" (form), "Criar conta" (code), "Nova senha" (reset) |
+| `email_tab_create` / `email_tab_signin` | tab | "Criar conta" / "Entrar" (`selected` = current tab); the route opens on Criar conta |
+| `email_card_form` | card | the form: `email_field_address` + `email_field_password` |
+| `email_field_address` | field | "Email"; error `email_address_text_error`: "Digite um email válido." / "Esse email já tem conta. Use a aba Entrar." |
+| `email_field_password` (+ `email_field_password_toggle`) | field | "Senha", hidden; the eye shows it. Support `email_password_text_support` "Mínimo de 8 caracteres" (Criar conta only); error `email_password_text_error`: "A senha precisa ter pelo menos 8 caracteres." / "Email ou senha incorretos." |
+| `email_text_create_info` / `email_button_create` | text / button | Criar conta: "Vamos mandar um código de 6 dígitos…" / "Criar conta" (spinner `email_button_create_loading`) → code step |
+| `email_button_forgot` / `email_button_signin` / `email_text_signin_info` | button / button / text | Entrar: "Esqueci a senha" (→ reset step, D-34 dialog first if the guest has progress) / "Entrar" (D-34 dialog first; success → fresh Home + "Conta conectada.") / note under the card |
+| `email_card_code` / `email_text_code_title` / `email_text_code_info` | card / text / text | code step: "Confira seu email" / "Mandamos um código de 6 dígitos para <email>. Ele vale por 1 hora." |
+| `email_field_code` | field | six boxes, digits only (paste works); error `email_field_code_error` "Código errado ou vencido." |
+| `email_button_confirm` | button | "Confirmar" → fresh Home + notice "Conta criada." (same user, progress kept; Settings shows "Conta com email") |
+| `email_text_resend_wait` / `email_button_resend` | text / button | "Reenviar código em 0:59"… for 60 s, then "Reenviar código" (code and reset steps) |
+| `email_button_change` / `email_text_spam` | button / text | "Trocar email" (back to the form) / "Não chegou? Veja a caixa de spam." |
+| `email_card_reset` / `email_text_reset_info` | card / text | reset step: "Mandamos um código para <email>. Digite o código e a nova senha." (+ `email_field_code`) |
+| `email_field_new_password` (+ `email_field_new_password_toggle`) | field | "Nova senha"; support `email_new_password_text_support`, error `email_new_password_text_error` |
+| `email_button_save` | button | "Salvar e entrar" → fresh Home + "Conta conectada." |
+| Notices | — | offline → `notice_offline`; rate limit → info "Muitas tentativas. Tente de novo em alguns minutos."; other → error "Não deu pra entrar com email: tente de novo."; D-34 dialog = §10.8 `account_*` with body "…O progresso da conta continua como está." |

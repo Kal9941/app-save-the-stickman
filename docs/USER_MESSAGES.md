@@ -7,7 +7,17 @@
 | `notice_offline` | Sem conexão. Tente de novo. | offline | any server call without network |
 | `error_generic` | Não deu pra carregar: tente de novo. | error | Home, Points, Ranking load failure (not offline; Ranking `JF015` returns Home silently) |
 | `error_session` | Não deu pra entrar: tente de novo. | error | guest sign-in failure (not offline) |
-| `notice_account_linked` | Conta conectada. | success | Google link or switch done (Home, or Settings → fresh Home) |
+| `notice_account_linked` | Conta conectada. | success | Google link or switch done (Home, or Settings → fresh Home); email sign-in or new password saved (R5-03 → fresh Home) |
+| `notice_account_created` | Conta criada. | success | email code confirmed: the guest became an email account (R5-03 → fresh Home) |
+| `notice_password_not_set` | A senha não foi salva. Use Esqueci a senha para criar uma. | info | email code accepted (account created, or signed in by a recovery code) but the password was refused or offline (R5-03 → fresh Home) |
+| `notice_rate_limited` | Muitas tentativas. Tente de novo em alguns minutos. | info | email screen: Supabase `over_email_send_rate_limit` / `over_request_rate_limit` |
+| `error_email` | Não deu pra entrar com email: tente de novo. | error | email screen, any other failure (not offline, not a field error) |
+| `email_error_invalid` | Digite um email válido. | field | email screen: local check or `email_address_invalid` |
+| `email_error_weak` | A senha precisa ter pelo menos 8 caracteres. | field | email screen: local check (8) or `weak_password` |
+| `email_error_taken` | Esse email já tem conta. Use a aba Entrar. | field | Criar conta: `email_exists` / `user_already_exists` (also a Google account's email) |
+| `email_error_credentials` | Email ou senha incorretos. | field | Entrar: `invalid_credentials` |
+| `email_error_code` | Código errado ou vencido. | field | code / reset step: incomplete code or `otp_expired` |
+| `email_error_not_confirmed` | Confirme seu email com o código que mandamos. | info | Entrar: `email_not_confirmed` |
 | `notice_no_google_account` | Nenhuma conta Google neste aparelho. | info | Google sheet: no account on the device |
 | `error_google` | Não deu pra entrar com Google: tente de novo. | error | Google sign-in failure (not offline, not cancelled) |
 | `notice_logged_out` | Você saiu da conta. | success | sign-out done (Settings → Home as a new guest) |

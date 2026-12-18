@@ -4,6 +4,7 @@ import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.core.timed
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
@@ -48,6 +49,25 @@ interface AuthGateway {
 
     /** Name and email of a signed-in (non-guest) user; null for a guest. */
     suspend fun accountInfo(): AccountInfo? = null
+
+    // Email + password accounts (R5-03, D-42). Defaults keep test fakes that do not need them compiling.
+
+    /** Attaches [email] to the current (anonymous) user; Supabase mails a 6-digit code ("Change email address"). */
+    suspend fun requestEmailLink(email: String): Unit = throw AppError.Unknown("unsupported")
+
+    /** Confirms the [code] mailed by [requestEmailLink]; the user becomes permanent (same id). */
+    suspend fun verifyEmailChange(email: String, code: String): Unit = throw AppError.Unknown("unsupported")
+
+    suspend fun resendEmailChange(email: String): Unit = throw AppError.Unknown("unsupported")
+
+    /** Sets the signed-in user's password (only after the email is confirmed). */
+    suspend fun setPassword(password: String): Unit = throw AppError.Unknown("unsupported")
+
+    /** Mails a 6-digit recovery code ("Reset password"). */
+    suspend fun sendPasswordReset(email: String): Unit = throw AppError.Unknown("unsupported")
+
+    /** Signs in with the recovery [code], replacing the current session. */
+    suspend fun verifyRecovery(email: String, code: String): Unit = throw AppError.Unknown("unsupported")
 }
 
 class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
@@ -97,7 +117,31 @@ class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
 
     override suspend fun accountInfo(): AccountInfo? {
         val user = client.auth.currentUserOrNull()?.takeUnless { it.isAnonymous ?: true } ?: return null
-        return accountInfoOf(user.userMetadata, user.email)
+        return accountInfoOf(user.userMetadata, user.email, user.identities?.map { it.provider }.orEmpty())
+    }
+
+    override suspend fun requestEmailLink(email: String) {
+        timed("auth", "requestEmailLink") { client.auth.updateUser { this.email = email } }
+    }
+
+    override suspend fun verifyEmailChange(email: String, code: String) {
+        timed("auth", "verifyEmailChange") { client.auth.verifyEmailOtp(type = OtpType.Email.EMAIL_CHANGE, email = email, token = code) }
+    }
+
+    override suspend fun resendEmailChange(email: String) = timed("auth", "resendEmailChange") {
+        client.auth.resendEmail(OtpType.Email.EMAIL_CHANGE, email)
+    }
+
+    override suspend fun setPassword(password: String) {
+        timed("auth", "setPassword") { client.auth.updateUser { this.password = password } }
+    }
+
+    override suspend fun sendPasswordReset(email: String) = timed("auth", "sendPasswordReset") {
+        client.auth.resetPasswordForEmail(email)
+    }
+
+    override suspend fun verifyRecovery(email: String, code: String) {
+        timed("auth", "verifyRecovery") { client.auth.verifyEmailOtp(type = OtpType.Email.RECOVERY, email = email, token = code) }
     }
 
     override suspend fun linkGoogle(token: GoogleToken) = timed("auth", "linkGoogle") {

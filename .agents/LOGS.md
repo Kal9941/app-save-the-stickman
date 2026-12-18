@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-17 · Q-003 (suite `A-003`) · done: a new hint scrolls to the hint card's end (0.6.1.1, `4df7022`); validated by `T-017` passed 2026-12-17 (7.3 2x, 2.x/3.1/7.x).
 - 2026-12-17 (App) · `Q-003` (suite `A-003`, 7.3 on the A25) · 0.6.1.1 (code 10), 297 tests (+3, `HintRevealTest`) · a new hint scrolls the game content to the hint card's end (`revealHintCardEnd`); checked on the A25 offline; suite `T-017` + APK `T-017_20261217-2047.apk`.
 - 2026-12-17 (App) · R5-02 daily-word reminder · version 0.6.0.1 (code 9), 294 tests (+39) · built: `ReminderSettings`/`reminderSchedule`/`GuestSession.storedAccount` (shared), WorkManager 2.12.0 `DailyReminderWorker` at 9:00, Settings "Notificações" row (accounts only), permission once after the first daily, `qa_notify` extra; checked on the Samsung A25 (guest: no section, `skipped no_permission`/`guest`); suite `T-016` + APK `T-016_20261217-2036.apk` (rebuilt after the final review). Operator's phone is now the Samsung A25 `RXCX307E8QR` (`AGENTS.md` updated).
 - 2026-12-17 (App) · `F-010` (db) · R5-01 · done on `dev` (`20261217225319_f010_nickname_filter.sql`, 269/269 pgTAP): leetspeak map, repeated letters as patterns, bigger list with `whole_only` short terms; contract unchanged (`JF014`), no app change; known false hit kept: `aviador`. Suite `T-015` opened (no APK).
