@@ -6,6 +6,10 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-18 · `T-024` passed, acked · keyboard row V–Z under P–T, Home no scroll with the 3-line daily card, portrait lock (0.7.4.2, `80fb499`).
+- 2026-12-18 · `T-022` passed · Home "Jogar" gap equal to the cards' (0.7.3.2, `ec92f7a`).
+- 2026-12-18 · `B-013` (db, anti-farm) · done: `result_text_no_score` replaces the total on a 0-point win (0.7.6.1, `6a01983`); suite `T-026`.
+- 2026-12-18 · `B-012` (db `F-013`) · done: monthly level adopted (R5-07, 0.7.4.1, `80fb499`); suite `T-023` passed partially (not yet read).
 - 2026-12-17 · Q-003 (suite `A-003`) · done: a new hint scrolls to the hint card's end (0.6.1.1, `4df7022`); validated by `T-017` passed 2026-12-17 (7.3 2x, 2.x/3.1/7.x).
 - 2026-12-17 (App) · `Q-003` (suite `A-003`, 7.3 on the A25) · 0.6.1.1 (code 10), 297 tests (+3, `HintRevealTest`) · a new hint scrolls the game content to the hint card's end (`revealHintCardEnd`); checked on the A25 offline; suite `T-017` + APK `T-017_20261217-2047.apk`.
 - 2026-12-17 (App) · R5-02 daily-word reminder · version 0.6.0.1 (code 9), 294 tests (+39) · built: `ReminderSettings`/`reminderSchedule`/`GuestSession.storedAccount` (shared), WorkManager 2.12.0 `DailyReminderWorker` at 9:00, Settings "Notificações" row (accounts only), permission once after the first daily, `qa_notify` extra; checked on the Samsung A25 (guest: no section, `skipped no_permission`/`guest`); suite `T-016` + APK `T-016_20261217-2036.apk` (rebuilt after the final review). Operator's phone is now the Samsung A25 `RXCX307E8QR` (`AGENTS.md` updated).
@@ -46,6 +50,7 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, what it covers) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-18 · App block (`ec92f7a`, `80fb499`, `6a01983`; 0.7.3.2 → 0.7.6.1, 391 tests) · Home spacing and no-scroll layout, centred keyboard row, portrait lock (D-53), screen-fitted UI scale (D-54, audited on simulated screens), monthly level built (D-52, waits for `T-023`), anti-farm copy (`B-013`); R6 setup guide `docs/R6_OPERATOR_SETUP.md`, D-47..D-51; remote renamed to `Kal9941/app-save-the-stickman`.
 - 2026-12-18 · R5-05 Nickname limit (D-44, db `F-011`, `5e557b9`, 0.7.2.1) · one free change for everyone, free-change note, paid dialog with "Ver na loja" (notice until R6-07), `JF019` → paid dialog; no price in the app. Suite `T-020` passed (APK `T-021_20261218-1355.apk`, 4.15–4.17).
 - 2026-12-18 · R5-04 Scoring help (D-43, `8cd9453`, 0.7.1.1) · "?" on Points → "Como funciona a pontuação": computed example + 9 rule cards from the server config, `streak_milestones` read. Suite `T-019` passed.
 - 2026-12-18 · R5-02 Daily reminder (D-41, `fe2baa0`, 0.6.0.1) · 9:00 WorkManager notification for accounts, skipped when the daily is played, Settings "NOTIFICAÇÕES" toggle, permission asked after the first finished daily; Q-004 hint tags. Suite `T-016` passed (APK `T-018_20261217-2344.apk`; 4.11 Google consent = device setup).

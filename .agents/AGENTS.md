@@ -373,6 +373,7 @@ The README `🔮 Roadmap` section lists every release as a checkbox (`* [x]`/`* 
 | Action confirmation (success, error, offline, info) | `Notices` (colored strip at the top, below the status bar), text in `docs/USER_MESSAGES.md`. |
 | Loading | `LoadingScreen`/`LoadingSection`/`LoadingButton`, immediate (no 1 s delay); a screen with data in memory is born with it. |
 | Cards and list items | `StandardCard` and `CardItem`; never a loose `Card`. Ranking rows in `LazyColumn`. |
+| Screen size and orientation (D-53, D-54) | Portrait only. `ui/theme/UiScale.kt` fits the whole UI to the screen (base 1220×2712 px at 520 dpi = operator's Xiaomi); write layouts in plain dp for that screen, never per-device sizes. Check new screens with `adb shell wm size` / `wm density` (e.g. 720x1520@320, 1080x1920@420) and reset both after; long screens may scroll. |
 | Colors and text | Theme tokens only (`MaterialTheme.colorScheme`, brand colors in `ui/theme/Color.kt`) and `MaterialTheme.typography`; no `Color(0x…)`, `fontSize` or `FontWeight` loose in screens. Destructive = brand red. Text never in a color under 4.5:1 contrast on its background. |
 | Errors (server, network or app) | Every error **becomes a notice** (`Notices.error`) and is logged (Logcat `Forca`, never token/word). No exception closes the app. |
 | Light and dark theme | Follows the system; every new element is checked in both themes (P0-02 palette). |
