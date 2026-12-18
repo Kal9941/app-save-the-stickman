@@ -47,7 +47,7 @@ private fun String.capitalized() = replaceFirstChar { it.uppercase() }
  * was ranked in. [onGo] = dismiss + open that tab; [onHistory] = dismiss + that tab's history; outside tap = dismiss.
  */
 @Composable
-fun RankingTurnCard(turn: RankingTurn, onGo: () -> Unit, onHistory: () -> Unit, onDismiss: () -> Unit) {
+fun RankingTurnCard(turn: RankingTurn, onGo: () -> Unit, onHistory: () -> Unit, onDismiss: () -> Unit, levelReset: Boolean = false) {
     val today = todayInBrasilia()
     val label = periodLabel(turn.kind, turn.periodStart, today)
     val next = nextPeriodLabel(turn.kind, turn.periodStart, today)
@@ -119,6 +119,14 @@ fun RankingTurnCard(turn: RankingTurn, onGo: () -> Unit, onHistory: () -> Unit, 
                     textAlign = TextAlign.Center,
                     modifier = Modifier.testTag("ranking_turn_text_fresh"),
                 )
+                if (levelReset) {
+                    Text(
+                        stringResource(R.string.ranking_turn_level_reset),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("ranking_turn_text_level"),
+                    )
+                }
             }
         }
     }

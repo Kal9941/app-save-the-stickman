@@ -163,7 +163,10 @@ private fun sectionText(section: HelpSection, config: GameConfig): Triple<String
         HelpSection.Lost -> Triple("0", stringResource(R.string.help_lost_title), stringResource(R.string.help_lost_body))
         HelpSection.Levels -> Triple(
             "${config.levels.size}", stringResource(R.string.help_levels_title),
-            stringResource(R.string.help_levels_body, levelThresholds(config.levels)),
+            stringResource(
+                if (com.kal9941.forca.shared.profile.monthlyLevel(config.rules, null)) R.string.help_levels_body_monthly else R.string.help_levels_body,
+                levelThresholds(config.levels),
+            ),
         )
         HelpSection.Rankings -> Triple("#", stringResource(R.string.help_rankings_title), stringResource(R.string.help_rankings_body))
         HelpSection.Practice -> Triple("T", stringResource(R.string.help_practice_title), stringResource(R.string.help_practice_body))

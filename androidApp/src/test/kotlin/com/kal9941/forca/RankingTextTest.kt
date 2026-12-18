@@ -1,6 +1,7 @@
 package com.kal9941.forca
 
 import com.kal9941.forca.shared.ranking.RankingKind
+import com.kal9941.forca.ui.screens.ranking.levelResetOnTurn
 import com.kal9941.forca.ui.screens.ranking.monthName
 import com.kal9941.forca.ui.screens.ranking.nextPeriodLabel
 import com.kal9941.forca.ui.screens.ranking.periodLabel
@@ -39,5 +40,13 @@ class RankingTextTest {
     fun nextPeriodNamesTheCurrentOne() {
         assertEquals("dezembro", nextPeriodLabel(RankingKind.Monthly, "2026-11-01", today))
         assertEquals("janeiro", nextPeriodLabel(RankingKind.Monthly, "2026-12-01", LocalDate.of(2027, 1, 2)))
+    }
+
+    @Test // R5-07 (D-52): the monthly card says the level restarted only when the new month is under the rule
+    fun levelResetLineOnMonthlyTurns() {
+        assertEquals(true, levelResetOnTurn(RankingKind.Monthly, "2026-12-01", "2027-01-01"))
+        assertEquals(false, levelResetOnTurn(RankingKind.Monthly, "2026-11-01", "2027-01-01"))
+        assertEquals(false, levelResetOnTurn(RankingKind.Weekly, "2027-01-04", "2027-01-01"))
+        assertEquals(false, levelResetOnTurn(RankingKind.Monthly, "2027-01-01", null))
     }
 }

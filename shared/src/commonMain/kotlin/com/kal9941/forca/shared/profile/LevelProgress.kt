@@ -10,7 +10,19 @@ data class LevelProgress(
     val nextMinPoints: Int?,
     val missing: Int,
     val fraction: Float,
+    /** R5-07: [points] are the month's points ("pts no mês"); [total] is the lifetime total. */
+    val monthly: Boolean = false,
+    val total: Int = points,
 )
+
+/**
+ * R5-07 (D-52): the level follows the month's points once [monthStart] (the profile's BRT month, or today when
+ * unknown) reaches `game_rules.monthly_level_from`. ISO dates compare as strings.
+ */
+fun monthlyLevel(rules: com.kal9941.forca.shared.config.GameRules, monthStart: String?): Boolean {
+    val from = rules.monthlyLevelFrom ?: return false
+    return (monthStart ?: com.kal9941.forca.shared.core.brtDate()) >= from
+}
 
 /**
  * Derives the level band of [points] from the `level_config` thresholds (any order).

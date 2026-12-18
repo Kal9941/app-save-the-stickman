@@ -73,7 +73,7 @@ fun HomeScreen(
     RuledPaper {
         Box(Modifier.fillMaxSize()) {
             // scrolls on short screens or large fonts (the daily card made Home taller); on a tall screen the
-            // min height keeps the guest/nickname line at the bottom through the weighted spacer
+            // min height keeps the guest/nickname line at the bottom (SpaceBetween)
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
                 Modifier
@@ -81,8 +81,11 @@ fun HomeScreen(
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
                     .padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.xxl, bottom = Spacing.xxl),
-                verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+                // two groups: the free space goes between them only, so no spacedBy gap is spent around an empty
+                // spacer (a 3-line daily card made the Home scroll on a 2712 px phone, operator 2026-12-18)
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xl)) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     HangmanFigure(partsLeft = 5, size = HeroSize, tag = "home_image_hangman")
                     Text(
@@ -120,7 +123,9 @@ fun HomeScreen(
                         GoogleButton(stringResource(R.string.home_login), onLogin, "home_button_login", loading = googleBusy, googleMark = false)
                     }
                 }
-                Spacer(Modifier.weight(1f)) // the guest/nickname line stays at the bottom
+            }
+            // the guest/nickname line stays at the bottom; md is its least gap when the screen scrolls
+            Box(Modifier.fillMaxWidth().padding(top = Spacing.md)) {
                 when {
                     isGuest -> Text(
                         stringResource(R.string.home_guest),
@@ -144,6 +149,7 @@ fun HomeScreen(
                         Modifier.fillMaxWidth(),
                     )
                 }
+            }
             }
             }
             IconButton(
@@ -174,7 +180,11 @@ fun ProgressCard(progress: LevelProgress, prefix: String, extra: String? = null)
                 modifier = Modifier.testTag("${prefix}_text_level"),
             )
             Text(
-                stringResource(R.string.points_n, progress.points),
+                if (progress.monthly) {
+                    stringResource(R.string.points_month, progress.points.toString())
+                } else {
+                    stringResource(R.string.points_n, progress.points)
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = ForcaThemeExt.colors.points,
                 modifier = Modifier.testTag("${prefix}_text_points"),

@@ -51,6 +51,8 @@ data class PostGameProfile(
     val level: Int,
     val leveledUp: Boolean = false,
     val wordsSolved: Int = 0,
+    /** R5-07 (`B-012`): the month's points after this game; `leveledUp` is relative to the month. */
+    val monthPoints: Int = 0,
 )
 
 /** The visible game state; `word`, `breakdown` and `profile` exist only when the game is finished. */

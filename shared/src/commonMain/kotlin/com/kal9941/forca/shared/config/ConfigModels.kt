@@ -26,6 +26,8 @@ data class GameRules(
     @SerialName("hint_cost") val hintCost: Int,
     @SerialName("min_solved_points") val minSolvedPoints: Int,
     @SerialName("daily_multiplier") val dailyMultiplier: Int,
+    /** R5-07 (D-52, `B-012`): BRT day from which the level follows the month's points; null on an older db. */
+    @SerialName("monthly_level_from") val monthlyLevelFrom: String? = null,
 )
 
 /** Row of `difficulty_points` (D-16). */

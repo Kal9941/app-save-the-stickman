@@ -16,4 +16,8 @@ data class Profile(
     val nickname: String? = null,
     /** Free nickname changes left (F-011/`B-011`, D-44); the first choice never spends one. */
     @SerialName("nickname_changes_left") val nicknameChangesLeft: Int = 1,
+    /** Points of the games finished in [monthStart]'s BRT month (R5-07, `B-012`). */
+    @SerialName("month_points") val monthPoints: Int = 0,
+    /** First day ("YYYY-MM-DD") of the BRT month [monthPoints] belongs to. */
+    @SerialName("month_start") val monthStart: String? = null,
 )

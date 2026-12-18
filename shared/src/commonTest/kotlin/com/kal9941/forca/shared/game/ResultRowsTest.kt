@@ -107,4 +107,11 @@ class ResultRowsTest {
         assertEquals(0, s.total)
         assertEquals(2, s.multiplier)
     }
+
+    @Test // R5-07: after the start date the result bar follows the month's points
+    fun monthlyResultUsesMonthPoints() {
+        val g = state(GameFixtures.won).let { it.copy(profile = it.profile!!.copy(totalPoints = 1240, level = 1, monthPoints = 40)) }
+        assertEquals(40, resultSummary(g, levels, monthly = true).progress?.points)
+        assertEquals(1240, resultSummary(g, levels).progress?.points)
+    }
 }

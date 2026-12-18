@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 10 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) |
-| Unit tests (`@Test`) | 370 | `shared/src/commonTest` 294 · `androidApp/src/test` 76 | static count (`[R-COUNT]`) |
-| **Total tests** | **370** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 389 | `shared/src/commonTest` 305 · `androidApp/src/test` 84 | static count (`[R-COUNT]`) |
+| **Total tests** | **389** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -143,6 +143,7 @@ app-jogo-forca/
 | `points_text_title` | text | "Pontos e níveis" |
 | `points_loading` / `points_button_retry` | progress / button | loading / retry after a non-offline error |
 | `points_card_progress`, `points_text_level`, `points_text_points`, `points_progress_level`, `points_text_missing` | card | same as Home's card; `points_text_missing` ends with " · N palavras acertadas" (`profiles.words_solved`, `B-004`) |
+| `points_text_total` | text | R5-07 (from `game_rules.monthly_level_from`): "1.240 pontos no total" (lifetime `total_points`) under the card; `points_text_points` then reads "N pts no mês" here and on Home |
 | `points_row_level_1`..`_5` | row | level row (`LazyColumn`) |
 | `points_text_badge_N`, `points_text_row_title_N`, `points_text_mix_N` | text | per row: badge "N", "Nível N · M pts", word mix ("Fáceis 80% · Médias 20%") |
 | `points_text_state_1`..`_5` | text | "Concluído" / "Atual" / "Bloqueado" |
@@ -292,6 +293,7 @@ app-jogo-forca/
 | `ranking_button_me_nickname` | button | no nickname: "Escolher apelido" → `nickname_dialog`; also opened once per visit on the first list without a nickname; saved → the tab reloads |
 | `ranking_turn` (prefix) · `ranking_turn_dialog` / `ranking_turn_text_title` | dialog / text | turn card (D-46, mockup 47): after the first list loads, one per closed period the player was ranked in and has not seen (`ranking_unseen_turns`), oldest first; title "O dia 17/12 terminou" · "A semana de 07/12 a 13/12 terminou" · "Novembro terminou"; pops in (none when animations are off) |
 | `ranking_turn_text_position` / `ranking_turn_text_place` / `ranking_turn_text_body` / `ranking_turn_text_fresh` | text | "3º" / "Você ficou em 3º lugar" / "No ranking mensal de novembro, com 1.240 pontos." (daily/weekly alike) / "Dezembro começou do zero: boa sorte!" · "Hoje começou do zero: boa sorte!" · "Uma nova semana começou do zero: boa sorte!" |
+| `ranking_turn_text_level` | text | R5-07: monthly card only, when the month that began is under the monthly-level rule: "Seu nível voltou para o 1. Bora subir de novo!" |
 | `ranking_turn_button_confirm` / `ranking_turn_button_history` | button | "Ver o ranking de dezembro" · "Ver o ranking de hoje" · "Ver o ranking desta semana" → card marked seen (`mark_turns_seen`), that tab opens, next card if any / "Meu histórico" → marked seen, `history_sheet` of that period's tab; outside tap or back = marked seen |
 | `history_sheet` / `history_text_title` | sheet / text | bottom sheet (mockup 48) / "Meu histórico · Diário" (· Semanal · Mensal) |
 | `history_loading` / `history_button_retry` | progress / button | loading `ranking_history` / "Tentar de novo" after a failure |

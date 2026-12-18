@@ -77,6 +77,16 @@ private fun PointsContent(
     val solved = stringResource(if (wordsSolved == 1) R.string.words_solved_one else R.string.words_solved_other, wordsSolved)
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         item { ProgressCard(progress, "points", extra = solved) }
+        if (progress.monthly) {
+            item {
+                Text(
+                    stringResource(R.string.points_lifetime, com.kal9941.forca.ui.screens.ranking.points(progress.total)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ForcaThemeExt.colors.muted,
+                    modifier = Modifier.testTag("points_text_total"),
+                )
+            }
+        }
         items(rows, key = { it.level }) { LevelRowItem(it) }
         item { HowPoints(config) }
     }

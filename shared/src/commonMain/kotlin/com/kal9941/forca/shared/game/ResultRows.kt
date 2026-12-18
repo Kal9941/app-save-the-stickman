@@ -33,7 +33,7 @@ data class ResultSummary(
     val errors: Int get() = maxErrors - errorsLeft
 }
 
-fun resultSummary(game: GameState, levels: List<LevelConfig>): ResultSummary {
+fun resultSummary(game: GameState, levels: List<LevelConfig>, monthly: Boolean = false): ResultSummary {
     val b = game.breakdown
     val p = game.profile
     return ResultSummary(
@@ -47,7 +47,7 @@ fun resultSummary(game: GameState, levels: List<LevelConfig>): ResultSummary {
         hintsUsed = game.hintsShown.size,
         hintPenalty = b?.hintPenalty ?: 0,
         total = b?.total ?: 0,
-        progress = p?.let { progressFor(Profile(it.totalPoints, it.level, it.wordsSolved), levels) },
+        progress = p?.let { progressFor(Profile(it.totalPoints, it.level, it.wordsSolved, monthPoints = it.monthPoints), levels, monthly) },
         leveledUp = p?.leveledUp == true,
         newLevel = p?.takeIf { it.leveledUp }?.level,
         daily = game.isDaily,

@@ -107,6 +107,8 @@
     <string name="error_google">Não deu pra entrar com Google: tente de novo.</string>
     <string name="level_n">Nível %1$d</string>
     <string name="points_n">%1$d pts</string>
+    <string name="points_month">%1$s pts no mês</string>
+    <string name="points_lifetime">%1$s pontos no total</string>
     <string name="level_missing">Faltam %1$d pts para o nível %2$d</string>
     <string name="level_max">Nível máximo alcançado</string>
 
@@ -147,6 +149,7 @@
     <string name="help_lost_body">Vale 0 pontos. Você nunca perde pontos.</string>
     <string name="help_levels_title">Níveis</string>
     <string name="help_levels_body">Cada nível começa num total de pontos: %1$s. Você nunca desce de nível.</string>
+    <string name="help_levels_body_monthly">Cada nível começa num total de pontos do mês: %1$s. Todo dia 1º, às 00:00 de Brasília, o nível volta para o 1; seus pontos totais continuam guardados.</string>
     <string name="help_rankings_title">Rankings</string>
     <string name="help_rankings_body">Diário: pontos de todas as palavras de hoje. Semanal: de segunda a domingo. Mensal: do dia 1º ao fim do mês. Cada um zera às 00:00, horário de Brasília (UTC−3), e mostra onde você ficou.</string>
     <string name="help_practice_title">Treino</string>
@@ -254,6 +257,7 @@
     <string name="ranking_turn_fresh_daily">Hoje começou do zero: boa sorte!</string>
     <string name="ranking_turn_fresh_weekly">Uma nova semana começou do zero: boa sorte!</string>
     <string name="ranking_turn_fresh_monthly">%1$s começou do zero: boa sorte!</string>
+    <string name="ranking_turn_level_reset">Seu nível voltou para o 1. Bora subir de novo!</string>
     <string name="ranking_turn_go_daily">Ver o ranking de hoje</string>
     <string name="ranking_turn_go_weekly">Ver o ranking desta semana</string>
     <string name="ranking_turn_go_monthly">Ver o ranking de %1$s</string>

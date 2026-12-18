@@ -41,6 +41,7 @@ import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.ui.screens.points.ScoringHelpScreen
 import com.kal9941.forca.ui.screens.ranking.RankingHistorySheet
 import com.kal9941.forca.ui.screens.ranking.RankingTurnCard
+import com.kal9941.forca.ui.screens.ranking.levelResetOnTurn
 import com.kal9941.forca.ui.screens.points.ScoringHelpViewModel
 import com.kal9941.forca.shared.auth.EmailError
 import com.kal9941.forca.ui.screens.email.EmailActions
@@ -64,6 +65,8 @@ import com.kal9941.forca.AppContainer
 import com.kal9941.forca.R
 import com.kal9941.forca.shared.home.HomeState
 import com.kal9941.forca.shared.config.LevelConfig
+import com.kal9941.forca.shared.profile.monthlyLevel
+import com.kal9941.forca.shared.config.GameRules
 import com.kal9941.forca.shared.game.GameAction
 import com.kal9941.forca.shared.game.GameEvent
 import com.kal9941.forca.shared.game.GameState
@@ -331,7 +334,13 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onHistory = { vm.openHistory() },
             )
             val turn by vm.turn.collectAsStateWithLifecycle()
-            turn?.let { RankingTurnCard(it, onGo = vm::turnGo, onHistory = vm::turnHistory, onDismiss = vm::turnDismiss) }
+            val monthlyFrom = rememberRules(container)?.monthlyLevelFrom
+            turn?.let {
+                RankingTurnCard(
+                    it, onGo = vm::turnGo, onHistory = vm::turnHistory, onDismiss = vm::turnDismiss,
+                    levelReset = levelResetOnTurn(it.kind, it.periodStart, monthlyFrom),
+                )
+            }
             val history by vm.history.collectAsStateWithLifecycle()
             RankingHistorySheet(history, onRetry = vm::openHistory, onClose = vm::closeHistory)
             NicknameDialogHost(vm.nickname, notices)
@@ -385,7 +394,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val place = dailyVm?.place?.collectAsStateWithLifecycle()?.value
             val streak = dailyVm?.streak?.collectAsStateWithLifecycle()?.value
             ResultScreen(
-                summary = resultSummary(game, levels),
+                summary = resultSummary(game, levels, rememberRules(container)?.let { monthlyLevel(it, null) } == true),
                 onNext = { nav.navigate(GameRoute()) { popUpTo<ResultRoute> { inclusive = true }; launchSingleTop = true } },
                 onHome = { nav.navigate(HomeRoute) { popUpTo<HomeRoute> { inclusive = true } } },
                 place = place,
@@ -569,6 +578,21 @@ private fun PracticeResult(game: GameState, container: AppContainer, nav: NavHos
             }
         },
     )
+}
+
+/** Game rules for display (cached by ConfigRepository since Home); null while loading or on failure. */
+@Composable
+private fun rememberRules(container: AppContainer): GameRules? {
+    val rules by produceState<GameRules?>(null, container) {
+        value = try {
+            container.config.load().rules
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+    return rules
 }
 
 /** Level thresholds for display (cached by ConfigRepository since Home); empty while loading or on failure. */

@@ -2,6 +2,17 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.7.5.1 · 2026-12-18 · code 19
+- D-54: the UI scales to the screen like a fitted picture (base 1220×2712 px at 520 dpi), so elements keep their size and place on every phone; system font followed up to 130%.
+
+## 0.7.4.2 · 2026-12-18 · code 18
+- Home: the content and the guest/nickname line are two groups split by the free space, so no spacing is wasted around an empty spacer; with the 3-line "Palavra do dia feita" card the Home no longer scrolls on a 2712 px phone.
+- Game keyboard: the last row is centred (V under P, Z under T).
+- Portrait only (D-53): `MainActivity` locked to portrait.
+
+## 0.7.4.1 · 2026-12-18 · code 17
+- R5-07 monthly level (D-52, db `F-013`): from 2027-01-01 (`game_rules.monthly_level_from`) the level card shows the month's points ("N pts no mês"), Points adds the lifetime total, the scoring help explains the day-1 reset and the monthly turn card adds "Seu nível voltou para o 1. Bora subir de novo!". Before that date nothing changes.
+
 ## 0.7.3.2 · 2026-12-18 · code 16
 - Home: "Jogar" sits the same distance below the daily card as the cards between themselves; the free space now goes below the buttons (the guest/nickname line stays at the bottom).
 

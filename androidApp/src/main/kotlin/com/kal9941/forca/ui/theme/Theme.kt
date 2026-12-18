@@ -70,7 +70,7 @@ fun ForcaTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable 
         MaterialTheme(colorScheme = scheme, typography = ForcaTypography) {
             // Screens draw on RuledPaper, not a Surface: provide the ink color so a Text without an
             // explicit color is never the platform default black (invisible in dark theme).
-            CompositionLocalProvider(LocalContentColor provides scheme.onBackground, content = content)
+            CompositionLocalProvider(LocalContentColor provides scheme.onBackground) { ScaledToScreen(content) }
         }
     }
 }

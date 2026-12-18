@@ -16,3 +16,14 @@ fun keyStates(view: GameViewState): Map<Char, KeyState> {
         }
     }
 }
+
+const val KEYBOARD_COLUMNS = 7
+
+/**
+ * A–Z in rows of [KEYBOARD_COLUMNS] slots (D-13); a short row is centred, null = empty slot
+ * (the last row V–Z sits under P–T, operator 2026-12-18).
+ */
+fun keyboardRows(): List<List<Char?>> = ('A'..'Z').chunked(KEYBOARD_COLUMNS).map { row ->
+    val lead = (KEYBOARD_COLUMNS - row.size) / 2
+    List(lead) { null } + row + List(KEYBOARD_COLUMNS - row.size - lead) { null }
+}

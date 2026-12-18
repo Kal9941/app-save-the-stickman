@@ -25,20 +25,24 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import com.kal9941.forca.R
 import com.kal9941.forca.shared.game.KeyState
+import com.kal9941.forca.shared.game.keyboardRows
 import com.kal9941.forca.ui.theme.Buttons
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.GameDims
 
-private const val COLUMNS = 7
-
-/** Alphabetical A–Z keyboard, 7 columns (D-13, artboard Game). Tags `game_key_<letter>`. */
+/** Alphabetical A–Z keyboard, 7 columns, last row centred (D-13, artboard Game). Tags `game_key_<letter>`. */
 @Composable
 fun LetterKeyboard(states: Map<Char, KeyState>, onKey: (Char) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GameDims.keyGap)) {
-        ('A'..'Z').chunked(COLUMNS).forEach { row ->
+        keyboardRows().forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GameDims.keyGap)) {
-                row.forEach { key -> LetterKey(key, states[key] ?: KeyState.Disabled, onKey, Modifier.weight(1f)) }
-                repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+                row.forEach { key ->
+                    if (key == null) {
+                        Spacer(Modifier.weight(1f))
+                    } else {
+                        LetterKey(key, states[key] ?: KeyState.Disabled, onKey, Modifier.weight(1f))
+                    }
+                }
             }
         }
     }

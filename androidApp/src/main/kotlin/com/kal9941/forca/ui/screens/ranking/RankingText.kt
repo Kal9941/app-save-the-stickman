@@ -44,4 +44,13 @@ fun nextPeriodLabel(kind: RankingKind, periodStart: String, today: LocalDate): S
 }
 
 /** pt-BR thousands: 1240 → "1.240". */
+/**
+ * R5-07 (D-52): the monthly turn card says the level restarted when the month that just began is under the
+ * monthly-level rule (`game_rules.monthly_level_from`, ISO dates compare as strings).
+ */
+fun levelResetOnTurn(kind: RankingKind, periodStart: String, monthlyLevelFrom: String?): Boolean {
+    if (kind != RankingKind.Monthly || monthlyLevelFrom == null) return false
+    return LocalDate.parse(periodStart).plusMonths(1).toString() >= monthlyLevelFrom
+}
+
 fun points(n: Int): String = "%,d".format(java.util.Locale.forLanguageTag("pt-BR"), n)

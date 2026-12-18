@@ -9,6 +9,7 @@ import com.kal9941.forca.shared.home.progressFor
 import com.kal9941.forca.shared.home.toEvent
 import com.kal9941.forca.shared.home.withSession
 import com.kal9941.forca.shared.profile.LevelProgress
+import com.kal9941.forca.shared.profile.monthlyLevel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +40,7 @@ class PointsLoader(private val sources: AppSources) {
         _state.value = PointsState.Loading
         _state.value = try {
             val (config, profile, guest) = sources.withSession { Triple(config(), profile(), isGuest()) }
-            PointsState.Ready(progressFor(profile, config.levels), pointsRows(profile, config), config, profile.wordsSolved, guest)
+            PointsState.Ready(progressFor(profile, config.levels, monthlyLevel(config.rules, profile.monthStart)), pointsRows(profile, config), config, profile.wordsSolved, guest)
         } catch (t: Throwable) {
             val error = classify(t)
             _events.trySend(error.toEvent())

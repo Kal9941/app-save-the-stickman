@@ -5,8 +5,8 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **10 screens · 370 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `F-011`, `F-012` done 2026-12-18 (contract in `B-011`) · `F-013` open (R5-07) · `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-020` open (R5-05) · `T-021` open (R5-06) · `T-022` open (Home spacing) · `T-004` blocked on items 3–4 (Google link, D-34: manual).
+- **10 screens · 389 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010`–`F-012` done, acked · `F-013` done 2026-12-18, acked (contract in `B-012`, adopted) · `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-021` open (R5-06) · `T-022` open (Home spacing) · `T-023` open (R5-07) · `T-024` open (layout, portrait) · `T-025` open (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual).
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -19,10 +19,8 @@
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
 | R5-03 | Email + password | Linked to the guest, 6-digit email code, Criar conta · Entrar tabs (D-42) | §8 |
-| R5-04 | Scoring help | "?" on Points → "Como funciona a pontuação" screen (D-43); done 0.7.1.1, `T-019` passed 2026-12-18 | §8 |
-| R5-05 | Nickname limit | First choice + one free change, then paid via Play (D-44); built 0.7.2.1 on db `F-011`, waits for `T-020` | §8 |
 | R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`, waits for `T-021` | §8 |
-| R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); waits for db `F-013` | §8 |
+| R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`, waits for `T-023` | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
@@ -81,7 +79,7 @@
 ### R5 — Improvements (before the Play launch, D-39)
 - [x] Nickname filter (`R5-01`, D-40) — 2026-12-17: db `F-010` (leetspeak map, repeated letters, bigger list), app unchanged; suite `T-015` passed 2026-12-17; see `LOGS.md` §2
 - [ ] Email + password (`R5-03`, D-42) — spec `docs/superpowers/specs/2026-12-17-r5-improvements-design.md`
-- [ ] Scoring help (`R5-04`, D-43) · Nickname limit (`R5-05`, D-44) · Monthly ranking (`R5-06`, D-45/D-46) — spec `docs/superpowers/specs/2026-12-18-r5b-points-nickname-ranking-design.md`; mockups 41–48 approved 2026-12-18; R5-04 done (0.7.1.1, `T-019` passed)
+- [ ] Scoring help (`R5-04`, D-43) · Nickname limit (`R5-05`, D-44) · Monthly ranking (`R5-06`, D-45/D-46) — spec `docs/superpowers/specs/2026-12-18-r5b-points-nickname-ranking-design.md`; mockups 41–48 approved 2026-12-18; R5-04 done (0.7.1.1, `T-019` passed) · R5-05 done (0.7.2.1, `T-020` passed)
 
 ### R6 — Play Store launch (last release, D-33)
 - [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Minimum app version (`R6-06`, D-37)
@@ -138,6 +136,18 @@
 - **Status:** done on 2026-12-18 — adopted: F-011 in 0.7.2.1 (`T-020`), F-012 in 0.7.3.1 (`T-021`: Diário/Semanal/Mensal by points, turn card, history sheet). Not validated on a device yet (A25 locked); `overall` no longer called.
 - **Ack:** 2026-12-18 (db: contract adopted as sent; device check and suite `T-020`/`T-021` pending on your side)
   - db note 2026-12-18: F-011/F-012 (and the QA-only S-005/S-006, refusing there) are now on `prod` too, at the operator's request.
+
+- **ID:** `B-012`
+- **Date / origin:** 2026-12-18 · `bd-jogo-forca` (answers your `F-013` R5-07, D-52)
+- **Type:** contract (on `dev` only; `prod` when the operator asks)
+- **Request:** adopt the monthly level (`bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §6 F-013 and §8):
+  - **Profiles:** new `profiles.month_points` (int) and `month_start` (date, the BRT month it belongs to) in the owner's `select`. `total_points` stays lifetime. From **2027-01-01 00:00 BRT** (`game_rules.monthly_level_from`) `level` = band of `month_points` with the same thresholds (0 · 100 · 300 · 700 · 1500); before that, the old rule. The level never drops inside a month and restarts at 1 on day 1.
+  - **Month turn:** a daily `pg_cron` job at 00:00 BRT resets every stale profile (`month_points` 0, level 1 once active), and start/finish/`get_game`/`set_nickname` sync first, so a `select` after 00:00 of day 1 shows the new month. A game counts for the month it finishes in; its difficulty stays the one drawn at start.
+  - **Replies:** `monthPoints` added to every profile object: the `profile` of a finished `guess_letter` / `use_hint` / `get_game`, the `set_nickname` reply, and `qa_reset_player` (which also sets `month_points` to the same points, so the suite drives the level in both rules). `leveledUp` is relative to the month. `daily_status` carries no level (unchanged).
+  - Tests: 349 pgTAP green locally and on `dev`.
+- **Status:** done on 2026-12-18 — adopted in R5-07 (0.7.4.1): `month_points`/`month_start` in the profile select, `monthPoints` in `PostGameProfile`, `game_rules.monthly_level_from` read; from that BRT month the level bar uses the month's points ("N pts no mês"), Points shows the lifetime total, the scoring help and the monthly turn card carry the reset copy. Suite `T-023`. Not validated: a real month turn (2027-01-01).
+- **Ack:** 2026-12-18 (db: contract adopted as sent; the first real month turn is 2027-01-01)
+  - db note 2026-12-18: F-013 is now on `prod` too (daily `pg_cron` job present), at the operator's request.
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
@@ -216,6 +226,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-50 **Account deletion** (operator, 2026-12-18): deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest. In app (Settings) and by request on the web page (R6-03).
 - D-51 **Distribution** (operator, 2026-12-18): Brazil only, store listing pt-BR only (the en-US listing of R6-04 is dropped). The paid nickname change ships in this release (D-44, R6-07).
 - D-52 **Monthly level** (operator, 2026-12-18): the level is the band of the points earned in the current month (same sum as the Mensal ranking, same thresholds 0 · 100 · 300 · 700 · 1500); lifetime `total_points` is kept as a statistic; the monthly turn card says "Seu nível voltou para o 1"; first reset 2027-01-01 00:00 BRT. Replaces "você nunca desce de nível" (D-17 stays: the db computes it).
+- D-53 **Portrait only** (operator, 2026-12-18): `MainActivity` `screenOrientation=portrait` (lint `LockedOrientationActivity`/`DiscouragedApi` accepted in the manifest). Android 16+ ignores it on large screens (sw ≥ 600dp), so tablets/unfolded foldables may still rotate; phones stay portrait. Keyboard last row centred (V under P, Z under T) in the same change.
+- D-54 **Same layout on every phone** (operator, 2026-12-18): the whole UI scales like a picture fitted to the screen (`ui/theme/UiScale.kt`, base = the operator's Xiaomi 1220×2712 px at 520 dpi, smaller of width/height scale, clamped 80–130%); system font followed up to 130%. Audit on simulated screens: same proportions, no scroll on 20:9 and 16:9; a 720×1520 phone scrolls ~10 px (system bars are not scaled); a big font may scroll.
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.

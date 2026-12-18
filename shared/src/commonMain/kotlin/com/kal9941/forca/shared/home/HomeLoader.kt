@@ -8,6 +8,7 @@ import com.kal9941.forca.shared.daily.DailyCardState
 import com.kal9941.forca.shared.daily.toCard
 import com.kal9941.forca.shared.profile.LevelProgress
 import com.kal9941.forca.shared.profile.Profile
+import com.kal9941.forca.shared.profile.monthlyLevel
 import com.kal9941.forca.shared.profile.levelProgress
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -52,7 +53,7 @@ class HomeLoader(private val sources: AppSources) {
                     val card = if (guest) null else async { dailyCard(gen) }
                     val config = config()
                     val profile = profile()
-                    HomeState.Ready(progressFor(profile, config.levels), guest, profile.nickname, card?.await() ?: DailyCardState.Locked)
+                    HomeState.Ready(progressFor(profile, config.levels, monthlyLevel(config.rules, profile.monthStart)), guest, profile.nickname, card?.await() ?: DailyCardState.Locked)
                 }
             }
         } catch (t: Throwable) {
@@ -115,20 +116,25 @@ class HomeLoader(private val sources: AppSources) {
  * Progress shown for a profile. The db's level is authoritative; when it disagrees with the
  * thresholds (config changed), the bar is computed inside the profile's own level band.
  */
-fun progressFor(profile: Profile, levels: List<LevelConfig>): LevelProgress {
-    val byThreshold = levelProgress(profile.totalPoints, levels)
-    if (byThreshold.level == profile.level || levels.isEmpty()) return byThreshold
+fun progressFor(profile: Profile, levels: List<LevelConfig>, monthly: Boolean = false): LevelProgress {
+    val points = if (monthly) profile.monthPoints else profile.totalPoints
+    return bandProgress(profile.level, points, levels).copy(monthly = monthly, total = profile.totalPoints)
+}
+
+private fun bandProgress(level: Int, points: Int, levels: List<LevelConfig>): LevelProgress {
+    val byThreshold = levelProgress(points, levels)
+    if (byThreshold.level == level || levels.isEmpty()) return byThreshold
     val sorted = levels.sortedBy { it.minPoints }
-    val current = sorted.firstOrNull { it.level == profile.level } ?: return byThreshold.copy(level = profile.level)
+    val current = sorted.firstOrNull { it.level == level } ?: return byThreshold.copy(level = level)
     val next = sorted.firstOrNull { it.minPoints > current.minPoints }
-        ?: return LevelProgress(profile.level, profile.totalPoints, null, null, 0, 1f)
+        ?: return LevelProgress(level, points, null, null, 0, 1f)
     val span = (next.minPoints - current.minPoints).coerceAtLeast(1)
     return LevelProgress(
-        level = profile.level,
-        points = profile.totalPoints,
+        level = level,
+        points = points,
         nextLevel = next.level,
         nextMinPoints = next.minPoints,
-        missing = (next.minPoints - profile.totalPoints).coerceAtLeast(0),
-        fraction = ((profile.totalPoints - current.minPoints).toFloat() / span).coerceIn(0f, 1f),
+        missing = (next.minPoints - points).coerceAtLeast(0),
+        fraction = ((points - current.minPoints).toFloat() / span).coerceIn(0f, 1f),
     )
 }
