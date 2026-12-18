@@ -53,5 +53,22 @@ class NicknameTest {
         assertEquals(NicknameResult.Invalid(NicknameProblem.Charset), NicknameEditor(FakeNicknames(AppError.Contract("JF012"))).save("ana_b"))
         assertEquals(NicknameResult.LoginRequired, NicknameEditor(FakeNicknames(AppError.Contract("JF015"))).save("ana_b"))
         assertEquals(NicknameResult.Failed(AppError.Offline), NicknameEditor(FakeNicknames(AppError.Offline)).save("ana_b"))
+        assertEquals(NicknameResult.NoChangesLeft, NicknameEditor(FakeNicknames(AppError.Contract("JF019"))).save("ana_b"))
+    }
+
+    @Test // F-011: the reply's count travels with the saved name
+    fun savedCarriesChangesLeft() = runTest {
+        val s = object : NicknameSource {
+            override suspend fun setNickname(name: String) = Profile(140, 2, nickname = name, nicknameChangesLeft = 0)
+        }
+        assertEquals(NicknameResult.Saved("ana_c", changesLeft = 0), NicknameEditor(s).save("ana_c"))
+    }
+
+    @Test // D-44: first choice free; a change shows the free-change note while one is left, else the paid dialog
+    fun modeFollowsCurrentNameAndChangesLeft() {
+        assertEquals(NicknameMode.Choose, nicknameMode(null, 0))
+        assertEquals(NicknameMode.FreeChange, nicknameMode("ana_b", 1))
+        assertEquals(NicknameMode.Change, nicknameMode("ana_b", 2))
+        assertEquals(NicknameMode.Paid, nicknameMode("ana_b", 0))
     }
 }

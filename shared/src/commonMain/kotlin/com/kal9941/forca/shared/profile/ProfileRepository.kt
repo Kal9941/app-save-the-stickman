@@ -17,7 +17,7 @@ class ProfileRepository(private val client: SupabaseClient) : NicknameSource {
      * user the db no longer knows (e.g. dev reset): reported as [AppError.Unauthorized] so it is replaced.
      */
     suspend fun mine(): Profile = timed("select", "profiles") {
-        client.from("profiles").select(Columns.list("total_points", "level", "words_solved", "has_open_game", "nickname")).decodeSingleOrNull<Profile>()
+        client.from("profiles").select(Columns.list("total_points", "level", "words_solved", "has_open_game", "nickname", "nickname_changes_left")).decodeSingleOrNull<Profile>()
             ?: throw AppError.Unauthorized
     }
 
@@ -25,11 +25,17 @@ class ProfileRepository(private val client: SupabaseClient) : NicknameSource {
     override suspend fun setNickname(name: String): Profile = timed("rpc", "set_nickname") {
         val body = client.postgrest.rpc("set_nickname", buildJsonObject { put("p_nickname", name) }).data
         val dto = lenient.decodeFromString(NicknameProfile.serializer(), body)
-        Profile(dto.totalPoints, dto.level, dto.wordsSolved, nickname = dto.nickname)
+        Profile(dto.totalPoints, dto.level, dto.wordsSolved, nickname = dto.nickname, nicknameChangesLeft = dto.nicknameChangesLeft)
     }
 }
 
 @Serializable
-private class NicknameProfile(val totalPoints: Int, val level: Int, val wordsSolved: Int = 0, val nickname: String? = null)
+private class NicknameProfile(
+    val totalPoints: Int,
+    val level: Int,
+    val wordsSolved: Int = 0,
+    val nickname: String? = null,
+    val nicknameChangesLeft: Int = 1,
+)
 
 private val lenient = Json { ignoreUnknownKeys = true }

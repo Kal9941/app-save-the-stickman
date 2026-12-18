@@ -44,8 +44,8 @@ import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
 
 /**
- * Ranking (R2 artboards 17 Diário / 18 Geral): up to 50 rows, podium accented, the player's own row
- * pinned below the list. Only players with a nickname are listed (spec §6.4).
+ * Ranking (R5-06 mockups 45/46: Diário · Semanal · Mensal, all by points): up to 50 rows, podium accented,
+ * the player's own row pinned below the list with "Meu histórico". Only players with a nickname are listed.
  */
 @Composable
 fun RankingScreen(
@@ -55,8 +55,8 @@ fun RankingScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onChooseNickname: () -> Unit,
+    onHistory: () -> Unit,
 ) {
-    val words = detailWords()
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.lg),
@@ -77,20 +77,18 @@ fun RankingScreen(
                     modifier = Modifier.testTag("ranking_tab_weekly"),
                 )
                 Tab(
-                    selected = tab == RankingKind.Overall,
-                    onClick = { onTab(RankingKind.Overall) },
-                    text = { Text(stringResource(R.string.ranking_tab_overall), style = MaterialTheme.typography.labelMedium) },
-                    modifier = Modifier.testTag("ranking_tab_overall"),
+                    selected = tab == RankingKind.Monthly,
+                    onClick = { onTab(RankingKind.Monthly) },
+                    text = { Text(stringResource(R.string.ranking_tab_monthly), style = MaterialTheme.typography.labelMedium) },
+                    modifier = Modifier.testTag("ranking_tab_monthly"),
                 )
             }
             Text(
-                stringResource(
-                    when (tab) {
-                        RankingKind.Daily -> R.string.ranking_caption_daily
-                        RankingKind.Weekly -> R.string.ranking_caption_weekly
-                        RankingKind.Overall -> R.string.ranking_caption_overall
-                    },
-                ),
+                when (tab) {
+                    RankingKind.Daily -> stringResource(R.string.ranking_caption_daily)
+                    RankingKind.Weekly -> stringResource(R.string.ranking_caption_weekly)
+                    RankingKind.Monthly -> stringResource(R.string.ranking_caption_monthly, monthName(todayInBrasilia().monthValue))
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = ForcaThemeExt.colors.muted,
                 modifier = Modifier.testTag("ranking_text_caption"),
@@ -104,7 +102,7 @@ fun RankingScreen(
                             when (tab) {
                                 RankingKind.Daily -> R.string.ranking_empty_daily
                                 RankingKind.Weekly -> R.string.ranking_empty_weekly
-                                RankingKind.Overall -> R.string.ranking_empty_overall
+                                RankingKind.Monthly -> R.string.ranking_empty_monthly
                             },
                         ),
                         style = MaterialTheme.typography.bodyMedium,
@@ -117,24 +115,21 @@ fun RankingScreen(
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         items(ready.rows, key = { it.position.toString() + it.nickname }) { row ->
-                            RankRow(row, detail(row, tab, words), "ranking_row_${row.position}", "ranking_text_name_${row.position}", "ranking_text_detail_${row.position}")
+                            RankRow(row, "ranking_row_${row.position}", "ranking_text_name_${row.position}", "ranking_text_detail_${row.position}")
                         }
                     }
                     state is RankingState.Failed -> TextButtonStd(stringResource(R.string.retry), onRetry, "ranking_button_retry", Modifier.fillMaxWidth())
                     else -> LoadingSection("ranking_loading")
                 }
             }
-            if (ready != null) MeRow(ready.me, tab, words, onChooseNickname)
+            if (ready != null) MeRow(ready.me, tab, onChooseNickname, onHistory)
         }
     }
 }
 
-private fun detail(row: RowView, tab: RankingKind, words: DetailWords): String? =
-    if (tab == RankingKind.Daily) row.errors?.let { e -> dailyDetail(e, row.hints ?: 0, row.time, words) } else null
-
 @Composable
-private fun RankRow(row: RowView, detail: String?, tag: String, nameTag: String, detailTag: String, me: Boolean = false) {
-    val text = detail ?: stringResource(R.string.points_n, row.points ?: 0)
+private fun RankRow(row: RowView, tag: String, nameTag: String, detailTag: String, me: Boolean = false) {
+    val text = stringResource(R.string.history_row_points, points(row.points ?: 0))
     val name = if (me) stringResource(R.string.ranking_me_name, row.nickname) else row.nickname
     Surface(
         shape = RoundedCornerShape(Buttons.cardRadius),
@@ -184,18 +179,29 @@ private fun RankRow(row: RowView, detail: String?, tag: String, nameTag: String,
     }
 }
 
-/** The player's own row, always visible below the list. */
+/** The player's own row, always visible below the list, with "Meu histórico" (mockups 45/46). */
 @Composable
-private fun MeRow(me: MeView, tab: RankingKind, words: DetailWords, onChooseNickname: () -> Unit) {
+private fun MeRow(me: MeView, tab: RankingKind, onChooseNickname: () -> Unit, onHistory: () -> Unit) {
+    val history: @Composable () -> Unit = {
+        TextButtonStd(stringResource(R.string.ranking_button_history), onHistory, "ranking_button_history", Modifier.fillMaxWidth())
+    }
     when (me) {
-        is MeView.Ranked -> RankRow(
-            me.row, detail(me.row, tab, words), "ranking_row_me", "ranking_text_me_name", "ranking_text_me_detail", me = true,
+        is MeView.Ranked -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            RankRow(me.row, "ranking_row_me", "ranking_text_me_name", "ranking_text_me_detail", me = true)
+            history()
+        }
+        MeView.NotScored -> MeNote(
+            stringResource(
+                when (tab) {
+                    RankingKind.Daily -> R.string.ranking_me_not_scored
+                    RankingKind.Weekly -> R.string.ranking_me_not_scored_week
+                    RankingKind.Monthly -> R.string.ranking_me_not_scored_month
+                },
+            ),
+            history,
         )
-        MeView.NotScoredToday -> MeNote(stringResource(R.string.ranking_me_not_scored))
-        MeView.NotRanked -> MeNote(stringResource(R.string.ranking_me_not_ranked))
-        MeView.NotScoredThisWeek -> MeNote(stringResource(R.string.ranking_me_not_scored_week))
         MeView.NeedsNickname -> MeNote(
-            stringResource(if (tab == RankingKind.Daily) R.string.ranking_me_needs_nickname_daily else R.string.ranking_me_needs_nickname_overall),
+            stringResource(if (tab == RankingKind.Daily) R.string.ranking_me_needs_nickname_daily else R.string.ranking_me_needs_nickname),
         ) {
             TextButtonStd(stringResource(R.string.ranking_choose_nickname), onChooseNickname, "ranking_button_me_nickname", Modifier.fillMaxWidth())
         }
@@ -221,4 +227,3 @@ private fun MeNote(text: String, action: (@Composable () -> Unit)? = null) {
         }
     }
 }
-

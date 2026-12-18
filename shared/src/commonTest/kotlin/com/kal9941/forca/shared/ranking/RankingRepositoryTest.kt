@@ -33,26 +33,73 @@ class RankingRepositoryTest {
             path = req.url.encodedPath
             body = (req.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
             respond(
-                """{"rows":[{"position":1,"nickname":"ana_b","errors":0,"hints":0,"finishedAt":"2026-12-14T10:12:00Z"}],
-                   "me":{"position":null,"nickname":null,"errors":null,"hints":null,"finishedAt":null}}""",
+                """{"rows":[{"position":1,"nickname":"ana_b","totalPoints":64}],"me":{"position":null,"nickname":null,"totalPoints":0}}""",
                 HttpStatusCode.OK, json,
             )
         }
         val ranking = r.ranking(RankingKind.Daily)
         assertTrue(path.endsWith("/rest/v1/rpc/get_ranking"), path)
         assertEquals("""{"p_kind":"daily","p_limit":50}""", body)
-        assertEquals(Ranking(listOf(RankingEntry(1, "ana_b", 0, 0, "2026-12-14T10:12:00Z")), RankingEntry(null, null)), ranking)
+        assertEquals(Ranking(listOf(RankingEntry(1, "ana_b", totalPoints = 64)), RankingEntry(null, null, totalPoints = 0)), ranking)
     }
 
     @Test
-    fun overallParsing() = runTest {
+    fun monthlyParsing() = runTest {
         val r = repo {
             respond("""{"rows":[{"position":1,"nickname":"lia.m","totalPoints":4320}],"me":{"position":87,"nickname":"kal_9","totalPoints":140}}""",
                 HttpStatusCode.OK, json)
         }
-        val ranking = r.ranking(RankingKind.Overall)
+        val ranking = r.ranking(RankingKind.Monthly)
         assertEquals(RankingEntry(1, "lia.m", totalPoints = 4320), ranking.rows.single())
         assertEquals(RankingEntry(87, "kal_9", totalPoints = 140), ranking.me)
+    }
+
+    @Test // B-011: unseen turns, oldest first
+    fun unseenTurnsRequestAndParsing() = runTest {
+        var path = ""
+        val r = repo { req ->
+            path = req.url.encodedPath
+            respond("""[{"period":"daily","periodStart":"2026-12-17","position":4,"points":64,"players":31},
+                       {"period":"monthly","periodStart":"2026-11-01","position":3,"points":1240,"players":120}]""", HttpStatusCode.OK, json)
+        }
+        val turns = r.unseenTurns()
+        assertTrue(path.endsWith("/rest/v1/rpc/ranking_unseen_turns"), path)
+        assertEquals(listOf(RankingKind.Daily, RankingKind.Monthly), turns.map { it.kind })
+        assertEquals(RankingTurn("monthly", "2026-11-01", 3, 1240, 120), turns[1])
+    }
+
+    @Test
+    fun markTurnsSeenRequest() = runTest {
+        var path = ""
+        var body = ""
+        val r = repo { req ->
+            path = req.url.encodedPath
+            body = (req.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            respond("", HttpStatusCode.NoContent, json)
+        }
+        r.markTurnsSeen(RankingKind.Weekly, "2026-12-07")
+        assertTrue(path.endsWith("/rest/v1/rpc/mark_turns_seen"), path)
+        assertEquals("""{"p_period":"weekly","p_period_start":"2026-12-07"}""", body)
+    }
+
+    @Test
+    fun historyRequestAndParsing() = runTest {
+        var body = ""
+        val r = repo { req ->
+            body = (req.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            respond("""{"rows":[{"periodStart":"2026-11-01","position":3,"points":1240,"players":120}],
+                       "best":{"periodStart":"2026-11-01","position":3,"points":1240,"players":120}}""", HttpStatusCode.OK, json)
+        }
+        val h = r.history(RankingKind.Monthly)
+        assertEquals("""{"p_period":"monthly"}""", body)
+        assertEquals(HistoryRow("2026-11-01", 3, 1240, 120), h.best)
+        assertEquals(1, h.rows.size)
+    }
+
+    @Test
+    fun historyWithoutBest() = runTest {
+        val r = repo { respond("""{"rows":[],"best":null}""", HttpStatusCode.OK, json) }
+        assertEquals(RankingHistory(emptyList(), null), r.history(RankingKind.Daily))
     }
 
     @Test

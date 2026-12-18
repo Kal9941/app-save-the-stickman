@@ -100,6 +100,31 @@ class ProfileRepositoryTest {
         assertEquals("""{"p_nickname":"ana_b"}""", body)
     }
 
+    @Test // F-011 / B-011: changes left in the select and in the set_nickname reply
+    fun readsNicknameChangesLeft() = runTest {
+        var select = ""
+        val r = repo { req ->
+            select = req.url.parameters["select"].orEmpty()
+            respond("""[{"total_points":140,"level":2,"nickname":"ana_b","nickname_changes_left":0}]""", HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        assertEquals(0, r.mine().nicknameChangesLeft)
+        assertTrue("nickname_changes_left" in select, select)
+    }
+
+    @Test
+    fun changesLeftDefaultsToOneWhenAbsent() = runTest {
+        val r = repo { respond("""[{"total_points":0,"level":1}]""", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")) }
+        assertEquals(1, r.mine().nicknameChangesLeft)
+    }
+
+    @Test
+    fun setNicknameReturnsChangesLeft() = runTest {
+        val r = repo { respond("""{"totalPoints":140,"level":2,"wordsSolved":3,"nickname":"ana_c","nicknameChangesLeft":0}""", HttpStatusCode.OK,
+            headersOf(HttpHeaders.ContentType, "application/json")) }
+        assertEquals(0, r.setNickname("ana_c").nicknameChangesLeft)
+    }
+
     @Test
     fun setNicknameTakenIsContract() = runTest {
         val r = repo { respond("""{"code":"JF013","message":"taken","details":null,"hint":null}""", HttpStatusCode.BadRequest,

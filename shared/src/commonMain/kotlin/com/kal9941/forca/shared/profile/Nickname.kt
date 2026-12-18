@@ -25,12 +25,26 @@ interface NicknameSource {
     suspend fun setNickname(name: String): Profile
 }
 
+/** How the nickname dialog opens (D-44): first choice, change with the free-change note, plain change, or paid. */
+enum class NicknameMode { Choose, FreeChange, Change, Paid }
+
+/** [current] null → first choice (free); otherwise the free changes [changesLeft] decide. */
+fun nicknameMode(current: String?, changesLeft: Int): NicknameMode = when {
+    current == null -> NicknameMode.Choose
+    changesLeft <= 0 -> NicknameMode.Paid
+    changesLeft == 1 -> NicknameMode.FreeChange
+    else -> NicknameMode.Change
+}
+
 sealed interface NicknameResult {
-    data class Saved(val nickname: String) : NicknameResult
+    /** [changesLeft] = the server's count after this save. */
+    data class Saved(val nickname: String, val changesLeft: Int = 1) : NicknameResult
     data class Invalid(val problem: NicknameProblem) : NicknameResult
     data object Taken : NicknameResult
     data object NotAllowed : NicknameResult
     data object LoginRequired : NicknameResult
+    /** `JF019`: no free change left; a change now needs a purchase (D-44). */
+    data object NoChangesLeft : NicknameResult
     data class Failed(val error: AppError) : NicknameResult
 }
 
@@ -40,13 +54,14 @@ class NicknameEditor(private val source: NicknameSource) {
         val name = raw.trim()
         NicknameRules.check(name)?.let { return NicknameResult.Invalid(it).also { log("invalid", it.problem.name) } }
         val result = try {
-            NicknameResult.Saved(source.setNickname(name).nickname ?: name)
+            source.setNickname(name).let { NicknameResult.Saved(it.nickname ?: name, it.nicknameChangesLeft) }
         } catch (t: Throwable) {
             when (val e = classify(t)) { // rethrows cancellation
                 AppError.Contract("JF012") -> NicknameResult.Invalid(NicknameProblem.Charset)
                 AppError.Contract("JF013") -> NicknameResult.Taken
                 AppError.Contract("JF014") -> NicknameResult.NotAllowed
                 AppError.Contract("JF015") -> NicknameResult.LoginRequired
+                AppError.Contract("JF019") -> NicknameResult.NoChangesLeft
                 else -> NicknameResult.Failed(e)
             }
         }
@@ -57,6 +72,7 @@ class NicknameEditor(private val source: NicknameSource) {
                 NicknameResult.Taken -> "taken"
                 NicknameResult.NotAllowed -> "not_allowed"
                 NicknameResult.LoginRequired -> "login_required"
+                NicknameResult.NoChangesLeft -> "no_changes_left"
                 is NicknameResult.Failed -> "failed"
             },
             (result as? NicknameResult.Failed)?.error?.message,

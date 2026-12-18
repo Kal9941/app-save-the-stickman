@@ -42,20 +42,13 @@
     <!-- Ranking (R2 artboards 17/18) -->
     <string name="ranking_title">Ranking</string>
     <string name="ranking_tab_daily">Diário</string>
-    <string name="ranking_tab_overall">Geral</string>
-    <string name="ranking_caption_daily">Palavra de hoje: quem acertou, depois menos erros, menos dicas e quem terminou antes. Zera à meia-noite.</string>
-    <string name="ranking_caption_overall">Pontos acumulados de todas as partidas, palavra do dia incluída.</string>
-    <string name="ranking_empty_daily">Ninguém acertou a palavra de hoje ainda.</string>
-    <string name="ranking_empty_overall">Ninguém no ranking ainda.</string>
-    <string name="ranking_error_one" tools:ignore="PluralsCandidate">%1$d erro</string>
-    <string name="ranking_error_other" tools:ignore="PluralsCandidate">%1$d erros</string>
-    <string name="ranking_hint_one" tools:ignore="PluralsCandidate">%1$d dica</string>
-    <string name="ranking_hint_other" tools:ignore="PluralsCandidate">%1$d dicas</string>
+    <string name="ranking_tab_monthly">Mensal</string>
+    <string name="ranking_caption_daily">Pontos de todas as palavras de hoje, palavra do dia (×2) incluída. Zera à meia-noite, horário de Brasília (UTC−3).</string>
+    <string name="ranking_empty_daily">Ninguém pontuou hoje ainda.</string>
     <string name="ranking_me_name">%1$s (você)</string>
     <string name="ranking_me_not_scored">Você ainda não pontuou hoje</string>
-    <string name="ranking_me_not_ranked">Você ainda não aparece no ranking: tente de novo em instantes</string>
     <string name="ranking_me_needs_nickname_daily">Escolha um apelido para entrar no ranking de hoje</string>
-    <string name="ranking_me_needs_nickname_overall">Escolha um apelido para entrar no ranking</string>
+    <string name="ranking_me_needs_nickname">Escolha um apelido para entrar no ranking</string>
     <string name="ranking_choose_nickname">Escolher apelido</string>
     <!-- Login dialog for guests (R2 artboard 12) -->
     <string name="login_title">Entre para jogar a palavra do dia</string>
@@ -64,6 +57,12 @@
     <!-- Nickname dialog (R2 artboard 19) -->
     <string name="nickname_title">Escolha seu apelido</string>
     <string name="nickname_title_change">Trocar apelido</string>
+    <string name="nickname_free_change">Esta é sua troca grátis. Depois dela, trocar de apelido é pago.</string>
+    <string name="nickname_paid_title">Trocar de apelido é pago</string>
+    <string name="nickname_paid_body">Você já usou sua troca grátis. Para trocar de novo, compre uma troca na loja do Google Play.</string>
+    <string name="nickname_paid_store">Ver na loja</string>
+    <string name="nickname_paid_later">Agora não</string>
+    <string name="nickname_store_soon">A troca paga chega com a versão da loja.</string>
     <string name="nickname_body">É assim que você aparece no ranking. Seu nome do Google nunca aparece.</string>
     <string name="nickname_label">Apelido</string>
     <string name="nickname_support">3 a 16 caracteres: letras, números, ponto ou _</string>
@@ -149,7 +148,7 @@
     <string name="help_levels_title">Níveis</string>
     <string name="help_levels_body">Cada nível começa num total de pontos: %1$s. Você nunca desce de nível.</string>
     <string name="help_rankings_title">Rankings</string>
-    <string name="help_rankings_body">Diário: quem acertou a palavra de hoje, com menos erros e dicas; zera à meia-noite. Semanal: pontos de segunda a domingo; zera segunda às 00:00. Geral: todos os seus pontos. Sempre no horário de Brasília (UTC−3).</string>
+    <string name="help_rankings_body">Diário: pontos de todas as palavras de hoje. Semanal: de segunda a domingo. Mensal: do dia 1º ao fim do mês. Cada um zera às 00:00, horário de Brasília (UTC−3), e mostra onde você ficou.</string>
     <string name="help_practice_title">Treino</string>
     <string name="help_practice_body">Sem internet você pode treinar, mas o treino não vale pontos nem conta no ranking.</string>
     <string name="points_how_body">Fácil %1$d · Média %2$d · Difícil %3$d, mais %4$d por erro que sobrar. Cada dica custa %5$d. Errar a palavra vale 0, você nunca perde pontos.</string>
@@ -241,7 +240,33 @@
     <string name="ranking_tab_weekly">Semanal</string>
     <string name="ranking_empty_weekly">Ninguém pontuou nesta semana ainda.</string>
     <string name="ranking_me_not_scored_week">Você ainda não pontuou nesta semana.</string>
-    <string name="ranking_caption_weekly">Pontos ganhos nesta semana, palavra do dia e bônus de sequência incluídos. Termina domingo às 23:59 e zera na segunda.</string>
+    <string name="ranking_caption_monthly">Pontos ganhos em %1$s, palavra do dia e bônus de sequência incluídos. Zera no dia 1º às 00:00, horário de Brasília (UTC−3).</string>
+    <string name="ranking_empty_monthly">Ninguém pontuou neste mês ainda.</string>
+    <string name="ranking_me_not_scored_month">Você ainda não pontuou neste mês.</string>
+    <string name="ranking_button_history">Meu histórico</string>
+    <string name="ranking_turn_title_daily">O dia %1$s terminou</string>
+    <string name="ranking_turn_title_weekly">A semana de %1$s terminou</string>
+    <string name="ranking_turn_title_monthly">%1$s terminou</string>
+    <string name="ranking_turn_place">Você ficou em %1$sº lugar</string>
+    <string name="ranking_turn_body_daily">No ranking diário de %1$s, com %2$s pontos.</string>
+    <string name="ranking_turn_body_weekly">No ranking semanal de %1$s, com %2$s pontos.</string>
+    <string name="ranking_turn_body_monthly">No ranking mensal de %1$s, com %2$s pontos.</string>
+    <string name="ranking_turn_fresh_daily">Hoje começou do zero: boa sorte!</string>
+    <string name="ranking_turn_fresh_weekly">Uma nova semana começou do zero: boa sorte!</string>
+    <string name="ranking_turn_fresh_monthly">%1$s começou do zero: boa sorte!</string>
+    <string name="ranking_turn_go_daily">Ver o ranking de hoje</string>
+    <string name="ranking_turn_go_weekly">Ver o ranking desta semana</string>
+    <string name="ranking_turn_go_monthly">Ver o ranking de %1$s</string>
+    <string name="history_title">Meu histórico · %1$s</string>
+    <string name="history_best_label">Melhor posição</string>
+    <string name="history_best_detail">%1$sº em %2$s · %3$s pts</string>
+    <string name="history_caption_daily">Seus últimos 30 dias. Os dias em que você não jogou não aparecem.</string>
+    <string name="history_caption_weekly">Suas últimas 12 semanas. As semanas em que você não jogou não aparecem.</string>
+    <string name="history_caption_monthly">Seus últimos 12 meses. Os meses em que você não jogou não aparecem.</string>
+    <string name="history_empty">Ainda não há histórico aqui. Ele começa na próxima virada do ranking.</string>
+    <string name="history_row_points">%1$s pts</string>
+    <string name="history_row_position">%1$sº</string>
+    <string name="ranking_caption_weekly">Pontos ganhos nesta semana, palavra do dia e bônus de sequência incluídos. Zera na segunda às 00:00, horário de Brasília (UTC−3).</string>
     <string name="practice_title">Treino</string>
     <string name="practice_badge">Treino · sem pontos</string>
     <string name="practice_hint_button">Dica grátis</string>

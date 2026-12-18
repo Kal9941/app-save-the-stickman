@@ -39,6 +39,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.ui.screens.points.ScoringHelpScreen
+import com.kal9941.forca.ui.screens.ranking.RankingHistorySheet
+import com.kal9941.forca.ui.screens.ranking.RankingTurnCard
 import com.kal9941.forca.ui.screens.points.ScoringHelpViewModel
 import com.kal9941.forca.shared.auth.EmailError
 import com.kal9941.forca.ui.screens.email.EmailActions
@@ -93,7 +95,7 @@ import kotlinx.serialization.Serializable
 /** "Entrar com email" (R5-03); [tab] `create` | `signin`. */
 @Serializable data class EmailRoute(val tab: String = "create")
 
-/** [tab] `daily` | `overall` (spec §5 `RankingRoute(tab)`). */
+/** [tab] `daily` | `weekly` | `monthly` (spec §5 `RankingRoute(tab)`; the old `overall` opens Mensal). */
 @Serializable data class RankingRoute(val tab: String = "daily")
 /** [daily] = the word of the day (`start_daily`, R2 plan 3); [practice] = offline practice (R3-01). The screen is the same. */
 @Serializable data class GameRoute(val daily: Boolean = false, val practice: Boolean = false)
@@ -293,7 +295,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onGoogle = { tokens?.let(vm.google::start) },
                 onSwitchAccount = { tokens?.let(vm.google::switchAccount) },
                 onSignOut = vm::signOut,
-                onNickname = { vm.nickname.open(account.nickname) },
+                onNickname = { vm.nickname.open(account.nickname, account.changesLeft) },
                 onEmail = { nav.navigate(EmailRoute()) { launchSingleTop = true } },
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
@@ -326,7 +328,12 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onBack = { nav.popBackStack() },
                 onRetry = vm::reload,
                 onChooseNickname = { vm.nickname.open(null) },
+                onHistory = { vm.openHistory() },
             )
+            val turn by vm.turn.collectAsStateWithLifecycle()
+            turn?.let { RankingTurnCard(it, onGo = vm::turnGo, onHistory = vm::turnHistory, onDismiss = vm::turnDismiss) }
+            val history by vm.history.collectAsStateWithLifecycle()
+            RankingHistorySheet(history, onRetry = vm::openHistory, onClose = vm::closeHistory)
             NicknameDialogHost(vm.nickname, notices)
         }
         composable<PointsRoute> {
@@ -462,16 +469,18 @@ private fun AccountInUseDialog(points: Int?, onConfirm: () -> Unit, onDismiss: (
 @Composable
 private fun NicknameDialogHost(flow: NicknameFlow, notices: NoticeState) {
     val ui by flow.ui.collectAsStateWithLifecycle()
-    NicknameDialog(ui, onSave = flow::save, onEdited = flow::edited, onDismiss = flow::dismiss)
+    NicknameDialog(ui, onSave = flow::save, onEdited = flow::edited, onDismiss = flow::dismiss, onStore = flow::openStore)
     val saved = stringResource(R.string.notice_nickname_saved)
     val offline = stringResource(R.string.notice_offline)
     val failed = stringResource(R.string.error_nickname)
+    val storeSoon = stringResource(R.string.nickname_store_soon)
     LaunchedEffect(flow) {
         for (notice in flow.events) {
             when (notice) {
                 NicknameNotice.Saved -> notices.success(saved)
                 NicknameNotice.Offline -> notices.offline(offline)
                 NicknameNotice.Failed -> notices.error(failed)
+                NicknameNotice.StoreSoon -> notices.info(storeSoon)
             }
         }
     }

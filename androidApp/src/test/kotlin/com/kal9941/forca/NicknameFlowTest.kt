@@ -1,5 +1,6 @@
 package com.kal9941.forca
 
+import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.profile.NicknameEditor
 import com.kal9941.forca.shared.profile.NicknameSource
 import com.kal9941.forca.shared.profile.Profile
@@ -25,5 +26,65 @@ class NicknameFlowTest {
         flow.save("kal_9")
         assertEquals(NicknameNotice.Saved, flow.events.tryReceive().getOrNull()) // reload still pending
         reload.complete(Unit)
+    }
+}
+
+/** R5-05 (D-44, mockups 42/43): free-change note, paid dialog, and "Ver na loja" before the store exists. */
+class NicknameLimitFlowTest {
+    private fun source(error: Throwable? = null) = object : NicknameSource {
+        override suspend fun setNickname(name: String): Profile {
+            error?.let { throw it }
+            return Profile(140, 2, nickname = name, nicknameChangesLeft = 0)
+        }
+    }
+
+    @Test
+    fun changeWithOneLeftShowsTheNote() = runTest(UnconfinedTestDispatcher()) {
+        val flow = NicknameFlow(this, NicknameEditor(source())) {}
+        flow.open("ana_b", changesLeft = 1)
+        assertEquals(true, flow.ui.value.open)
+        assertEquals(true, flow.ui.value.freeChangeNote)
+        assertEquals(false, flow.ui.value.paid)
+    }
+
+    @Test
+    fun firstChoiceHasNoNote() = runTest(UnconfinedTestDispatcher()) {
+        val flow = NicknameFlow(this, NicknameEditor(source())) {}
+        flow.open(null, changesLeft = 1)
+        assertEquals(false, flow.ui.value.freeChangeNote)
+    }
+
+    @Test
+    fun noneLeftOpensThePaidDialog() = runTest(UnconfinedTestDispatcher()) {
+        val flow = NicknameFlow(this, NicknameEditor(source())) {}
+        flow.open("ana_b", changesLeft = 0)
+        assertEquals(true, flow.ui.value.paid)
+    }
+
+    @Test
+    fun serverRefusalSwitchesToThePaidDialog() = runTest(UnconfinedTestDispatcher()) {
+        val flow = NicknameFlow(this, NicknameEditor(source(AppError.Contract("JF019")))) {}
+        flow.open("ana_b", changesLeft = 1) // stale count on this phone
+        flow.save("ana_c")
+        assertEquals(true, flow.ui.value.paid)
+        assertEquals(false, flow.ui.value.saving)
+    }
+
+    @Test
+    fun storeBeforeR607ClosesWithANotice() = runTest(UnconfinedTestDispatcher()) {
+        val flow = NicknameFlow(this, NicknameEditor(source())) {}
+        flow.open("ana_b", changesLeft = 0)
+        flow.openStore()
+        assertEquals(false, flow.ui.value.open)
+        assertEquals(NicknameNotice.StoreSoon, flow.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun savedReportsTheNewCount() = runTest(UnconfinedTestDispatcher()) {
+        var left = -1
+        val flow = NicknameFlow(this, NicknameEditor(source()), onCount = { left = it }) {}
+        flow.open("ana_b", changesLeft = 1)
+        flow.save("ana_c")
+        assertEquals(0, left)
     }
 }

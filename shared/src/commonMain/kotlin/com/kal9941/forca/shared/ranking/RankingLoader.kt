@@ -55,8 +55,6 @@ class RankingLoader(private val source: RankingSource, private val session: susp
     private fun meName(me: MeView) = when (me) {
         is MeView.Ranked -> "ranked"
         MeView.NeedsNickname -> "no_nickname"
-        MeView.NotScoredToday -> "not_scored"
-        MeView.NotRanked -> "not_ranked"
-        MeView.NotScoredThisWeek -> "not_scored_week"
+        MeView.NotScored -> "not_scored"
     }
 }

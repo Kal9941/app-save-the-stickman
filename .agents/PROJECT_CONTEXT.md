@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 10 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) |
-| Unit tests (`@Test`) | 347 | `shared/src/commonTest` 281 · `androidApp/src/test` 66 | static count (`[R-COUNT]`) |
-| **Total tests** | **347** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 370 | `shared/src/commonTest` 294 · `androidApp/src/test` 76 | static count (`[R-COUNT]`) |
+| **Total tests** | **370** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -97,8 +97,8 @@ app-jogo-forca/
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
 | Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 26 | R2, R5 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
-| Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 9 | R2 | `set_nickname` |
-| Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_` | 14 + 3 per row | R2, R4 | `get_ranking` |
+| Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 15 | R2, R5 | `set_nickname`, `profiles.nickname_changes_left` |
+| Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_`, `history_` | 26 + 3 per row + 1 per history row | R2, R4, R5 | `get_ranking`, `ranking_unseen_turns`, `mark_turns_seen`, `ranking_history` |
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
 | Email · `ui/screens/email/EmailScreen.kt` (§10.13) | `email_` | 34 | R5 | Supabase Auth (`updateUser` email/password, `verifyEmailOtp` email_change/recovery, `resendEmail`, `resetPasswordForEmail`, `signInWith(Email)`) |
 | Scoring help · `ui/screens/points/ScoringHelpScreen.kt` (§10.14) | `help_` | 10 + 3 per section (9) | R5 | config tables + `streak_milestones` (cached `ConfigRepository`) |
@@ -273,21 +273,32 @@ app-jogo-forca/
 | `nickname_text_support` | text | "3 a 16 caracteres: letras, números, ponto ou _" (hidden while an error shows) |
 | `nickname_text_error` | text | under the field, dialog stays open: invalid (local check, or `JF012`) "Use 3 a 16 caracteres: letras, números, ponto ou _." · `JF013` "Esse apelido já está em uso." · `JF014` "Esse apelido não é permitido. Escolha outro."; cleared when the field changes |
 | `nickname_button_confirm` / `nickname_button_cancel` | button | "Salvar" (`nickname_button_confirm_loading` while saving; both disabled) → closes + notice "Apelido salvo." (offline: notice, stays open; other errors: notice "Não deu pra salvar o apelido: tente de novo.") / "Agora não" |
+| `nickname_text_free_change` | text | R5-05 (D-44, mockup 42), under the field when the player has a nickname and 1 free change left: "Esta é sua troca grátis. Depois dela, trocar de apelido é pago." (the first choice and a change with 2+ left show no note) |
+| `nickname_paid` (prefix) · `nickname_paid_dialog` · `nickname_paid_text_title` / `nickname_paid_text_body` · `nickname_paid_button_confirm` / `nickname_paid_button_cancel` | dialog · text · button | R5-05 (mockup 43, `StandardDialog`), instead of the field when no free change is left (`profiles.nickname_changes_left` 0, or `JF019` on save): "Trocar de apelido é pago" / "Você já usou sua troca grátis. Para trocar de novo, compre uma troca na loja do Google Play." / "Ver na loja" → closes + info notice "A troca paga chega com a versão da loja." (until R6-07) / "Agora não". No price anywhere in the app |
 
-### 10.11 Ranking (route `RankingRoute(tab)`, `tab` = `daily` | `weekly` | `overall`; R2 artboards 17/18, R4 artboard 31)
+### 10.11 Ranking (route `RankingRoute(tab)`, `tab` = `daily` | `weekly` | `monthly`, old `overall` → Mensal; R5-06 mockups 45–48, D-45/D-46)
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `ranking_button_back` / `ranking_text_title` | button / text | back to Home / "Ranking" |
-| `ranking_tab_daily` / `ranking_tab_weekly` / `ranking_tab_overall` | tab | "Diário" / "Semanal" (R4-01: points from Monday 00:00 BRT, rows and own row like overall) / "Geral" (`selected` = current tab); switching shows the tab's last list at once while it reloads |
-| `ranking_text_caption` | text | daily "Palavra de hoje: quem acertou, depois menos erros, menos dicas e quem terminou antes. Zera à meia-noite." · weekly "Pontos ganhos nesta semana, palavra do dia e bônus de sequência incluídos. Termina domingo às 23:59 e zera na segunda." · overall "Pontos acumulados de todas as partidas, palavra do dia incluída." |
-| `ranking_list` | list | up to 50 rows (`get_ranking`, players with a nickname only) |
-| `ranking_row_N` / `ranking_text_name_N` / `ranking_text_detail_N` | row / text | position N (1–3 accented badge) / nickname / daily "0 erros · 1 dica" (+ " · HH:mm" BRT only when tied on errors and hints) · overall "N pts" |
-| `ranking_text_empty` | text | daily "Ninguém acertou a palavra de hoje ainda." · weekly "Ninguém pontuou nesta semana ainda." · overall "Ninguém no ranking ainda." |
-| (own row, weekly) | — | no game finished this week: "Você ainda não pontuou nesta semana." (`MeView.NotScoredThisWeek`, inside the own-row tags) |
+| `ranking_tab_daily` / `ranking_tab_weekly` / `ranking_tab_monthly` | tab | "Diário" / "Semanal" / "Mensal" (`selected` = current tab); every tab is points (`get_ranking`, `B-011`); switching shows the tab's last list at once while it reloads |
+| `ranking_text_caption` | text | daily "Pontos de todas as palavras de hoje, palavra do dia (×2) incluída. Zera à meia-noite, horário de Brasília (UTC−3)." · weekly "Pontos ganhos nesta semana, palavra do dia e bônus de sequência incluídos. Zera na segunda às 00:00, horário de Brasília (UTC−3)." · monthly "Pontos ganhos em <mês>, palavra do dia e bônus de sequência incluídos. Zera no dia 1º às 00:00, horário de Brasília (UTC−3)." |
+| `ranking_list` | list | up to 50 rows (players with a nickname only; ties → who reached the total first, db) |
+| `ranking_row_N` / `ranking_text_name_N` / `ranking_text_detail_N` | row / text | position N (1–3 accented badge) / nickname / "N pts" (pt-BR thousands "1.240 pts") |
+| `ranking_text_empty` | text | daily "Ninguém pontuou hoje ainda." · weekly "Ninguém pontuou nesta semana ainda." · monthly "Ninguém pontuou neste mês ainda." |
 | `ranking_loading` / `ranking_button_retry` | progress / button | first load of a tab / "Tentar de novo" after a failure (offline: notice "Sem conexão. Tente de novo."; other: error notice; `JF015` guest: back to Home, no notice) |
-| `ranking_row_me` | row | pinned below the list, always visible: ranked → `ranking_text_me_position`, `ranking_text_me_name` "<apelido> (você)", `ranking_text_me_detail`; else only `ranking_text_me_detail` |
-| `ranking_text_me_position` / `ranking_text_me_name` / `ranking_text_me_detail` | text | own position / "<apelido> (você)" / detail, or "Você ainda não pontuou hoje" (daily, no win today) or "Escolha um apelido para entrar no ranking de hoje" (daily) / "Escolha um apelido para entrar no ranking" (overall) or "Você ainda não aparece no ranking: tente de novo em instantes" (overall, nickname just saved); the daily own row always shows its finish time |
+| `ranking_row_me` | row | pinned below the list, always visible: ranked → `ranking_text_me_position`, `ranking_text_me_name` "<apelido> (você)", `ranking_text_me_detail` "N pts"; else only `ranking_text_me_detail` |
+| `ranking_text_me_position` / `ranking_text_me_name` / `ranking_text_me_detail` | text | own position / "<apelido> (você)" / "N pts", or not scored: "Você ainda não pontuou hoje" · "Você ainda não pontuou nesta semana." · "Você ainda não pontuou neste mês.", or no nickname: "Escolha um apelido para entrar no ranking de hoje" (daily) / "Escolha um apelido para entrar no ranking" |
+| `ranking_button_history` | button | "Meu histórico" under the own row (ranked or not scored; not without a nickname) → `history_sheet` for the current tab |
 | `ranking_button_me_nickname` | button | no nickname: "Escolher apelido" → `nickname_dialog`; also opened once per visit on the first list without a nickname; saved → the tab reloads |
+| `ranking_turn` (prefix) · `ranking_turn_dialog` / `ranking_turn_text_title` | dialog / text | turn card (D-46, mockup 47): after the first list loads, one per closed period the player was ranked in and has not seen (`ranking_unseen_turns`), oldest first; title "O dia 17/12 terminou" · "A semana de 07/12 a 13/12 terminou" · "Novembro terminou"; pops in (none when animations are off) |
+| `ranking_turn_text_position` / `ranking_turn_text_place` / `ranking_turn_text_body` / `ranking_turn_text_fresh` | text | "3º" / "Você ficou em 3º lugar" / "No ranking mensal de novembro, com 1.240 pontos." (daily/weekly alike) / "Dezembro começou do zero: boa sorte!" · "Hoje começou do zero: boa sorte!" · "Uma nova semana começou do zero: boa sorte!" |
+| `ranking_turn_button_confirm` / `ranking_turn_button_history` | button | "Ver o ranking de dezembro" · "Ver o ranking de hoje" · "Ver o ranking desta semana" → card marked seen (`mark_turns_seen`), that tab opens, next card if any / "Meu histórico" → marked seen, `history_sheet` of that period's tab; outside tap or back = marked seen |
+| `history_sheet` / `history_text_title` | sheet / text | bottom sheet (mockup 48) / "Meu histórico · Diário" (· Semanal · Mensal) |
+| `history_loading` / `history_button_retry` | progress / button | loading `ranking_history` / "Tentar de novo" after a failure |
+| `history_card_best` / `history_text_best` | card / text | best position (db `best`): big "2º", "Melhor posição", "2º em setembro · 1.410 pts"; absent when there is no history |
+| `history_text_caption` | text | "Seus últimos 30 dias. Os dias em que você não jogou não aparecem." · "Suas últimas 12 semanas. …" · "Seus últimos 12 meses. …" |
+| `history_list` / `history_row_N` | list / row | newest first, N = 1.. in display order; row "novembro · 1.240 pts · 3º" (`content-desc` "novembro, 3º, 1.240 pts"); labels "17/12" · "07/12 a 13/12" · "novembro" (+ " de 2026" in another year) |
+| `history_text_empty` | text | no closed period yet: "Ainda não há histórico aqui. Ele começa na próxima virada do ranking." |
 
 ### 10.12 Login dialog (`StandardDialog`, R2 artboard 12)
 | Tag | Type | What it is / state exposed |

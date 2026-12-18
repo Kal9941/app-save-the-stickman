@@ -1,24 +1,47 @@
 package com.kal9941.forca.ui.screens.ranking
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.kal9941.forca.R
+import com.kal9941.forca.shared.ranking.RankingKind
+import java.time.LocalDate
+import java.time.ZoneId
 
-/** Format strings (`%1$d …`) for the daily detail, read once from resources. */
-data class DetailWords(val errorOne: String, val errorOther: String, val hintOne: String, val hintOther: String)
+/** Every ranking period turns at 00:00 here (D-45). */
+val BRASILIA: ZoneId = ZoneId.of("America/Sao_Paulo")
 
-@Composable
-fun detailWords() = DetailWords(
-    stringResource(R.string.ranking_error_one),
-    stringResource(R.string.ranking_error_other),
-    stringResource(R.string.ranking_hint_one),
-    stringResource(R.string.ranking_hint_other),
+fun todayInBrasilia(): LocalDate = LocalDate.now(BRASILIA)
+
+private val months = listOf(
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 )
 
-/** "0 erros · 0 dicas · 07:12": singular only for exactly 1 (pt-BR CLDR puts 0 in "one", B-004). */
-fun dailyDetail(errors: Int, hints: Int, time: String?, words: DetailWords): String =
-    listOfNotNull(
-        (if (errors == 1) words.errorOne else words.errorOther).format(errors),
-        (if (hints == 1) words.hintOne else words.hintOther).format(hints),
-        time,
-    ).joinToString(" · ")
+/** pt-BR month name, lower case ("dezembro"). */
+fun monthName(month: Int): String = months[month - 1]
+
+private fun dayMonth(d: LocalDate) = "%02d/%02d".format(d.dayOfMonth, d.monthValue)
+
+private fun monthLabel(d: LocalDate, today: LocalDate) =
+    if (d.year == today.year) monthName(d.monthValue) else "${monthName(d.monthValue)} de ${d.year}"
+
+/** A closed period as people say it: "17/12", "07/12 a 13/12", "novembro" (year only when not [today]'s). */
+fun periodLabel(kind: RankingKind, periodStart: String, today: LocalDate): String {
+    val start = LocalDate.parse(periodStart)
+    return when (kind) {
+        RankingKind.Daily -> dayMonth(start)
+        RankingKind.Weekly -> "${dayMonth(start)} a ${dayMonth(start.plusDays(6))}"
+        RankingKind.Monthly -> monthLabel(start, today)
+    }
+}
+
+/** The period after the one that closed, for "Ver o ranking de dezembro" (monthly) and the like. */
+fun nextPeriodLabel(kind: RankingKind, periodStart: String, today: LocalDate): String {
+    val start = LocalDate.parse(periodStart)
+    val next = when (kind) {
+        RankingKind.Daily -> start.plusDays(1)
+        RankingKind.Weekly -> start.plusWeeks(1)
+        RankingKind.Monthly -> start.plusMonths(1)
+    }
+    return periodLabel(kind, next.toString(), today)
+}
+
+/** pt-BR thousands: 1240 → "1.240". */
+fun points(n: Int): String = "%,d".format(java.util.Locale.forLanguageTag("pt-BR"), n)

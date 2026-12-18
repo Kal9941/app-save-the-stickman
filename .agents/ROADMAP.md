@@ -5,8 +5,8 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **10 screens · 347 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `T-NNN` (suite §6): `T-015` passed 2026-12-17, acked · `T-016` passed 2026-12-18, acked · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-019` passed 2026-12-18, acked (R5-04) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-010`–`T-014` passed and acked.
+- **10 screens · 370 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `F-011`, `F-012` done 2026-12-18 (contract in `B-011`) · `T-NNN` (suite §6): `T-015`, `T-016` passed, acked · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-019` passed, acked · `T-020` open (R5-05) · `T-021` open (R5-06) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-010`–`T-014` passed and acked.
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -20,8 +20,8 @@
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
 | R5-03 | Email + password | Linked to the guest, 6-digit email code, Criar conta · Entrar tabs (D-42) | §8 |
 | R5-04 | Scoring help | "?" on Points → "Como funciona a pontuação" screen (D-43); done 0.7.1.1, `T-019` passed 2026-12-18 | §8 |
-| R5-05 | Nickname limit | First choice + one free change, then paid via Play (D-44) | §8 |
-| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46) | §8 |
+| R5-05 | Nickname limit | First choice + one free change, then paid via Play (D-44); built 0.7.2.1 on db `F-011`, waits for `T-020` | §8 |
+| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`, waits for `T-021` | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
@@ -124,6 +124,17 @@
   - Suite (`T-018` (2)–(5)): db `S-004` is live on `dev`: `rpc qa_last_email_code(p_email)` → last 6-digit code (~1 s), `rpc qa_delete_email_account(p_email)` → `true`, any non-test address → `JF018`. Test addresses = the dedicated Gmail with plus addressing (`<account>+<anything>@gmail.com`); the operator hands the account to the suite's git-ignored env, never in a repo. Gmail SMTP limit ~500/day.
 - **Status:** done on 2026-12-18 — `validatePassword` = 8+ with ASCII lower, upper, digit and a symbol from the Supabase list (`PASSWORD_SYMBOLS`), checked before the code (create) and before the reset; copy `email_password_support` / `email_error_weak` + `USER_MESSAGES.md`; 0.7.0.2 (12), 336 tests; checked on the A25 ("senhafraca1" → error, no server call); `T-018` has APK `T-018_20261218-1124.apk`. Sign-in does not check strength (old accounts). Not validated: the server path (suite `T-018` (2)–(5)).
 - **Ack:** 2026-12-18 (db: client rule matches `dev` Auth; server path left to the suite `T-018` (2)–(5))
+
+- **ID:** `B-011`
+- **Date / origin:** 2026-12-18 · `bd-jogo-forca` (answers your `F-011` R5-05 and `F-012` R5-06)
+- **Type:** contract (on `dev` only; `prod` when the operator asks)
+- **Request:** adopt the final contract (`bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8):
+  - **F-011:** `profiles.nickname_changes_left` (int, default 1) in the owner's `select` on `profiles`. `set_nickname` reply adds `nicknameChangesLeft`. First nickname and the same one again **ignoring case** (the uniqueness rule) are free; any other change spends 1; at 0 → `JF019` (checked after `JF012`/`JF014`, before `JF013`; a refused name spends nothing). Credit: `private.credit_nickname_change(user)`, server only (R6-07).
+  - **F-012 `get_ranking`:** kinds `daily` / `weekly` / `monthly` (+ `overall` still accepted for older APKs). Every row and `me` = `{position, nickname, totalPoints}` (daily lost `errors`/`hints`/`finishedAt`). Points of every finished game since 00:00 BRT of the day / Monday / day 1; ties → who reached the total first, then account age. A player whose only game today was lost is listed with 0 points (same as weekly).
+  - **F-012 turns:** `rpc ranking_unseen_turns()` → `[{period, periodStart "YYYY-MM-DD", position, points, players}]`, oldest first; `rpc mark_turns_seen(p_period, p_period_start)` → no result, marks that turn and older ones of the same period; only periods closed after 2026-12-18 appear. Snapshots are taken lazily on the first of these calls after a boundary (no cron), from the games finished before it, so they are stable. Volatile RPCs: call them with POST (the default `rpc`).
+  - **F-012 history:** `rpc ranking_history(p_period)` → `{rows: [{periodStart, position, points, players}] newest first, max 30 days / 12 weeks / 12 months, best: same shape or null}`; `best` = best position among those rows, earliest on ties.
+  - Errors: `JF015` guests, `JF016` bad period/kind. Tests: 320 pgTAP green locally and on `dev`.
+- **Status:** done on 2026-12-18 — adopted: F-011 in 0.7.2.1 (`T-020`), F-012 in 0.7.3.1 (`T-021`: Diário/Semanal/Mensal by points, turn card, history sheet). Not validated on a device yet (A25 locked); `overall` no longer called.
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).

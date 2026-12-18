@@ -40,13 +40,13 @@ class RankingLoaderTest {
     fun tabSwitchShowsCachedThenFresh() = runTest(UnconfinedTestDispatcher()) {
         val loader = RankingLoader(FakeRankings()) {}
         loader.load(RankingKind.Daily)
-        loader.load(RankingKind.Overall)
+        loader.load(RankingKind.Monthly)
         val seen = mutableListOf<RankingState>()
         val job = launch { loader.state.collect { seen += it } }
         loader.load(RankingKind.Daily)
         job.cancel()
         // collector sees the Overall Ready, then the cached Daily Ready (no Loading in between)
-        assertEquals(listOf(RankingKind.Overall, RankingKind.Daily), seen.map { assertIs<RankingState.Ready>(it).view.kind })
+        assertEquals(listOf(RankingKind.Monthly, RankingKind.Daily), seen.map { assertIs<RankingState.Ready>(it).view.kind })
     }
 
     @Test // final review: a slow old-tab response must not overwrite the current tab
@@ -58,22 +58,22 @@ class RankingLoaderTest {
         }
         val loader = RankingLoader(source) {}
         val daily = launch { loader.load(RankingKind.Daily) }
-        loader.load(RankingKind.Overall)
+        loader.load(RankingKind.Monthly)
         slowDaily.completeExceptionally(AppError.Offline)
         daily.join()
-        assertEquals(RankingKind.Overall, assertIs<RankingState.Ready>(loader.state.value).view.kind)
+        assertEquals(RankingKind.Monthly, assertIs<RankingState.Ready>(loader.state.value).view.kind)
         assertEquals(null, loader.events.tryReceive().getOrNull())
     }
 
     @Test // review minor: after a nickname is saved the other tab's cached list is not shown again
     fun forgetDropsCachedTabs() = runTest(UnconfinedTestDispatcher()) {
         val loader = RankingLoader(FakeRankings()) {}
-        loader.load(RankingKind.Overall)
+        loader.load(RankingKind.Monthly)
         loader.load(RankingKind.Daily)
         loader.forget()
         val seen = mutableListOf<RankingState>()
         val job = launch { loader.state.collect { seen += it } }
-        loader.load(RankingKind.Overall)
+        loader.load(RankingKind.Monthly)
         job.cancel()
         assertEquals(RankingState.Loading, seen[1])
     }

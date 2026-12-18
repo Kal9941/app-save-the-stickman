@@ -1,10 +1,14 @@
 package com.kal9941.forca.ui.components
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.kal9941.forca.R
 import com.kal9941.forca.ui.screens.nickname.NicknameUi
@@ -12,8 +16,21 @@ import com.kal9941.forca.ui.screens.nickname.nicknameErrorRes
 
 /** "Escolha seu apelido" / "Trocar apelido" (R2 artboard 19). Shown while [ui] is open. */
 @Composable
-fun NicknameDialog(ui: NicknameUi, onSave: (String) -> Unit, onEdited: () -> Unit, onDismiss: () -> Unit) {
+fun NicknameDialog(ui: NicknameUi, onSave: (String) -> Unit, onEdited: () -> Unit, onDismiss: () -> Unit, onStore: () -> Unit = {}) {
     if (!ui.open) return
+    if (ui.paid) {
+        // mockup 43: no price in the app; the Play Store shows it (D-44)
+        StandardDialog(
+            tagPrefix = "nickname_paid",
+            title = stringResource(R.string.nickname_paid_title),
+            body = stringResource(R.string.nickname_paid_body),
+            confirmText = stringResource(R.string.nickname_paid_store),
+            cancelText = stringResource(R.string.nickname_paid_later),
+            onConfirm = onStore,
+            onDismiss = onDismiss,
+        )
+        return
+    }
     var text by rememberSaveable(ui.initial) { mutableStateOf(ui.initial.orEmpty()) }
     StandardDialog(
         tagPrefix = "nickname",
@@ -35,6 +52,14 @@ fun NicknameDialog(ui: NicknameUi, onSave: (String) -> Unit, onEdited: () -> Uni
                 enabled = !ui.saving,
                 onDone = { onSave(text) },
             )
+            if (ui.freeChangeNote) {
+                Text(
+                    stringResource(R.string.nickname_free_change),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.testTag("nickname_text_free_change"),
+                )
+            }
         },
     )
 }

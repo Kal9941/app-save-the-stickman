@@ -7,6 +7,7 @@ import com.kal9941.forca.auth.GoogleFlow
 import com.kal9941.forca.ui.screens.nickname.NicknameFlow
 import com.kal9941.forca.shared.auth.AccountInfo
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.profile.Profile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -30,7 +31,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /** "Apelido" row: the saved name shows at once. */
-    val nickname = NicknameFlow(viewModelScope, container.nicknames) { name ->
+    val nickname = NicknameFlow(viewModelScope, container.nicknames, onCount = { left -> _account.update { it.copy(changesLeft = left) } }) { name ->
         _account.update { it.copy(nickname = name, nicknameKnown = true) }
     }
 
@@ -62,8 +63,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 if (container.session.isGuest()) SettingsAccount(loading = false)
                 else {
                     // the row needs the current name; unreadable (offline) → row hidden, account still shown
-                    val nick: Result<String?> = try {
-                        Result.success(container.profile.mine().nickname)
+                    val nick: Result<Profile> = try {
+                        Result.success(container.profile.mine())
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -73,8 +74,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                         loading = false,
                         isGuest = false,
                         info = container.account.accountInfo(),
-                        nickname = nick.getOrNull(),
+                        nickname = nick.getOrNull()?.nickname,
                         nicknameKnown = nick.isSuccess,
+                        changesLeft = nick.getOrNull()?.nicknameChangesLeft ?: 1,
                     )
                 }
             } catch (e: CancellationException) {
@@ -115,4 +117,6 @@ data class SettingsAccount(
     /** The public nickname, null until chosen; [nicknameKnown] false when it could not be read. */
     val nickname: String? = null,
     val nicknameKnown: Boolean = false,
+    /** Free nickname changes left (D-44): 0 → the "Apelido" row opens the paid dialog. */
+    val changesLeft: Int = 1,
 )

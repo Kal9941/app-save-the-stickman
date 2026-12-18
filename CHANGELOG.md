@@ -2,6 +2,15 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.7.3.1 · 2026-12-18 · code 15
+- Rankings Diário · Semanal · Mensal (R5-06, D-45/D-46, db `F-012`/`B-011`): Diário now sums the points of every word of the day (rows "N pts"), Mensal replaces Geral, each tab says when it resets (00:00, horário de Brasília, UTC−3); ties go to who reached the total first (db).
+- Turn card: on the first Ranking visit after a day, week or month closes in which the player was ranked, a card pops in ("Novembro terminou · 3º · Você ficou em 3º lugar"), one per turn, oldest first; "Ver o ranking de …" or "Meu histórico". No pop when system animations are off.
+- "Meu histórico" under the own row opens a bottom sheet with the best position and the last 30 days / 12 weeks / 12 months of the current tab.
+- Scoring help: the Rankings section describes the new tabs.
+
+## 0.7.2.1 · 2026-12-18 · code 14
+- Nickname limit (R5-05, D-44, db `F-011`/`B-011`): the first nickname is free and every player has one free change. Changing with the free change left shows "Esta é sua troca grátis. Depois dela, trocar de apelido é pago."; with none left the "Apelido" row opens "Trocar de apelido é pago" ("Ver na loja" / "Agora não"). No price in the app: the Play Store shows it; until the store version (R6-07) "Ver na loja" says "A troca paga chega com a versão da loja.". A stale count on the phone is corrected by the server's `JF019`.
+
 ## 0.7.1.1 · 2026-12-18 · code 13
 - Scoring help (R5-04, D-43): a "?" on Points opens "Como funciona a pontuação": a worked example computed from the server rules (medium word, 2 errors, 1 hint), then one card per rule (word points, chances left, hints, word of the day, streak milestones, lost word, levels, rankings, practice). The streak milestones are now read from `streak_milestones`.
 

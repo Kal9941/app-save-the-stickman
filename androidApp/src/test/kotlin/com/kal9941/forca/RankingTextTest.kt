@@ -1,18 +1,43 @@
 package com.kal9941.forca
 
-import com.kal9941.forca.ui.screens.ranking.DetailWords
-import com.kal9941.forca.ui.screens.ranking.dailyDetail
+import com.kal9941.forca.shared.ranking.RankingKind
+import com.kal9941.forca.ui.screens.ranking.monthName
+import com.kal9941.forca.ui.screens.ranking.nextPeriodLabel
+import com.kal9941.forca.ui.screens.ranking.periodLabel
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Daily row detail: singular only for exactly 1 (B-004); the time only when it breaks a tie. */
+/** R5-06 (D-45/D-46, mockups 46–48): period labels in pt-BR; the year only when it is not the current one. */
 class RankingTextTest {
-    private val words = DetailWords("%1\$d erro", "%1\$d erros", "%1\$d dica", "%1\$d dicas")
+    private val today = LocalDate.of(2026, 12, 18)
 
     @Test
-    fun pluralsAndTime() {
-        assertEquals("0 erros · 0 dicas · 07:12", dailyDetail(0, 0, "07:12", words))
-        assertEquals("1 erro · 1 dica", dailyDetail(1, 1, null, words))
-        assertEquals("2 erros · 0 dicas", dailyDetail(2, 0, null, words))
+    fun monthNames() {
+        assertEquals("janeiro", monthName(1))
+        assertEquals("dezembro", monthName(12))
+    }
+
+    @Test
+    fun monthlyLabel() {
+        assertEquals("novembro", periodLabel(RankingKind.Monthly, "2026-11-01", today))
+        assertEquals("dezembro de 2026", periodLabel(RankingKind.Monthly, "2026-12-01", LocalDate.of(2027, 1, 2)))
+    }
+
+    @Test
+    fun weeklyLabelIsMondayToSunday() {
+        assertEquals("07/12 a 13/12", periodLabel(RankingKind.Weekly, "2026-12-07", today))
+        assertEquals("28/12 a 03/01", periodLabel(RankingKind.Weekly, "2026-12-28", today))
+    }
+
+    @Test
+    fun dailyLabel() {
+        assertEquals("17/12", periodLabel(RankingKind.Daily, "2026-12-17", today))
+    }
+
+    @Test
+    fun nextPeriodNamesTheCurrentOne() {
+        assertEquals("dezembro", nextPeriodLabel(RankingKind.Monthly, "2026-11-01", today))
+        assertEquals("janeiro", nextPeriodLabel(RankingKind.Monthly, "2026-12-01", LocalDate.of(2027, 1, 2)))
     }
 }

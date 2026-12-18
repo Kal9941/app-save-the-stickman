@@ -14,4 +14,6 @@ data class Profile(
     @SerialName("has_open_game") val hasOpenGame: Boolean = false,
     /** Public nickname (F-005/`B-006`); null until chosen (guests never have one). */
     val nickname: String? = null,
+    /** Free nickname changes left (F-011/`B-011`, D-44); the first choice never spends one. */
+    @SerialName("nickname_changes_left") val nicknameChangesLeft: Int = 1,
 )
