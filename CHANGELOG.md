@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.7.3.2 · 2026-12-18 · code 16
+- Home: "Jogar" sits the same distance below the daily card as the cards between themselves; the free space now goes below the buttons (the guest/nickname line stays at the bottom).
+
 ## 0.7.3.1 · 2026-12-18 · code 15
 - Rankings Diário · Semanal · Mensal (R5-06, D-45/D-46, db `F-012`/`B-011`): Diário now sums the points of every word of the day (rows "N pts"), Mensal replaces Geral, each tab says when it resets (00:00, horário de Brasília, UTC−3); ties go to who reached the total first (db).
 - Turn card: on the first Ranking visit after a day, week or month closes in which the player was ranked, a card pops in ("Novembro terminou · 3º · Você ficou em 3º lugar"), one per turn, oldest first; "Ver o ranking de …" or "Meu histórico". No pop when system animations are off.

@@ -73,7 +73,7 @@ fun HomeScreen(
     RuledPaper {
         Box(Modifier.fillMaxSize()) {
             // scrolls on short screens or large fonts (the daily card made Home taller); on a tall screen the
-            // min height keeps the buttons at the bottom through the weighted spacer
+            // min height keeps the guest/nickname line at the bottom through the weighted spacer
             BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
                 Modifier
@@ -107,7 +107,7 @@ fun HomeScreen(
                 if (daily != null && progress != null) {
                     DailyCard(daily, onTap = { if (!googleBusy) onDaily() }, onRetry = onDailyRetry, onNickname = { if (!googleBusy) onDailyNickname() })
                 }
-                Spacer(Modifier.weight(1f))
+                // same Spacing.xl gap as the level and daily cards above (operator, 2026-12-18)
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     // while Google finishes, the session may change: no game or screen starts under the old user
                     PrimaryButton(stringResource(R.string.home_play), onPlay, "home_button_play", enabled = !failed && !googleBusy)
@@ -120,6 +120,7 @@ fun HomeScreen(
                         GoogleButton(stringResource(R.string.home_login), onLogin, "home_button_login", loading = googleBusy, googleMark = false)
                     }
                 }
+                Spacer(Modifier.weight(1f)) // the guest/nickname line stays at the bottom
                 when {
                     isGuest -> Text(
                         stringResource(R.string.home_guest),

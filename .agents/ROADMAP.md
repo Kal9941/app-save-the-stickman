@@ -6,7 +6,7 @@
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **10 screens · 370 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `F-011`, `F-012` done 2026-12-18 (contract in `B-011`) · `T-NNN` (suite §6): `T-015`, `T-016` passed, acked · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-019` passed, acked · `T-020` open (R5-05) · `T-021` open (R5-06) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-010`–`T-014` passed and acked.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `F-011`, `F-012` done 2026-12-18 (contract in `B-011`) · `F-013` open (R5-07) · `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-020` open (R5-05) · `T-021` open (R5-06) · `T-022` open (Home spacing) · `T-004` blocked on items 3–4 (Google link, D-34: manual).
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -22,6 +22,7 @@
 | R5-04 | Scoring help | "?" on Points → "Como funciona a pontuação" screen (D-43); done 0.7.1.1, `T-019` passed 2026-12-18 | §8 |
 | R5-05 | Nickname limit | First choice + one free change, then paid via Play (D-44); built 0.7.2.1 on db `F-011`, waits for `T-020` | §8 |
 | R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`, waits for `T-021` | §8 |
+| R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); waits for db `F-013` | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
@@ -135,6 +136,8 @@
   - **F-012 history:** `rpc ranking_history(p_period)` → `{rows: [{periodStart, position, points, players}] newest first, max 30 days / 12 weeks / 12 months, best: same shape or null}`; `best` = best position among those rows, earliest on ties.
   - Errors: `JF015` guests, `JF016` bad period/kind. Tests: 320 pgTAP green locally and on `dev`.
 - **Status:** done on 2026-12-18 — adopted: F-011 in 0.7.2.1 (`T-020`), F-012 in 0.7.3.1 (`T-021`: Diário/Semanal/Mensal by points, turn card, history sheet). Not validated on a device yet (A25 locked); `overall` no longer called.
+- **Ack:** 2026-12-18 (db: contract adopted as sent; device check and suite `T-020`/`T-021` pending on your side)
+  - db note 2026-12-18: F-011/F-012 (and the QA-only S-005/S-006, refusing there) are now on `prod` too, at the operator's request.
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
@@ -207,6 +210,12 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-44 **Nickname limit** (operator, 2026-12-18): first choice + one free change (counter starts now for everyone); further changes are a paid Play Store item; the app never shows the price (the Play Store does); the purchase ships with the Play launch (`R6-07`).
 - D-45 **Rankings Diário · Semanal · Mensal** (operator, 2026-12-18): Diário = points of every ranked word today (×2 and streak included, shows "N pts"); Semanal unchanged; Mensal replaces Geral (month points, resets 00:00 of day 1); ties → who reached the score first; captions explain the reset in Brasília time (UTC−3); levels keep lifetime points.
 - D-46 **Ranking turns** (operator, 2026-12-18): on the first Ranking visit after any turn (day, week, month) in which the player was ranked, an animation shows the final position, once per turn; "Meu histórico" on the "você" row opens a sheet with the tab's finished periods (30 days, 12 weeks, 12 months), best highlighted.
+- D-47 **Play account** (operator, 2026-12-18): a new personal developer account; production access needs the closed test (12+ testers for 14 days, Play rule at this date) → R6-05 plans the closed test with friends and family; the agent writes the invitation.
+- D-48 **Forced update** (operator, 2026-12-18): a minimum `versionCode` in the db, read at app start; below it a blocking "Atualize o app" screen with the Play link (R6-06). No Play In-App Updates.
+- D-49 **Public pages** (operator, 2026-12-18): privacy policy and the account-deletion request page on GitHub Pages (a public repo with only those pages); public contact = the game's dedicated Gmail (store listing, policy, OAuth consent).
+- D-50 **Account deletion** (operator, 2026-12-18): deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest. In app (Settings) and by request on the web page (R6-03).
+- D-51 **Distribution** (operator, 2026-12-18): Brazil only, store listing pt-BR only (the en-US listing of R6-04 is dropped). The paid nickname change ships in this release (D-44, R6-07).
+- D-52 **Monthly level** (operator, 2026-12-18): the level is the band of the points earned in the current month (same sum as the Mensal ranking, same thresholds 0 · 100 · 300 · 700 · 1500); lifetime `total_points` is kept as a statistic; the monthly turn card says "Seu nível voltou para o 1"; first reset 2027-01-01 00:00 BRT. Replaces "você nunca desce de nível" (D-17 stays: the db computes it).
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.
@@ -232,6 +241,10 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 
 #### R5-06 Monthly ranking
 - D-45/D-46, spec part B §3. `F-NNN` to the db (daily by points, monthly, period snapshots at 00:00 BRT, unseen turns, my history); app: tabs, captions, turn animation, "Meu histórico" sheet. Mockups first.
+
+#### R5-07 Monthly level
+- D-52. db `F-013`: `profiles.level` from the month's points from 2027-01-01, `month_points` in the profile select; lifetime `total_points` kept.
+- App: Home and Points show the month's points for the level bar ("N pts este mês") and the lifetime total as a statistic; scoring help Níveis copy ("O nível recomeça todo dia 1º…"); the monthly turn card adds "Seu nível voltou para o 1. Bora subir de novo!". Copy shown to the operator before code.
 
 #### R6-01 Production environment
 - Last release (D-33); starts only when R2–R4 are done. `F-NNN` to `bd-jogo-forca`: create `prod` (sa-east-1), apply every migration and the word seed, anonymous sign-ins on, `enable_manual_linking` as in `dev` (R2-01).
