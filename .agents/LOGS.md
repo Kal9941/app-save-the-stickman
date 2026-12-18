@@ -46,6 +46,7 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, what it covers) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-18 · R5-02 Daily reminder (D-41, `fe2baa0`, 0.6.0.1) · 9:00 WorkManager notification for accounts, skipped when the daily is played, Settings "NOTIFICAÇÕES" toggle, permission asked after the first finished daily; Q-004 hint tags. Suite `T-016` passed (APK `T-018_20261217-2344.apk`; 4.11 Google consent = device setup).
 - 2026-12-17 · R5-01 Nickname filter (db `F-010`, app docs `7d5905e`) · db-only: leetspeak map, repeated letters, bigger pt-BR + English list, short terms whole-word only (known false hit `aviador`); app unchanged (`JF014` → "Esse apelido não é permitido. Escolha outro."). Suite `T-015` passed 2026-12-17 (new 4.12 + 4.10).
 - 2026-12-15 · R4-01 Engagement (`5c27609`) · streak on the daily card (`Streak` from `daily_status`) and milestone row + next milestone on the daily Result (`breakdown.streakDays/streakBonus`, `dailyStreak`), Ranking "Semanal" (`RankingKind.Weekly`, `MeView.NotScoredThisWeek`); db `F-009`/`B-008`; D-12 no ads at launch; version 0.5.0.1, 252 tests.
   - Phone (kal_9): "Sequência de 1 dia" on the done card, Semanal tab with weekly points, tab kept on rotation. Suite `T-013` passed partially 2026-12-15 (6.4, 5.1/5.3/5.5 streak checks); the milestone row waits for `S-003` (QA streak seed).

@@ -18,7 +18,7 @@
     <string name="home_points_short">Ver pontos</string>
     <string name="daily_title">Palavra do dia · ×2</string>
     <string name="daily_locked_title">Palavra do dia · pontos em dobro</string>
-    <string name="daily_locked_body">Entre com Google para jogar e aparecer no ranking.</string>
+    <string name="daily_locked_body">Entre na sua conta para jogar e aparecer no ranking.</string>
     <string name="daily_available_body">Uma tentativa. Troca à meia-noite.</string>
     <plurals name="daily_in_progress_body">
         <item quantity="one">%1$d erro restante. Vale até a meia-noite.</item>
@@ -75,8 +75,9 @@
     <string name="settings_nickname">Apelido</string>
     <string name="settings_nickname_none">Escolha seu apelido</string>
     <string name="home_google">Entrar com Google</string>
+    <string name="home_login">Entrar</string>
     <string name="account_in_use_title">Essa conta já tem progresso</string>
-    <string name="account_in_use_body">Entrar nela descarta o progresso deste convidado (%1$d pts). O progresso da conta Google continua como está.</string>
+    <string name="account_in_use_body">Entrar nela descarta o progresso deste convidado (%1$d pts). O progresso da conta continua como está.</string>
     <string name="account_in_use_confirm">Entrar e descartar</string>
     <string name="account_in_use_cancel">Cancelar</string>
     <string name="settings_title">Configurações</string>
@@ -91,13 +92,13 @@
     <string name="notify_channel_daily">Palavra do dia</string>
     <string name="notify_daily_title">Palavra do dia</string>
     <string name="notify_daily_text">A palavra do dia já está esperando por você.</string>
-    <string name="settings_guest">Você está jogando como convidado. Entre com Google para guardar seu progresso.</string>
+    <string name="settings_guest">Você está jogando como convidado. Entre com uma conta para guardar seu progresso.</string>
     <string name="settings_account_fallback">Conta Google</string>
     <string name="settings_account_state">Conta Google conectada</string>
     <string name="settings_logout">Sair da conta</string>
     <string name="settings_version">Salve o Boneco · versão %1$s</string>
     <string name="logout_title">Sair da conta?</string>
-    <string name="logout_body">Você volta a jogar como um convidado novo. Seu progresso continua salvo na conta Google.</string>
+    <string name="logout_body">Você volta a jogar como um convidado novo. Seu progresso continua salvo na sua conta.</string>
     <string name="logout_confirm">Sair</string>
     <string name="logout_cancel">Ficar</string>
     <string name="notice_account_linked">Conta conectada.</string>
@@ -244,7 +245,7 @@
     <string name="email_field_address">Email</string>
     <string name="email_field_password">Senha</string>
     <string name="email_field_new_password">Nova senha</string>
-    <string name="email_password_support">Mínimo de 8 caracteres</string>
+    <string name="email_password_support">Mínimo de 8, com maiúscula, minúscula, número e símbolo</string>
     <string name="email_create_info">Vamos mandar um código de 6 dígitos para o seu email. Seu progresso de convidado continua nesta conta.</string>
     <string name="email_button_create">Criar conta</string>
     <string name="email_button_signin">Entrar</string>
@@ -262,7 +263,7 @@
     <string name="email_reset_info">Mandamos um código para %1$s. Digite o código e a nova senha.</string>
     <string name="email_button_save">Salvar e entrar</string>
     <string name="email_error_invalid">Digite um email válido.</string>
-    <string name="email_error_weak">A senha precisa ter pelo menos 8 caracteres.</string>
+    <string name="email_error_weak">Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo (como ! @ #).</string>
     <string name="email_error_taken">Esse email já tem conta. Use a aba Entrar.</string>
     <string name="email_error_credentials">Email ou senha incorretos.</string>
     <string name="email_error_code">Código errado ou vencido.</string>
@@ -272,5 +273,4 @@
     <string name="notice_account_created">Conta criada.</string>
     <string name="notice_password_not_set">A senha não foi salva. Use Esqueci a senha para criar uma.</string>
     <string name="settings_account_email">Conta com email</string>
-    <string name="account_in_use_body_email">Entrar nela descarta o progresso deste convidado (%1$d pts). O progresso da conta continua como está.</string>
 </resources>

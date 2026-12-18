@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class EmailStateTest {
-    private val create = EmailUi(step = EmailStep.Form(EmailTab.Create), email = "a@b.co", password = "12345678", busy = true)
+    private val create = EmailUi(step = EmailStep.Form(EmailTab.Create), email = "a@b.co", password = "Senha#123", busy = true)
     private val signIn = create.copy(step = EmailStep.Form(EmailTab.SignIn))
 
     @Test

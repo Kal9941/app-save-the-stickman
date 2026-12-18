@@ -165,7 +165,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     onPoints = { nav.navigate(PointsRoute) },
                     isGuest = (s as? HomeState.Ready)?.isGuest ?: true,
                     googleBusy = google.busy,
-                    onGoogle = { tokens?.let(vm.google::start) },
+                    onLogin = { askLogin = true },
                     onSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                     nickname = (s as? HomeState.Ready)?.nickname,
                     onNickname = { vm.nickname.open(null) },
@@ -245,12 +245,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     onChangeEmail = { vm.back() },
                 ),
             )
-            AccountInUseDialog(
-                ui.confirmPoints,
-                onConfirm = vm::confirmDiscard,
-                onDismiss = vm::dismissDiscard,
-                body = ui.confirmPoints?.let { stringResource(R.string.account_in_use_body_email, it) },
-            )
+            AccountInUseDialog(ui.confirmPoints, onConfirm = vm::confirmDiscard, onDismiss = vm::dismissDiscard)
         }
         composable<SettingsRoute> {
             val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
@@ -436,13 +431,12 @@ private fun rememberGoogleTokens(): CredentialManagerTokenSource? {
 
 /** D-34: the Google account already has progress; confirming discards this guest's [points]. */
 @Composable
-private fun AccountInUseDialog(points: Int?, onConfirm: () -> Unit, onDismiss: () -> Unit, body: String? = null) {
+private fun AccountInUseDialog(points: Int?, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     if (points == null) return
     StandardDialog(
         tagPrefix = "account",
         title = stringResource(R.string.account_in_use_title),
-        // the Google wording by default; the email flow says "a conta" (R5-03)
-        body = body ?: stringResource(R.string.account_in_use_body, points),
+        body = stringResource(R.string.account_in_use_body, points),
         confirmText = stringResource(R.string.account_in_use_confirm),
         cancelText = stringResource(R.string.account_in_use_cancel),
         confirmDanger = true,

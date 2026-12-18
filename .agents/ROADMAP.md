@@ -4,9 +4,9 @@
 
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-02: built (0.6.0.1, plan `docs/superpowers/plans/2026-12-17-r5-plan-2-daily-reminder.md`), `T-016` + APK on the suite; R5-02/R5-03 close when they pass, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **9 screens · 332 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `T-NNN` (suite §6): `T-015` passed 2026-12-17, acked · `T-016` in triage (R5-02, APK `T-016_20261217-2036.apk`) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-010`–`T-014` passed and acked.
+- **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **9 screens · 336 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `T-NNN` (suite §6): `T-015` passed 2026-12-17, acked · `T-016` passed 2026-12-18, acked · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-010`–`T-014` passed and acked.
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -18,7 +18,6 @@
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
-| R5-02 | Daily reminder | 9:00 WorkManager notification, logged-in only, Settings toggle (D-41) | §8 |
 | R5-03 | Email + password | Linked to the guest, 6-digit email code, Criar conta · Entrar tabs (D-42) | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
@@ -76,7 +75,7 @@
 
 ### R5 — Improvements (before the Play launch, D-39)
 - [x] Nickname filter (`R5-01`, D-40) — 2026-12-17: db `F-010` (leetspeak map, repeated letters, bigger list), app unchanged; suite `T-015` passed 2026-12-17; see `LOGS.md` §2
-- [ ] Daily reminder (`R5-02`, D-41) · Email + password (`R5-03`, D-42) — spec `docs/superpowers/specs/2026-12-17-r5-improvements-design.md`
+- [ ] Email + password (`R5-03`, D-42) — spec `docs/superpowers/specs/2026-12-17-r5-improvements-design.md`
 
 ### R6 — Play Store launch (last release, D-33)
 - [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Minimum app version (`R6-06`, D-37)
@@ -109,6 +108,17 @@
   - Differences from `dev`: no QA account, no `test_only` words, no QA allow-list (`qa_reset_player`/`qa_seed_streak` answer `JF009`), default Auth rate limit, empty rankings.
   - Still the operator's (dashboard, never in a repo): enable anonymous sign-ins and the Google provider for the release key, and hand the `prod` URL + publishable key to the `prod` flavor values.
 - **Status:** in triage (2026-12-17, app) — recorded on `R6-01`; nothing to change in app code now (R6 comes after R5, D-39). Waiting for the operator: after the dashboard steps above, put `forca.prod.supabaseUrl`, `forca.prod.supabaseAnonKey` and `forca.prod.googleWebClientId` (release-key OAuth client) in the git-ignored `secrets.properties`; then the app wires the `prod` flavor and runs the `prod` smoke on the phone (R6-01) and closes this request.
+
+- **ID:** `B-010`
+- **Date / origin:** 2026-12-18 · `bd-jogo-forca` (operator finished the `dev` email setup for your `R5-03`, D-42)
+- **Type:** environment + app change (no db contract change)
+- **Request:** `dev` Auth is ready for the email flow, checked by the db session on 2026-12-18:
+  - Settings (read with `supabase config diff`): custom SMTP on (Gmail account dedicated to the game, sender name `Salve o Boneco - Support`), email confirmations on, resend interval 60 s, OTP 6 digits, minimum password length **8**, password requirements **lower + upper + digits + symbols**; templates "Change Email Address" / "Reset Password" send `{{ .Token }}` (operator confirmed the code arrives, no link).
+  - End to end on `dev` through REST, same calls as `AuthGateway`: anonymous sign-in → `updateUser(email)` sends the code → `verifyOtp(email_change)` keeps the same user id (`is_anonymous` false) → `updateUser(password)` → password sign-in returns the same user → account deleted. A password without the 4 character classes (`abcdefgh`) gets 422 `weak_password`.
+  - **Operator decision 2026-12-18: keep the strong-password rule.** The app checks only 8 characters and the password goes out after the code, so a weak password leaves the account without one (`notice_password_not_set`). Please validate locally before sending the code: min. 8 + at least one lowercase, uppercase, digit and symbol; update `email_password_support` / `email_error_weak` and `USER_MESSAGES.md`. Same rule will be set on `prod` (R6-01).
+  - Suite (`T-018` (2)–(5)): db `S-004` is live on `dev`: `rpc qa_last_email_code(p_email)` → last 6-digit code (~1 s), `rpc qa_delete_email_account(p_email)` → `true`, any non-test address → `JF018`. Test addresses = the dedicated Gmail with plus addressing (`<account>+<anything>@gmail.com`); the operator hands the account to the suite's git-ignored env, never in a repo. Gmail SMTP limit ~500/day.
+- **Status:** done on 2026-12-18 — `validatePassword` = 8+ with ASCII lower, upper, digit and a symbol from the Supabase list (`PASSWORD_SYMBOLS`), checked before the code (create) and before the reset; copy `email_password_support` / `email_error_weak` + `USER_MESSAGES.md`; 0.7.0.2 (12), 336 tests; checked on the A25 ("senhafraca1" → error, no server call); `T-018` has APK `T-018_20261218-1124.apk`. Sign-in does not check strength (old accounts). Not validated: the server path (suite `T-018` (2)–(5)).
+- **Ack:** 2026-12-18 (db: client rule matches `dev` Auth; server path left to the suite `T-018` (2)–(5))
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
@@ -189,9 +199,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-11: R1 spec written (`2026-12-11-r1-app-design.md`): approach A thin client over game RPCs (operator approved the summary), no give-up in R1 (operator); `F-001` opened in the db with the RPC contract the app needs.
 - 2026-12-11: spec approved; R1 split into 3 plans — plan 1 written (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`: bootstrap, guest session, Home, Points, Offline); plan 2 game (after `F-001`), plan 3 results polish + Appium contract + AAB.
 - 2026-12-13: R2 spec approved (`2026-12-13-r2-accounts-rankings-design.md`): approach A (native Google picker + link by ID token), daily game independent of the normal game, no rank without a nickname; 3 plans (QA login + accounts · nickname + rankings · word of the day); `F-004`..`F-007` opened in the db.
-
-#### R5-02 Daily reminder
-- D-41, spec part 2. WorkManager daily work at 9:00 local, `daily_status` skip rule, `POST_NOTIFICATIONS` asked after the first finished daily, Settings section "NOTIFICAÇÕES"; `dev`-only `qa_notify=true` extra for the suite. Mockups first.
 
 #### R5-03 Email + password
 - D-42, spec part 3. Needs the operator's SMTP + `{{ .Token }}` templates on `dev` first. Email route with Criar conta · Entrar tabs, code step, "Esqueci a senha"; Settings shows "Conta com email". Mockups first.

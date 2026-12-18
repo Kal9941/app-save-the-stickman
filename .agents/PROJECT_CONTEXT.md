@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 9 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email (R5) |
-| Unit tests (`@Test`) | 332 | `shared/src/commonTest` 271 · `androidApp/src/test` 61 | static count (`[R-COUNT]`) |
-| **Total tests** | **332** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 336 | `shared/src/commonTest` 275 · `androidApp/src/test` 61 | static count (`[R-COUNT]`) |
+| **Total tests** | **336** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -122,7 +122,7 @@ app-jogo-forca/
 | `home_text_guest` | text | "Jogando como convidado" (guest only; the Google account appears only in Settings) |
 | `home_text_nickname` | text | signed in with a nickname: "Jogando como <apelido>" (public nickname, never the Google name) |
 | `home_button_nickname` | button | signed in without a nickname: "Escolha seu apelido" → `nickname_dialog`; saved → footer shows the nickname |
-| `home_button_google` | button | "Entrar com Google" (guest only, after the first load; `home_button_google_loading` while the picker/server call runs) → Google sheet; outcomes: notice "Conta conectada." · `account_dialog` (D-34) · info "Nenhuma conta Google neste aparelho." · error "Não deu pra entrar com Google: tente de novo." |
+| `home_button_login` | button | "Entrar" (guest only, after the first load; no Google mark; was `home_button_google` until 0.7.0.2) → login dialog (§10.12: Google · "Entrar com email" · "Agora não"); `home_button_login_loading` while a Google picker/server call runs. Google outcomes: notice "Conta conectada." · `account_dialog` (D-34) · info "Nenhuma conta Google neste aparelho." · error "Não deu pra entrar com Google: tente de novo." |
 | `home_button_settings` | button | gear, top right (content description "Configurações") → Settings; ignored while Google sign-in runs |
 | `home_card_daily` | card | word of the day (R2 plan 3, after the progress card); one clickable node · guest: dashed + lock → `login_dialog` · available/in progress/done → daily Game (`start_daily`; done opens its Result) · unavailable: not clickable · failed: retry |
 | `home_text_daily_title` | text | "Palavra do dia · ×2" / "Palavra do dia · pontos em dobro" (guest) / "Palavra do dia feita" (done) |
@@ -233,10 +233,10 @@ app-jogo-forca/
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `account_dialog` | dialog | D-34 on Home or Settings ("Entrar com Google" as a guest): Google account already has progress and this guest has points or an open game |
-| `account_text_title` / `account_text_body` | text | "Essa conta já tem progresso" / "Entrar nela descarta o progresso deste convidado (N pts). O progresso da conta Google continua como está." |
+| `account_text_title` / `account_text_body` | text | "Essa conta já tem progresso" / "Entrar nela descarta o progresso deste convidado (N pts). O progresso da conta continua como está." |
 | `account_button_confirm` / `account_button_cancel` | button | "Entrar e descartar" (error color, stacked on top) → switch to the Google account / "Cancelar" |
 | `logout_dialog` | dialog | on Settings after `settings_button_logout` |
-| `logout_text_title` / `logout_text_body` | text | "Sair da conta?" / "Você volta a jogar como um convidado novo. Seu progresso continua salvo na conta Google." |
+| `logout_text_title` / `logout_text_body` | text | "Sair da conta?" / "Você volta a jogar como um convidado novo. Seu progresso continua salvo na sua conta." |
 | `logout_button_confirm` / `logout_button_cancel` | button | "Sair" (error color) → Home as a fresh guest + notice "Você saiu da conta." (offline: notice, stays) / "Ficar" |
 
 ### 10.9 Settings (route `SettingsRoute`, from `home_button_settings`; R2 artboards 23/24)
@@ -251,8 +251,8 @@ app-jogo-forca/
 | `settings_text_dark_hint` / `settings_text_notify_hint` | text | each row's second line: "Deixa o app com fundo escuro" / "Todo dia às 9h, se você ainda não jogou" or "Desligado" (follows `checked`; `Q-004`) |
 | `settings_switch_notify` | switch | visual only, like `settings_switch_dark`: read the row. On by default; saved on the device (`daily_reminder`); `qa_notify=true` (dev launch extra) runs the 9:00 check at once |
 | `settings_loading_account` | progress | account section while the session is read |
-| `settings_text_guest` | text | guest only: "Você está jogando como convidado. Entre com Google para guardar seu progresso." |
-| `settings_button_google` | button | guest only: "Entrar com Google" (same outcomes as `home_button_google`; Linked/Switched → fresh Home + notice "Conta conectada.") |
+| `settings_text_guest` | text | guest only: "Você está jogando como convidado. Entre com uma conta para guardar seu progresso." |
+| `settings_button_google` | button | guest only: "Entrar com Google" (same Google outcomes as `home_button_login`; Linked/Switched → fresh Home + notice "Conta conectada.") |
 | `settings_button_email` | button | guest only, under Google: "Entrar com email" → `EmailRoute` (§10.13, R5-03) |
 | `settings_button_account` | button | signed in only: the account. Google: tap → Google sheet to pick another account (signs in as it; `settings_button_account_loading` while it runs) → fresh Home + notice. Email account (R5-03, artboard 40): the email as the name, no Google badge, no chevron, not clickable (`enabled=false`) |
 | `settings_image_account` | image | avatar circle with the initial of the name (else email) |
@@ -292,7 +292,7 @@ app-jogo-forca/
 |---|---|---|
 | `login_dialog` | dialog | guest taps `home_button_ranking` |
 | `login_text_title` / `login_text_body` | text | "Entre para jogar a palavra do dia" / "Com uma conta seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece." |
-| `login_button_confirm` / `login_button_cancel` | button | Google button "Entrar com Google" on top (closes the dialog; same outcomes as `home_button_google`, spinner on `home_button_google`) / "Agora não" |
+| `login_button_confirm` / `login_button_cancel` | button | Google button "Entrar com Google" on top (closes the dialog; Google outcomes listed at `home_button_login`, spinner on `home_button_login`) / "Agora não" |
 | `login_button_email` | button | "Entrar com email", between Google and "Agora não" (R5-03, artboard 35): closes the dialog and opens `EmailRoute` (§10.13) |
 
 ### 10.13 Email (route `EmailRoute(tab)`, from `login_button_email` / `settings_button_email`; R5-03 artboards 36–39)
@@ -302,7 +302,7 @@ app-jogo-forca/
 | `email_tab_create` / `email_tab_signin` | tab | "Criar conta" / "Entrar" (`selected` = current tab); the route opens on Criar conta |
 | `email_card_form` | card | the form: `email_field_address` + `email_field_password` |
 | `email_field_address` | field | "Email"; error `email_address_text_error`: "Digite um email válido." / "Esse email já tem conta. Use a aba Entrar." |
-| `email_field_password` (+ `email_field_password_toggle`) | field | "Senha", hidden; the eye shows it. Support `email_password_text_support` "Mínimo de 8 caracteres" (Criar conta only); error `email_password_text_error`: "A senha precisa ter pelo menos 8 caracteres." / "Email ou senha incorretos." |
+| `email_field_password` (+ `email_field_password_toggle`) | field | "Senha", hidden; the eye shows it. Support `email_password_text_support` "Mínimo de 8, com maiúscula, minúscula, número e símbolo" (Criar conta only); error `email_password_text_error`: "Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo (como ! @ #)." / "Email ou senha incorretos." |
 | `email_text_create_info` / `email_button_create` | text / button | Criar conta: "Vamos mandar um código de 6 dígitos…" / "Criar conta" (spinner `email_button_create_loading`) → code step |
 | `email_button_forgot` / `email_button_signin` / `email_text_signin_info` | button / button / text | Entrar: "Esqueci a senha" (→ reset step, D-34 dialog first if the guest has progress) / "Entrar" (D-34 dialog first; success → fresh Home + "Conta conectada.") / note under the card |
 | `email_card_code` / `email_text_code_title` / `email_text_code_info` | card / text / text | code step: "Confira seu email" / "Mandamos um código de 6 dígitos para <email>. Ele vale por 1 hora." |

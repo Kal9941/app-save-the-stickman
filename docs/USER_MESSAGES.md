@@ -13,7 +13,7 @@
 | `notice_rate_limited` | Muitas tentativas. Tente de novo em alguns minutos. | info | email screen: Supabase `over_email_send_rate_limit` / `over_request_rate_limit` |
 | `error_email` | Não deu pra entrar com email: tente de novo. | error | email screen, any other failure (not offline, not a field error) |
 | `email_error_invalid` | Digite um email válido. | field | email screen: local check or `email_address_invalid` |
-| `email_error_weak` | A senha precisa ter pelo menos 8 caracteres. | field | email screen: local check (8) or `weak_password` |
+| `email_error_weak` | Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo (como ! @ #). | field | email screen: local check (8 + lower, upper, digit, symbol; B-010) or `weak_password` |
 | `email_error_taken` | Esse email já tem conta. Use a aba Entrar. | field | Criar conta: `email_exists` / `user_already_exists` (also a Google account's email) |
 | `email_error_credentials` | Email ou senha incorretos. | field | Entrar: `invalid_credentials` |
 | `email_error_code` | Código errado ou vencido. | field | code / reset step: incomplete code or `otp_expired` |

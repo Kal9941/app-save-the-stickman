@@ -357,9 +357,12 @@ fun DangerButton(text: String, onClick: () -> Unit, tag: String, modifier: Modif
     }
 }
 
-/** "Entrar com Google": outlined, Google "G" mark before the label (Google branding); spinner while busy. */
+/**
+ * "Entrar com Google": outlined, Google "G" mark before the label (Google branding); spinner while busy.
+ * [googleMark] false = the same button without the mark (Home "Entrar", which opens the login dialog).
+ */
 @Composable
-fun GoogleButton(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier, loading: Boolean = false) {
+fun GoogleButton(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier, loading: Boolean = false, googleMark: Boolean = true) {
     OutlinedButton(
         onClick = onClick,
         enabled = !loading,
@@ -377,8 +380,10 @@ fun GoogleButton(text: String, onClick: () -> Unit, tag: String, modifier: Modif
                 strokeWidth = Spacing.xs / 2,
             )
         } else {
-            Image(painterResource(R.drawable.ic_google_g), contentDescription = null, modifier = Modifier.size(Spacing.lg))
-            Spacer(Modifier.width(Spacing.sm))
+            if (googleMark) {
+                Image(painterResource(R.drawable.ic_google_g), contentDescription = null, modifier = Modifier.size(Spacing.lg))
+                Spacer(Modifier.width(Spacing.sm))
+            }
             Text(text, style = MaterialTheme.typography.labelMedium)
         }
     }

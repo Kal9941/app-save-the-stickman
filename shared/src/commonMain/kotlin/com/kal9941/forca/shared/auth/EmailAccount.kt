@@ -62,7 +62,16 @@ fun validateEmail(email: String): EmailError? {
     return if (ok) null else EmailError.InvalidEmail
 }
 
-fun validatePassword(password: String): EmailError? = if (password.length < MIN_PASSWORD) EmailError.WeakPassword else null
+/** Symbols the Auth rule counts (Supabase "lower_upper_letters_digits_symbols"); letters are ASCII only. */
+const val PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};':\"|<>?,./`~"
+
+/** B-010: 8+ with a lowercase, an uppercase, a digit and a symbol, as `dev`/`prod` Auth checks after the code. */
+fun validatePassword(password: String): EmailError? {
+    val strong = password.length >= MIN_PASSWORD &&
+        password.any { it in 'a'..'z' } && password.any { it in 'A'..'Z' } &&
+        password.any { it in '0'..'9' } && password.any { it in PASSWORD_SYMBOLS }
+    return if (strong) null else EmailError.WeakPassword
+}
 
 /** Digits only, at most [CODE_LENGTH] (a pasted "481-236" or "481 236" works). */
 fun codeDigits(input: String): String = input.filter { it.isDigit() }.take(CODE_LENGTH)

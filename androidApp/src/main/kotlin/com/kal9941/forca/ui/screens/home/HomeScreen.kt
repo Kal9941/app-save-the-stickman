@@ -60,7 +60,7 @@ fun HomeScreen(
     onPoints: () -> Unit,
     isGuest: Boolean = true,
     googleBusy: Boolean = false,
-    onGoogle: () -> Unit = {},
+    onLogin: () -> Unit = {},
     onSettings: () -> Unit = {},
     nickname: String? = null,
     onNickname: () -> Unit = {},
@@ -116,7 +116,8 @@ fun HomeScreen(
                         SecondaryButton(stringResource(R.string.home_points_short), { if (!googleBusy) onPoints() }, "home_button_points", Modifier.weight(1f))
                     }
                     if (isGuest && progress != null) {
-                        GoogleButton(stringResource(R.string.home_google), onGoogle, "home_button_google", loading = googleBusy)
+                        // one way in for both accounts (Google, email): opens the login dialog; spinner while Google runs
+                        GoogleButton(stringResource(R.string.home_login), onLogin, "home_button_login", loading = googleBusy, googleMark = false)
                     }
                 }
                 when {
