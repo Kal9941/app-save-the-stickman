@@ -6,7 +6,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **336 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **347 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 

@@ -5,8 +5,8 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **9 screens · 336 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `T-NNN` (suite §6): `T-015` passed 2026-12-17, acked · `T-016` passed 2026-12-18, acked · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-010`–`T-014` passed and acked.
+- **10 screens · 347 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-010` done 2026-12-17, acked (contract unchanged) · `T-NNN` (suite §6): `T-015` passed 2026-12-17, acked · `T-016` passed 2026-12-18, acked · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-019` passed 2026-12-18, acked (R5-04) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-010`–`T-014` passed and acked.
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -19,12 +19,16 @@
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
 | R5-03 | Email + password | Linked to the guest, 6-digit email code, Criar conta · Entrar tabs (D-42) | §8 |
+| R5-04 | Scoring help | "?" on Points → "Como funciona a pontuação" screen (D-43); done 0.7.1.1, `T-019` passed 2026-12-18 | §8 |
+| R5-05 | Nickname limit | First choice + one free change, then paid via Play (D-44) | §8 |
+| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46) | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR + en-US text | §8 |
 | R6-05 | Release tracks | Internal → closed testing (Play's tester rule) → production | §8 |
 | R6-06 | Minimum app version | Forced-update gate before the first production upload (D-37) | §8 |
+| R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
 
 ---
 
@@ -76,6 +80,7 @@
 ### R5 — Improvements (before the Play launch, D-39)
 - [x] Nickname filter (`R5-01`, D-40) — 2026-12-17: db `F-010` (leetspeak map, repeated letters, bigger list), app unchanged; suite `T-015` passed 2026-12-17; see `LOGS.md` §2
 - [ ] Email + password (`R5-03`, D-42) — spec `docs/superpowers/specs/2026-12-17-r5-improvements-design.md`
+- [ ] Scoring help (`R5-04`, D-43) · Nickname limit (`R5-05`, D-44) · Monthly ranking (`R5-06`, D-45/D-46) — spec `docs/superpowers/specs/2026-12-18-r5b-points-nickname-ranking-design.md`; mockups 41–48 approved 2026-12-18; R5-04 done (0.7.1.1, `T-019` passed)
 
 ### R6 — Play Store launch (last release, D-33)
 - [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Minimum app version (`R6-06`, D-37)
@@ -187,6 +192,10 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-40 **Nickname filter** (operator, 2026-12-17): stays db-only (no client copy); bigger pt-BR list (insults, slurs/prejudice), common English terms, digit/symbol variants and repeated letters normalized; existing nicknames not re-checked.
 - D-41 **Daily reminder** (operator, 2026-12-17): fixed 9:00 local, WorkManager daily work (no exact alarm, no FCM), logged-in accounts only, skipped when today's daily is done; Settings row "Avisar da palavra do dia".
 - D-42 **Email + password** (operator, 2026-12-17): linked to the existing guest (same user, progress kept, D-34 on sign-in), 6-digit email code (no deep link), tabs Criar conta · Entrar, "Esqueci a senha"; operator configures custom SMTP first.
+- D-43 **Scoring help** (operator, 2026-12-18): "?" on Points opens its own screen "Como funciona a pontuação" with a worked example first, then short sections (word points, errors left, hints, word of the day, streak, lost game, levels, rankings and reset times in Brasília UTC−3, practice); numbers from the server config.
+- D-44 **Nickname limit** (operator, 2026-12-18): first choice + one free change (counter starts now for everyone); further changes are a paid Play Store item; the app never shows the price (the Play Store does); the purchase ships with the Play launch (`R6-07`).
+- D-45 **Rankings Diário · Semanal · Mensal** (operator, 2026-12-18): Diário = points of every ranked word today (×2 and streak included, shows "N pts"); Semanal unchanged; Mensal replaces Geral (month points, resets 00:00 of day 1); ties → who reached the score first; captions explain the reset in Brasília time (UTC−3); levels keep lifetime points.
+- D-46 **Ranking turns** (operator, 2026-12-18): on the first Ranking visit after any turn (day, week, month) in which the player was ranked, an animation shows the final position, once per turn; "Meu histórico" on the "você" row opens a sheet with the tab's finished periods (30 days, 12 weeks, 12 months), best highlighted.
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.
@@ -203,6 +212,15 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R5-03 Email + password
 - D-42, spec part 3. Needs the operator's SMTP + `{{ .Token }}` templates on `dev` first. Email route with Criar conta · Entrar tabs, code step, "Esqueci a senha"; Settings shows "Conta com email". Mockups first.
 - 2026-12-17: mockups 35–40 approved; built per plan 3 (0.7.0.1, versionCode 11). Final review fixed: a refused password after the code goes on with notice `notice_password_not_set` (recovery code already signed in), account switches run `NonCancellable`, `CodeInput` keeps the real text field (long-press paste), email account card is not a button. `T-018` open. **Done when:** `T-018` passes.
+
+#### R5-04 Scoring help
+- D-43, spec part B §1. App only: `points_button_help` → `ScoringHelpRoute`; example computed from `difficulty_points`/`game_rules`. Mockups first.
+
+#### R5-05 Nickname limit
+- D-44, spec part B §2. `F-NNN` to the db (changes left, `set_nickname` refusal, credit function for R6-07); app: free-change note, "Trocar apelido" without price → "Ver na loja" (notice until the store exists). Mockups first.
+
+#### R5-06 Monthly ranking
+- D-45/D-46, spec part B §3. `F-NNN` to the db (daily by points, monthly, period snapshots at 00:00 BRT, unseen turns, my history); app: tabs, captions, turn animation, "Meu histórico" sheet. Mockups first.
 
 #### R6-01 Production environment
 - Last release (D-33); starts only when R2–R4 are done. `F-NNN` to `bd-jogo-forca`: create `prod` (sa-east-1), apply every migration and the word seed, anonymous sign-ins on, `enable_manual_linking` as in `dev` (R2-01).
@@ -228,3 +246,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-37: the first production build already carries a forced-update gate; added later it would not reach the versions already installed.
 - Mechanism decided at the R6 spec (`P0-03`): Play In-App Updates API (immediate flow, Play-installed builds only) and/or a minimum `versionCode` the app reads at start from the db (needs an `F-NNN`, `[R-DBREQ]`, opened when chosen). Below the minimum: a blocking screen "Atualize o app" with the Play link.
 - Pairs with D-38: the gate is the exit when a `prod` contract change cannot stay backward compatible.
+
+#### R6-07 Paid nickname change
+- D-44. Play Billing one-time consumable (price R$ 4,99 set by the operator in Play Console; never shown by the app); Supabase Edge Function verifies the purchase with the Play Developer API and credits one change (db function from R5-05); tested on the internal track.

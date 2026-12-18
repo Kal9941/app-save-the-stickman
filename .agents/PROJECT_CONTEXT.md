@@ -21,9 +21,9 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
-| Screens | 9 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email (R5) |
-| Unit tests (`@Test`) | 336 | `shared/src/commonTest` 275 · `androidApp/src/test` 61 | static count (`[R-COUNT]`) |
-| **Total tests** | **336** | | E2E lives in `appium-jogo-forca` |
+| Screens | 10 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) |
+| Unit tests (`@Test`) | 347 | `shared/src/commonTest` 281 · `androidApp/src/test` 66 | static count (`[R-COUNT]`) |
+| **Total tests** | **347** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -101,6 +101,7 @@ app-jogo-forca/
 | Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_` | 14 + 3 per row | R2, R4 | `get_ranking` |
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
 | Email · `ui/screens/email/EmailScreen.kt` (§10.13) | `email_` | 34 | R5 | Supabase Auth (`updateUser` email/password, `verifyEmailOtp` email_change/recovery, `resendEmail`, `resetPasswordForEmail`, `signInWith(Email)`) |
+| Scoring help · `ui/screens/points/ScoringHelpScreen.kt` (§10.14) | `help_` | 10 + 3 per section (9) | R5 | config tables + `streak_milestones` (cached `ConfigRepository`) |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
 | Tag | Type | What it is / state exposed |
@@ -147,6 +148,7 @@ app-jogo-forca/
 | `points_text_state_1`..`_5` | text | "Concluído" / "Atual" / "Bloqueado" |
 | `points_text_how_title` | text | "Como ganhar pontos" |
 | `points_text_how` | text | "Como ganhar pontos" body built from `game_rules`/`difficulty_points` |
+| `points_button_help` | button | "?" in the header (mockup 41, R5-04) → `ScoringHelpRoute` (§10.14); `contentDescription` "Como funciona a pontuação" |
 
 ### 10.3 Offline (route `OfflineRoute`)
 | Tag | Type | What it is / state exposed |
@@ -314,3 +316,12 @@ app-jogo-forca/
 | `email_field_new_password` (+ `email_field_new_password_toggle`) | field | "Nova senha"; support `email_new_password_text_support`, error `email_new_password_text_error` |
 | `email_button_save` | button | "Salvar e entrar" → fresh Home + "Conta conectada." |
 | Notices | — | offline → `notice_offline`; rate limit → info "Muitas tentativas. Tente de novo em alguns minutos."; other → error "Não deu pra entrar com email: tente de novo."; D-34 dialog = §10.8 `account_*` with body "…O progresso da conta continua como está." |
+
+### 10.14 Scoring help (route `ScoringHelpRoute`, from `points_button_help`; R5-04, mockups 41/44)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `help_button_back` / `help_text_title` | button / text | back to Points (`contentDescription` "Voltar para pontos") / "Como funciona a pontuação" (wraps to 2 lines; the header grows) |
+| `help_loading` / `help_button_retry` | progress / button | config not cached yet (after process death) / "Tentar de novo" after a failure |
+| `help_card_example` | card | worked example computed from the config (`scoringExample`): "Palavra média · erros: 2 · dicas: 1" |
+| `help_text_example_title` / `help_text_example_base` / `help_text_example_chances` / `help_text_example_hint` / `help_text_example_total` | text | title / "Palavra média: +20" / "Chances que sobraram (3) × 3: +9" / "Dicas usadas (1): −5" / "Total de pontos: 24" (each line merged as `label: value`; dev rules) |
+| `help_card_<id>` / `help_text_<id>_title` / `help_text_<id>_body` | card / text / text | one per section, `<id>` in order: `word`, `chances`, `hints`, `daily`, `streak`, `lost`, `levels`, `rankings`, `practice`; numbers from `game_rules`, `difficulty_points`, `level_config`, `streak_milestones` ("3 dias +10 · 7 dias +25 · 15 dias +50 · 30 dias +100") |

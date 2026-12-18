@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.7.1.1 · 2026-12-18 · code 13
+- Scoring help (R5-04, D-43): a "?" on Points opens "Como funciona a pontuação": a worked example computed from the server rules (medium word, 2 errors, 1 hint), then one card per rule (word points, chances left, hints, word of the day, streak milestones, lost word, levels, rankings, practice). The streak milestones are now read from `streak_milestones`.
+
 ## 0.7.0.2 · 2026-12-18 · code 12
 - Email accounts: the password is checked on the phone with the server rule (8+ with a lowercase, an uppercase, a digit and a symbol) before the code is sent, so a weak password no longer leaves a new account without one (B-010). New hint and error copy.
 - Login without a Google bias: the guest Home button is now "Entrar" (`home_button_login`, was `home_button_google`) and opens the login dialog (Google or email); invitation and account texts say "conta" instead of "conta Google" (locked daily card, Settings guest, sign-out, D-34 discard).

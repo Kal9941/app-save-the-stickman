@@ -35,11 +35,17 @@ data class DifficultyPoints(
     @SerialName("base_points") val basePoints: Int,
 )
 
+/** Row of `streak_milestones` (R4-01, `F-009`): a won-daily streak of [days] adds [bonus]. */
+@Serializable
+data class StreakMilestone(val days: Int, val bonus: Int)
+
 /** Everything the UI shows about rules; display only — the server computes scores and levels. */
 data class GameConfig(
     val levels: List<LevelConfig>,
     val rules: GameRules,
     val difficulty: List<DifficultyPoints>,
+    /** In day order; read for the scoring help (R5-04). */
+    val milestones: List<StreakMilestone> = emptyList(),
 )
 
 /** Lenient decoding: new db columns never break an installed app. */

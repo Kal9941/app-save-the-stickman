@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -43,13 +47,16 @@ fun PointsScreen(
     state: PointsState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onHelp: () -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            ScreenHeader(stringResource(R.string.points_title), onBack, "points_button_back", titleTag = "points_text_title")
+            ScreenHeader(stringResource(R.string.points_title), onBack, "points_button_back", titleTag = "points_text_title") {
+                HelpButton(onHelp)
+            }
             when (state) {
                 PointsState.Loading -> LoadingSection("points_loading")
                 is PointsState.Failed -> TextButtonStd(stringResource(R.string.retry), onRetry, "points_button_retry")
@@ -159,5 +166,17 @@ private fun HowPoints(config: GameConfig) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("points_text_how"),
         )
+    }
+}
+
+/** The "?" of mockup 41: opens "Como funciona a pontuação" (R5-04). */
+@Composable
+private fun HelpButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.help_title)
+    IconButton(onClick = onClick, modifier = Modifier.size(Buttons.compact).testTag("points_button_help").semantics { contentDescription = label }) {
+        Box(
+            Modifier.size(34.dp).border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape).background(MaterialTheme.colorScheme.surface, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Text("?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics {}) }
     }
 }

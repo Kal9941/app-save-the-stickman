@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name_display">Salve o Boneco</string>
     <string name="back_to_home">Voltar ao início</string>
+    <string name="back_to_points">Voltar para pontos</string>
     <string name="retry">Tentar de novo</string>
     <plurals name="hangman_parts_left">
         <item quantity="one">Boneco com %d parte restante</item>
@@ -124,6 +125,33 @@
     <string name="words_solved_one" tools:ignore="PluralsCandidate">%1$d palavra acertada</string>
     <string name="words_solved_other" tools:ignore="PluralsCandidate">%1$d palavras acertadas</string>
     <string name="points_how_title">Como ganhar pontos</string>
+    <string name="help_title">Como funciona a pontuação</string>
+    <string name="help_example_label">EXEMPLO</string>
+    <string name="help_example_title">Palavra média · erros: %1$d · dicas: %2$d</string>
+    <string name="help_example_base">Palavra média</string>
+    <string name="help_example_chances">Chances que sobraram (%1$d) × %2$d</string>
+    <string name="help_example_hint">Dicas usadas (%1$d)</string>
+    <string name="help_example_total">Total de pontos</string>
+    <string name="help_word_title">Pontos por palavra</string>
+    <string name="help_word_body">Cada palavra acertada vale pela dificuldade: fácil %1$d, média %2$d, difícil %3$d.</string>
+    <string name="help_chances_title">Chances que sobraram</string>
+    <string name="help_chances_body">Erros permitidos por palavra: %1$d. Cada chance que sobrou vale +%2$d, até +%3$d.</string>
+    <string name="help_hints_title">Dicas</string>
+    <string name="help_hints_body">Dicas por palavra: até %1$d. Cada uma custa −%2$d. Uma palavra acertada nunca vale menos que %3$d.</string>
+    <string name="help_hints_body_drop">Dicas por palavra: até %1$d (até %2$d a partir do nível %3$d). Cada uma custa −%4$d. Uma palavra acertada nunca vale menos que %5$d.</string>
+    <string name="help_daily_title">Palavra do dia</string>
+    <string name="help_daily_body">A mesma palavra para todo mundo, uma tentativa por dia. Os pontos dela valem ×%1$d.</string>
+    <string name="help_streak_title">Sequência</string>
+    <string name="help_streak_body">Acerte a palavra do dia em dias seguidos e ganhe bônus nos marcos: %1$s.</string>
+    <string name="help_streak_body_plain">Acerte a palavra do dia em dias seguidos para ganhar bônus.</string>
+    <string name="help_lost_title">Errou a palavra</string>
+    <string name="help_lost_body">Vale 0 pontos. Você nunca perde pontos.</string>
+    <string name="help_levels_title">Níveis</string>
+    <string name="help_levels_body">Cada nível começa num total de pontos: %1$s. Você nunca desce de nível.</string>
+    <string name="help_rankings_title">Rankings</string>
+    <string name="help_rankings_body">Diário: quem acertou a palavra de hoje, com menos erros e dicas; zera à meia-noite. Semanal: pontos de segunda a domingo; zera segunda às 00:00. Geral: todos os seus pontos. Sempre no horário de Brasília (UTC−3).</string>
+    <string name="help_practice_title">Treino</string>
+    <string name="help_practice_body">Sem internet você pode treinar, mas o treino não vale pontos nem conta no ranking.</string>
     <string name="points_how_body">Fácil %1$d · Média %2$d · Difícil %3$d, mais %4$d por erro que sobrar. Cada dica custa %5$d. Errar a palavra vale 0, você nunca perde pontos.</string>
 
     <!-- Offline (P0-02 Offline) -->

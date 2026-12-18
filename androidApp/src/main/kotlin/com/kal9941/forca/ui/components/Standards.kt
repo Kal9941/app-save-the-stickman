@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -160,15 +161,18 @@ fun ScreenHeader(
     backTag: String,
     modifier: Modifier = Modifier,
     titleTag: String? = null,
+    /** Spoken label of the back arrow; default "Voltar ao início" (screens opened from Home). */
+    backLabel: String? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().height(Buttons.compact),
+        // grows when a long title wraps (R5-04 "Como funciona a pontuação"); one-line titles keep 48 dp
+        modifier.fillMaxWidth().heightIn(min = Buttons.compact),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(Buttons.compact).testTag(backTag)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_to_home))
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel ?: stringResource(R.string.back_to_home))
         }
         if (title != null) {
             Text(

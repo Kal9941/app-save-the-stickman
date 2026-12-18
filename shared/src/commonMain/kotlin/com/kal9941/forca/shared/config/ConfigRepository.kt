@@ -20,7 +20,10 @@ class ConfigRepository(private val client: SupabaseClient) {
             val difficulty = async {
                 timed("select", "difficulty_points") { client.from("difficulty_points").select().decodeList<DifficultyPoints>() }
             }
-            GameConfig(levels.await(), rules.await(), difficulty.await())
+            val milestones = async {
+                timed("select", "streak_milestones") { client.from("streak_milestones").select().decodeList<StreakMilestone>() }
+            }
+            GameConfig(levels.await(), rules.await(), difficulty.await(), sortedMilestones(milestones.await()))
         }.also { cached = it }
     }
 }

@@ -38,6 +38,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.kal9941.forca.shared.core.ForcaLog
+import com.kal9941.forca.ui.screens.points.ScoringHelpScreen
+import com.kal9941.forca.ui.screens.points.ScoringHelpViewModel
 import com.kal9941.forca.shared.auth.EmailError
 import com.kal9941.forca.ui.screens.email.EmailActions
 import com.kal9941.forca.ui.screens.email.EmailEvent
@@ -84,6 +86,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object HomeRoute
 @Serializable data object PointsRoute
+/** "Como funciona a pontuação", from the "?" on Points (R5-04). */
+@Serializable data object ScoringHelpRoute
 @Serializable data object SettingsRoute
 
 /** "Entrar com email" (R5-03); [tab] `create` | `signin`. */
@@ -329,7 +333,12 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val vm: PointsViewModel = viewModel(factory = viewModelFactory { initializer { PointsViewModel(container) } })
             val state by vm.state.collectAsStateWithLifecycle()
             ConsumeEvents(vm.events, nav, notices, errorText, FROM_POINTS)
-            PointsScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::reload)
+            PointsScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::reload, onHelp = { nav.navigate(ScoringHelpRoute) { launchSingleTop = true } })
+        }
+        composable<ScoringHelpRoute> {
+            val vm: ScoringHelpViewModel = viewModel(factory = viewModelFactory { initializer { ScoringHelpViewModel(container) } })
+            val state by vm.state.collectAsStateWithLifecycle()
+            ScoringHelpScreen(state, onBack = { nav.popBackStack() }, onRetry = vm::load)
         }
         composable<GameRoute> { entry ->
             val route = entry.toRoute<GameRoute>()
