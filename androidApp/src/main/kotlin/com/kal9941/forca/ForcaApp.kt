@@ -2,6 +2,7 @@ package com.kal9941.forca
 
 import android.app.Application
 import com.kal9941.forca.diagnostics.CrashRecorder
+import com.kal9941.forca.diagnostics.CrashlyticsReporter
 import com.kal9941.forca.diagnostics.LogBook
 import com.kal9941.forca.shared.core.ForcaLog
 import kotlinx.coroutines.CancellationException
@@ -18,8 +19,11 @@ class ForcaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // dev keeps a history file of every log line; both flavors record crashes locally (Crashlytics: R5 setup)
-        val book = if (BuildConfig.LOG_HISTORY) LogBook(filesDir).also { b -> ForcaLog.sink = b::append } else null
+        // dev keeps a history file of every log line; both flavors record crashes locally and, with Firebase
+        // configured, send the lines as Crashlytics breadcrumbs and failed calls as non-fatals (Q-006)
+        val book = if (BuildConfig.LOG_HISTORY) LogBook(filesDir) else null
+        val sinks = listOfNotNull<(String) -> Unit>(book?.let { b -> b::append }, CrashlyticsReporter.install(this, BuildConfig.FLAVOR))
+        if (sinks.isNotEmpty()) ForcaLog.sink = { line -> sinks.forEach { it(line) } }
         CrashRecorder.install(filesDir, book)
         ForcaLog.event("app", "start", "${BuildConfig.FLAVOR} ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         container = AppContainer(this)

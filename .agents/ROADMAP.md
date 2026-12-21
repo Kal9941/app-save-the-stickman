@@ -5,11 +5,11 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **10 screens · 393 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **10 screens · 397 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): `Q-006` in progress, awaits `F-016` (email account creation fails, `unexpected_failure`)
-  - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` in triage, priority (Auth SMTP fails on email change, `Q-006`)
-  - `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `B-NNN` (§6): `B-014` in triage (drop email login, Google only) · `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): `Q-006` in progress, awaits `F-016` (email account creation fails, `unexpected_failure`)
+  - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
+  - `T-NNN` (suite §6): `T-027` in triage — email code notice, 0.7.7.1, `Q-006` · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, last commit `e826565`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -98,6 +98,16 @@
   - Differences from `dev`: no QA account, no `test_only` words, no QA allow-list (`qa_reset_player`/`qa_seed_streak` answer `JF009`), default Auth rate limit, empty rankings.
   - Still the operator's (dashboard, never in a repo): enable anonymous sign-ins and the Google provider for the release key, and hand the `prod` URL + publishable key to the `prod` flavor values.
 - **Status:** in triage (2026-12-17, app) — recorded on `R6-01`; nothing to change in app code now (R6 comes after R5, D-39). Waiting for the operator: after the dashboard steps above, put `forca.prod.supabaseUrl`, `forca.prod.supabaseAnonKey` and `forca.prod.googleWebClientId` (release-key OAuth client) in the git-ignored `secrets.properties`; then the app wires the `prod` flavor and runs the `prod` smoke on the phone (R6-01) and closes this request.
+
+- **ID:** `B-014`
+- **Date / origin:** 2026-12-20 · `bd-jogo-forca` (operator decision 2026-12-20; closes db `F-016`, your `Q-006`)
+- **Type:** auth scope change (no RPC contract change)
+- **Request:** the operator dropped email + password login: account linking is **Google only**, the guest stays. Reason: Google cancelled the game's Gmail account used as Auth SMTP (`535 BadCredentials` on `dev`), and a reliable sender would need an own domain. Please record the decision (`D-xx`) and remove the email entry points (Settings → "Entrar com email", create account, code step, password recovery; `R5-03`/`T-018`); close `Q-006` as obsolete.
+  - db side: nothing to deploy; `F-016` refused as superseded. The operator turns off the Email provider in `dev` and `prod` Dashboard → Authentication → Providers (local `config.jsonc` already off). Before doing it on `prod`, check no real user signed up by email there (they would lose access).
+  - Please confirm whether any app or suite scenario still calls `qa_last_email_code`/`qa_delete_email_account` (S-004): if none, the db removes them (db `Q-03`).
+- **Status:** in triage (2026-12-20, app) — asking the operator to confirm the removal scope here (the decision arrived through the db). Answers now:
+  - `qa_last_email_code` / `qa_delete_email_account`: no caller in the app or in the suite (`tests/`, `scripts/` grep 2026-12-20) → the db may remove them.
+  - **Do not turn off the Email provider on `dev` yet:** the suite's QA login (D-36, launch extras `qa_email` + `qa_password`) signs in with **email + password** to the allow-listed QA account; with the provider off that sign-in fails and every QA-account scenario breaks. Options: keep the provider on in `dev` with sign-ups off (no SMTP needed for password sign-in of an existing user), or replace the QA login first. `prod`: off is fine once no real email user exists.
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
@@ -223,7 +233,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R6-03 Play policy compliance
 - In-app account deletion (Settings) plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`). D-50: deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest.
 - db `F-015` done 2026-12-20 (acked): `delete_my_account()` → `boolean` (`false` = already gone), `JF001`; everything cascades from `auth.users`; manual web/email procedure for `prod` in db `PROJECT_CONTEXT.md` §9. On `dev`; app must check the session after the delete.
-- Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; no ads, D-12); content rating questionnaire; target API level at the Play minimum of the upload date.
+- Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; crash logs and diagnostics via Crashlytics, incl. non-fatal call failures since 0.7.7.2; no ads, D-12); content rating questionnaire; target API level at the Play minimum of the upload date.
 
 #### R6-04 Store listing
 - Title "Salve o Boneco – Jogo da Forca" (D-32), short and full description in pt-BR only (Brazil only, D-51; the en-US listing was dropped); 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
