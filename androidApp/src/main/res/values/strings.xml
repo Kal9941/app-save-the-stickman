@@ -331,6 +331,7 @@
     <string name="email_error_not_confirmed">Confirme seu email com o código que mandamos.</string>
     <string name="notice_rate_limited">Muitas tentativas. Tente de novo em alguns minutos.</string>
     <string name="error_email">Não deu pra entrar com email: tente de novo.</string>
+    <string name="error_email_unsent">Não deu pra enviar o código agora: tente de novo mais tarde.</string>
     <string name="notice_account_created">Conta criada.</string>
     <string name="notice_password_not_set">A senha não foi salva. Use Esqueci a senha para criar uma.</string>
     <string name="settings_account_email">Conta com email</string>

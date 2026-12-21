@@ -5,9 +5,12 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **10 screens · 391 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): `Q-005` open (stop idle Gradle/Kotlin daemons after an APK) · `F-NNN` (db §5): none open · `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
-- **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
+- **10 screens · 393 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
+  - `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): `Q-006` in progress, awaits `F-016` (email account creation fails, `unexpected_failure`)
+  - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` in triage, priority (Auth SMTP fails on email change, `Q-006`)
+  - `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+- **Repository:** branch `master`, last commit `e826565`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
 
@@ -24,9 +27,9 @@
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
-| R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR + en-US text | §8 |
-| R6-05 | Release tracks | Internal → closed testing (Play's tester rule) → production | §8 |
-| R6-06 | Minimum app version | Forced-update gate before the first production upload (D-37) | §8 |
+| R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
+| R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
+| R6-06 | Minimum app version | Minimum `versionCode` from the db, blocking update screen (D-37, D-48) | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
 
 ---
@@ -61,7 +64,7 @@
 - [x] Game screen (`R1-05`) — phone 2026-12-12: resumed game, hint, win (LIMÃO 10+6−5=11) and loss (RIO, 0)
 - [x] Points and levels UI (`R1-06`) — Points + Result level footer on the phone; Level up screen only in unit tests so far
 - [x] Appium contract (`R1-07`) — 2026-12-13: `SelectorInventoryTest`, `scripts/publish-apk.sh`, `T-001` passed on the suite 2026-12-13
-- Play internal testing (was `R1-08`) moved into R5, the last release (D-33, 2026-12-13)
+- Play internal testing (was `R1-08`) moved to the last release, now R6 (D-33, D-39)
 
 ### R2 — Accounts and rankings (dev only, D-33)
 - [x] Google login (`R2-01`) — 2026-12-14: plan 1 delivered (QA login, Google link/switch, D-34, sign-out) + Settings screen; see `LOGS.md` §2
@@ -82,7 +85,7 @@
 - [ ] Scoring help (`R5-04`, D-43) · Nickname limit (`R5-05`, D-44) · Monthly ranking (`R5-06`, D-45/D-46) — spec `docs/superpowers/specs/2026-12-18-r5b-points-nickname-ranking-design.md`; mockups 41–48 approved 2026-12-18; R5-04 done (0.7.1.1, `T-019` passed) · R5-05 done (0.7.2.1, `T-020` passed)
 
 ### R6 — Play Store launch (last release, D-33)
-- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Minimum app version (`R6-06`, D-37)
+- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Minimum app version (`R6-06`, D-37/D-48) · Paid nickname change (`R6-07`, D-44/D-51)
 
 ## 6. Queue of requests from the database (`bd-jogo-forca`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
@@ -100,11 +103,15 @@
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
-- **ID:** `Q-005`
-- **Date / origin:** 2026-12-18 · operator, via the suite's session: the Gradle daemon (~2.4 GB) and the Kotlin compile daemon (~430 MB) started by this session at 11:20 stayed idle in memory on the shared PC.
-- **Request:** the operator had them stopped (`gradlew --stop`, 2026-12-18 ~17:00). Please stop them when a build round ends (e.g. `gradlew --stop` after publishing an APK), or build with `--no-daemon` when only one APK is expected; the next build just starts a little slower.
-- **Validate:** no idle `java.exe` from this session left on the PC after an APK is published.
-- **Status:** open
+- **ID:** `Q-006`
+- **Date / origin:** 2026-12-20 · suite, finding `A-005` (operator tried it by hand on the POCO, APK 0.7.6.1 (20), `T-026`).
+- **Request:** a guest creating an email account fails every time. Settings → "Entrar com email" → Criar conta with a new Gmail address and a valid password → notice "Não deu pra entrar com email: tente de novo.", no code step.
+  - App log (`files/forca.log`, POCO): `22:32:22.941 auth requestEmailLink -> contract unexpected_failure (1947 ms)` → `event email create Failed Generic (contract unexpected_failure)`; same at `22:38:52.499` (1385 ms). `requestEmailLink` is `auth.updateUser { email }` on the anonymous user, so `dev` Auth answered `unexpected_failure` (HTTP 500) while sending the "Change Email Address" code.
+  - Please read the `dev` Auth logs at those times (UTC-3) and fix the cause; the first hypothesis is the custom SMTP failing to send (Gmail app password / sender), and `prod` uses the same SMTP account. If the fix is Supabase config, forward it to the db (`B-NNN`). If the generic notice hides a known server reason, consider a clearer one.
+- **Validate:** the same flow on `dev` reaches the code step and the code arrives in the inbox; then `T-018` (2)–(5) can run once the operator puts the QA inbox in the suite's `env.local.json`. Send a `T-NNN` if the app changes; a config-only fix just needs `done` here.
+- **Status:** in progress (awaits `F-016`) — 2026-12-20, priority by the operator. Reproduced by REST on `dev`: a fresh guest's `PUT /auth/v1/user {email}` → `500 unexpected_failure` "Error sending email change email" (`error_id` `01a29649-…`): the Auth SMTP send fails, not app code. Sent to the db as `F-016` (dev + prod SMTP).
+  - App side (operator, 2026-12-20): 0.7.7.1 maps `unexpected_failure` on create/resend/reset to `EmailError.SendFailed` → notice `error_email_unsent` "Não deu pra enviar o código agora: tente de novo mais tarde." (gates green, 393 `@Test`); `T-NNN` + APK after the commit. Closes when `F-016` fixes the SMTP.
+
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.
 
@@ -173,6 +180,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-52 **Monthly level** (operator, 2026-12-18): the level is the band of the points earned in the current month (same sum as the Mensal ranking, same thresholds 0 · 100 · 300 · 700 · 1500); lifetime `total_points` is kept as a statistic; the monthly turn card says "Seu nível voltou para o 1"; first reset 2027-01-01 00:00 BRT. Replaces "você nunca desce de nível" (D-17 stays: the db computes it).
 - D-53 **Portrait only** (operator, 2026-12-18): `MainActivity` `screenOrientation=portrait` (lint `LockedOrientationActivity`/`DiscouragedApi` accepted in the manifest). Android 16+ ignores it on large screens (sw ≥ 600dp), so tablets/unfolded foldables may still rotate; phones stay portrait. Keyboard last row centred (V under P, Z under T) in the same change.
 - D-54 **Same layout on every phone** (operator, 2026-12-18): the whole UI scales like a picture fitted to the screen (`ui/theme/UiScale.kt`, base = the operator's Xiaomi 1220×2712 px at 520 dpi, smaller of width/height scale, clamped 80–130%); system font followed up to 130%. Audit on simulated screens: same proportions, no scroll on 20:9 and 16:9; a 720×1520 phone scrolls ~10 px (system bars are not scaled); a big font may scroll.
+- D-55 **R6 starts in parallel with R5** (operator, 2026-12-20, Play Console account approved): R6 work (release signing, R8, minimum version, policy items) starts now beside R5-03, so the closed test's 14-day clock (D-47) runs while R5 finishes; D-39 still holds for the order of the production launch (R5 shipped before production).
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.
@@ -204,7 +212,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - App: Home and Points show the month's points for the level bar ("N pts este mês") and the lifetime total as a statistic; scoring help Níveis copy ("O nível recomeça todo dia 1º…"); the monthly turn card adds "Seu nível voltou para o 1. Bora subir de novo!". Copy shown to the operator before code.
 
 #### R6-01 Production environment
-- Last release (D-33); starts only when R2–R4 are done. `F-NNN` to `bd-jogo-forca`: create `prod` (sa-east-1), apply every migration and the word seed, anonymous sign-ins on, `enable_manual_linking` as in `dev` (R2-01).
+- Last release (D-33); starts in parallel with R5 (D-55, 2026-12-20; Play Console account approved). Db side done: `prod` created (sa-east-1) with migrations, word seed, anonymous sign-ins and `enable_manual_linking` (`B-009`, 2026-12-17).
 - The same `F-NNN` carries D-38 (additive-only `prod` contract) so the db records it as its own rule for `prod` migrations.
 - Google OAuth client for the **Play app signing** certificate SHA-1 (not only the upload key); `forca.prod.*` values in git-ignored properties (operator); smoke run of the `prod` flavor on the phone.
 
@@ -213,19 +221,21 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - App: `signingConfigs.release` from git-ignored properties (path, passwords, alias; never committed, `[R-IGNORE]`); release build type with R8 + keep rules for supabase-kt/serialization/Ktor, checked by a full game on the phone; `versionCode` bumped on every upload; `bundleProdRelease` AAB (was `R1-08`).
 
 #### R6-03 Play policy compliance
-- In-app account deletion plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`).
-- Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; no ads unless R4 decided otherwise); content rating questionnaire; target API level at the Play minimum of the upload date.
+- In-app account deletion (Settings) plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`). D-50: deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest.
+- db `F-015` done 2026-12-20 (acked): `delete_my_account()` → `boolean` (`false` = already gone), `JF001`; everything cascades from `auth.users`; manual web/email procedure for `prod` in db `PROJECT_CONTEXT.md` §9. On `dev`; app must check the session after the delete.
+- Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; no ads, D-12); content rating questionnaire; target API level at the Play minimum of the upload date.
 
 #### R6-04 Store listing
-- Title "Salve o Boneco – Jogo da Forca" (D-32), short and full description in pt-BR plus an en-US listing "Save the Stickman"; 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
+- Title "Salve o Boneco – Jogo da Forca" (D-32), short and full description in pt-BR only (Brazil only, D-51; the en-US listing was dropped); 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
 
 #### R6-05 Release tracks
-- Internal testing (operator + agent devices) → closed testing → production. A new personal developer account must run a closed test with a minimum number of testers for a minimum period before production access: check the current numbers in the Play Console at R5 time (no fixed value recorded here).
+- Internal testing (operator + agent devices) → closed testing → production. A new personal developer account (D-47) must run a closed test with 12+ testers for 14 days before production access (Play rule on 2026-12-18; re-check in the Play Console when starting): friends and family, invitation written by the agent.
 - Each upload: `T-NNN` + APK for the suite on the release candidate (`[R-APKUPDATE]`); `prod` crash/ANR review in Play Console before widening the rollout.
 
 #### R6-06 Minimum app version
 - D-37: the first production build already carries a forced-update gate; added later it would not reach the versions already installed.
-- Mechanism decided at the R6 spec (`P0-03`): Play In-App Updates API (immediate flow, Play-installed builds only) and/or a minimum `versionCode` the app reads at start from the db (needs an `F-NNN`, `[R-DBREQ]`, opened when chosen). Below the minimum: a blocking screen "Atualize o app" with the Play link.
+- Mechanism (D-48): a minimum `versionCode` in the db, read at app start (needs an `F-NNN`, `[R-DBREQ]`); below it a blocking screen "Atualize o app" with the Play link. No Play In-App Updates.
+- db `F-014` done 2026-12-20 (acked): `game_rules.min_version_code` (integer, default 1), read with the existing `select`; on `dev`, not on `prod` yet. Contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
 - Pairs with D-38: the gate is the exit when a `prod` contract change cannot stay backward compatible.
 
 #### R6-07 Paid nickname change

@@ -11,6 +11,7 @@
 | `notice_account_created` | Conta criada. | success | email code confirmed: the guest became an email account (R5-03 → fresh Home) |
 | `notice_password_not_set` | A senha não foi salva. Use Esqueci a senha para criar uma. | info | email code accepted (account created, or signed in by a recovery code) but the password was refused or offline (R5-03 → fresh Home) |
 | `notice_rate_limited` | Muitas tentativas. Tente de novo em alguns minutos. | info | email screen: Supabase `over_email_send_rate_limit` / `over_request_rate_limit` |
+| `error_email_unsent` | Não deu pra enviar o código agora: tente de novo mais tarde. | error | email screen: Auth could not send the code (`unexpected_failure` on create, resend or password reset; SMTP failure, Q-006) |
 | `error_email` | Não deu pra entrar com email: tente de novo. | error | email screen, any other failure (not offline, not a field error) |
 | `email_error_invalid` | Digite um email válido. | field | email screen: local check or `email_address_invalid` |
 | `email_error_weak` | Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo (como ! @ #). | field | email screen: local check (8 + lower, upper, digit, symbol; B-010) or `weak_password` |

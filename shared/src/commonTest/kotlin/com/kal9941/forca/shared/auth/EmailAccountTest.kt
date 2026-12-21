@@ -64,6 +64,26 @@ class EmailAccountTest {
         assertEquals(EmailOutcome.Failed(EmailError.EmailTaken), account().create("a@b.co", "Senha#123"))
     }
 
+    // Q-006: Auth answers `unexpected_failure` (HTTP 500) when its SMTP cannot send the code
+    @Test
+    fun unsentCodeMapsToSendFailed() = runTest {
+        val unsent = AppError.Contract("unexpected_failure")
+        gateway.throws["link:a@b.co"] = unsent
+        gateway.throws["resend"] = unsent
+        gateway.throws["reset:a@b.co"] = unsent
+        assertEquals(EmailOutcome.Failed(EmailError.SendFailed), account().create("a@b.co", "Senha#123"))
+        assertEquals(EmailOutcome.Failed(EmailError.SendFailed), account().resendCode("a@b.co"))
+        assertEquals(EmailOutcome.Failed(EmailError.SendFailed), account().startReset("a@b.co", confirmed = true))
+    }
+
+    @Test
+    fun unexpectedFailureWithoutAnEmailToSendStaysGeneric() = runTest {
+        gateway.throws["verify:481236"] = AppError.Contract("unexpected_failure")
+        gateway.throws["signIn:a@b.co"] = AppError.Contract("unexpected_failure")
+        assertEquals(EmailOutcome.Failed(EmailError.Generic), account().confirmCode("a@b.co", "481236", "Senha#123"))
+        assertEquals(EmailOutcome.Failed(EmailError.Generic), account().signIn("a@b.co", "Senha#123", confirmed = true))
+    }
+
     @Test
     fun confirmVerifiesThenSetsThePassword() = runTest {
         assertEquals(EmailOutcome.AccountCreated, account().confirmCode("a@b.co", "481236", "Senha#123"))

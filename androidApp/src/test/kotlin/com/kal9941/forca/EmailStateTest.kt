@@ -54,7 +54,7 @@ class EmailStateTest {
 
     @Test
     fun offlineAndRateLimitAreNoticesNotFieldErrors() {
-        for (e in listOf(EmailError.Offline, EmailError.RateLimited, EmailError.Generic, EmailError.EmailNotConfirmed)) {
+        for (e in listOf(EmailError.Offline, EmailError.RateLimited, EmailError.SendFailed, EmailError.Generic, EmailError.EmailNotConfirmed)) {
             val ui = reduce(create, EmailOutcome.Failed(e))
             assertNull(ui.fieldError, "$e")
             assertEquals(create.copy(busy = false), ui)

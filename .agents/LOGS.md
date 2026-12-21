@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-20 · `Q-005` (suite) · done: stop idle Gradle/Kotlin daemons after a build round (`AGENTS.md` §10 rule), acked 2026-12-20.
 - 2026-12-20 · `T-021` (R5-06) passed partially, `T-022` (Home spacing) passed, `T-023` (R5-07) passed partially · acked in the suite's queue. Left: `T-021` (3) turn card (checkable since 2026-12-19, not re-run yet); `T-023` (2)–(3) wait for the monthly rule on `dev` (2027-01-01, operator decision).
 - 2026-12-20 · queue archive (ACF 2.4.0 lint) · `B-007` (db `F-008`) done 2026-12-14: practice pack in assets, 0.4.0.2, acked 2026-12-14 · `B-008` (db `F-009`) done 2026-12-14: R4 contract already in 0.5.0.1, acked 2026-12-14 · `B-010` (db, R5-03) done 2026-12-18: strong-password check before the code, 0.7.0.2, acked 2026-12-18.
 - 2026-12-20 · queue archive (ACF 2.4.0 lint) · `B-011` (db `F-011`/`F-012`) done 2026-12-18: nickname limit 0.7.2.1, rankings/turns/history 0.7.3.1, acked 2026-12-18 · `Q-004` (suite `A-004`) done 2026-12-17: `settings_text_notify_hint` in 0.7.0.1, acked 2026-12-18 (8.5 green 2x) · `B-012`, `B-013` acked 2026-12-18 (lines below).

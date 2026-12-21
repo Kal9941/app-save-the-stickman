@@ -12,8 +12,11 @@ const val MIN_PASSWORD = 8
 const val CODE_LENGTH = 6
 const val RESEND_SECONDS = 60
 
+/** Auth's code when it could not send the email (SMTP failure, Q-006). */
+private const val UNSENT_EMAIL = "unexpected_failure"
+
 /** What the email screen tells apart: a field error, a notice, or the generic error. */
-enum class EmailError { InvalidEmail, WeakPassword, EmailTaken, WrongCredentials, EmailNotConfirmed, WrongCode, RateLimited, Offline, Generic }
+enum class EmailError { InvalidEmail, WeakPassword, EmailTaken, WrongCredentials, EmailNotConfirmed, WrongCode, RateLimited, SendFailed, Offline, Generic }
 
 sealed interface EmailOutcome {
     /** A 6-digit code went to [email] (create, resend or password reset). */
@@ -85,7 +88,7 @@ class EmailAccount(
     private val session: GuestSession,
     private val profile: suspend () -> Profile,
 ) {
-    suspend fun create(email: String, password: String): EmailOutcome = attempt("create") {
+    suspend fun create(email: String, password: String): EmailOutcome = attempt("create", sendsEmail = true) {
         val address = email.trim()
         (validateEmail(address) ?: validatePassword(password))?.let { return@attempt EmailOutcome.Failed(it) }
         gateway.requestEmailLink(address)
@@ -103,7 +106,7 @@ class EmailAccount(
         if (savePassword(password)) EmailOutcome.AccountCreated else EmailOutcome.PasswordNotSet(created = true)
     }
 
-    suspend fun resendCode(email: String): EmailOutcome = attempt("resend") {
+    suspend fun resendCode(email: String): EmailOutcome = attempt("resend", sendsEmail = true) {
         gateway.resendEmailChange(email.trim())
         EmailOutcome.CodeSent(email.trim())
     }
@@ -117,7 +120,7 @@ class EmailAccount(
         EmailOutcome.SignedIn
     }
 
-    suspend fun startReset(email: String, confirmed: Boolean): EmailOutcome = attempt("reset_start") {
+    suspend fun startReset(email: String, confirmed: Boolean): EmailOutcome = attempt("reset_start", sendsEmail = true) {
         val address = email.trim()
         validateEmail(address)?.let { return@attempt EmailOutcome.Failed(it) }
         if (!confirmed) guestProgress()?.let { return@attempt it }
@@ -149,18 +152,24 @@ class EmailAccount(
         return if (guest.totalPoints > 0 || guest.hasOpenGame) EmailOutcome.NeedsConfirm(guest.totalPoints) else null
     }
 
-    private inline fun attempt(op: String, block: () -> EmailOutcome): EmailOutcome {
+    /**
+     * [sendsEmail]: the call makes Auth send a code. Auth answers `unexpected_failure` (HTTP 500,
+     * "Error sending … email") when its SMTP fails, so there it becomes [EmailError.SendFailed] (Q-006).
+     */
+    private inline fun attempt(op: String, sendsEmail: Boolean = false, block: () -> EmailOutcome): EmailOutcome {
         var cause: AppError? = null
         val outcome = try {
             block()
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
             cause = error
-            EmailOutcome.Failed(emailErrorOf(error))
+            val unsent = sendsEmail && error == AppError.Contract(UNSENT_EMAIL)
+            EmailOutcome.Failed(if (unsent) EmailError.SendFailed else emailErrorOf(error))
         }
         // never the email, password or code; an unmapped server code is logged (e.g. email_address_not_authorized)
         val name = when (outcome) {
-            is EmailOutcome.Failed -> "Failed ${outcome.error}" + if (outcome.error == EmailError.Generic) " (${cause?.message})" else ""
+            is EmailOutcome.Failed -> "Failed ${outcome.error}" +
+                if (outcome.error == EmailError.Generic || outcome.error == EmailError.SendFailed) " (${cause?.message})" else ""
             else -> outcome::class.simpleName ?: "?"
         }
         ForcaLog.event("email", op, name)

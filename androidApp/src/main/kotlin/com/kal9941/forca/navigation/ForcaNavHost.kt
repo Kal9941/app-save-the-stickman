@@ -217,6 +217,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             val rateLimited = stringResource(R.string.notice_rate_limited)
             val notConfirmed = stringResource(R.string.email_error_not_confirmed)
             val failed = stringResource(R.string.error_email)
+            val unsent = stringResource(R.string.error_email_unsent)
             val noPassword = stringResource(R.string.notice_password_not_set)
             LaunchedEffect(vm) {
                 for (event in vm.events) {
@@ -230,6 +231,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                             EmailError.Offline -> notices.offline(offline)
                             EmailError.RateLimited -> notices.info(rateLimited)
                             EmailError.EmailNotConfirmed -> notices.info(notConfirmed)
+                            EmailError.SendFailed -> notices.error(unsent)
                             else -> notices.error(failed)
                         }
                     }
