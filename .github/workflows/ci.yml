@@ -29,10 +29,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # Only what the build needs: the action's default list asks for the retired 'tools' package.
       - uses: android-actions/setup-android@v3
-
-      - name: Android platform 37.1
-        run: sdkmanager --install "platforms;android-37.1"
+        with:
+          packages: platform-tools platforms;android-37.1
 
       - uses: gradle/actions/setup-gradle@v4
 
