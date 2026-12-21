@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.9.1.2 · 2026-12-21 · code 27
+- R6-02 release build: R8 code and resource shrinking (APK 23.6 MB → 4.1 MB) and signing with the upload key from `secrets.properties`. The debug build does not change.
+
 ## 0.9.1.1 · 2026-12-21 · code 26
 - Fix (`Q-007`): a late "unauthorized" answer to a request of the previous session no longer drops the session that replaced it (QA login, Google switch, sign-out); before, the player silently became a new guest.
 

@@ -30,6 +30,14 @@ fun supabaseProperty(flavor: String, name: String): Provider<String> {
         .orElse(providers.provider { throw GradleException("Missing $key: set it in secrets.properties (see secrets.properties.example)") })
 }
 
+/**
+ * Play upload key (R6-02): `forca.release.*` in `secrets.properties` (or `-P`); the keystore lives outside the repo
+ * (docs/R6_OPERATOR_SETUP.md). Null without `storeFile`: the release then builds unsigned and Play refuses it.
+ */
+fun releaseSecret(name: String): String? =
+    (providers.gradleProperty("forca.release.$name").orNull ?: localSecrets.getProperty("forca.release.$name"))
+        ?.trim()?.takeIf { it.isNotEmpty() }
+
 android {
     namespace = "com.kal9941.forca"
     compileSdk {
@@ -46,6 +54,23 @@ android {
         versionName = appVersion.getProperty("versionName")
         // D-56 (db B-014): email + password login hidden (Auth SMTP gone); the code stays for an own-domain sender.
         buildConfigField("boolean", "EMAIL_LOGIN_ENABLED", "false")
+    }
+
+    val uploadKey = releaseSecret("storeFile")?.let { path ->
+        signingConfigs.create("release") {
+            storeFile = file(path)
+            storePassword = releaseSecret("storePassword")
+            keyAlias = releaseSecret("keyAlias")
+            keyPassword = releaseSecret("keyPassword")
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = uploadKey
+        }
     }
 
     flavorDimensions += "env"

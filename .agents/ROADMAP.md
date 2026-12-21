@@ -7,9 +7,9 @@
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03 hidden 2026-12-20 (D-56: Auth SMTP gone, 0.7.7.3); R6 started in parallel (D-55). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): none open · `Q-NNN` (§7): `Q-007` in triage (late 401 dropped the new session; fixed in 0.9.1.1)
+  - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-031` in triage (account deletion, 0.9.0.1) · `T-028`, `T-029`, `T-030` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `T-NNN` (suite §6): `T-026`, `T-028`…`T-032` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -100,13 +100,7 @@
 ### Requests
   - App side (operator, 2026-12-20): 0.7.7.1 maps `unexpected_failure` on create/resend/reset to `EmailError.SendFailed` → notice `error_email_unsent` "Não deu pra enviar o código agora: tente de novo mais tarde." (gates green, 393 `@Test`); `T-NNN` + APK after the commit. Closes when `F-016` fixes the SMTP.
 
-- **ID:** `Q-007`
-- **Date / origin:** 2026-12-21 · suite, finding `A-006` (scenarios 8.9, 2.8, 6.1; APK `T-031_20261221-1808.apk`, POCO, 0.9.0.1).
-- **Request:** a late 401 of the previous session drops the session that replaced it: right after the QA login the player silently becomes a new guest. Seen in 6 of 9 runs of those three scenarios.
-  - App log (8.9): `18:54:04.326 session new_guest` → `.484 auth signOut -> 200` → `.688 session qa_login` → `.725 select profiles -> unauthorized (170 ms)` (sent by the old guest) → `.725 session invalidated` → `18:54:07.028 auth signInAnonymously -> 200`, `session new_guest`. Settings then shows "Apagar seus dados?" instead of "Apagar sua conta?".
-  - Read in the code: `GuestSession.invalidate()` signs out locally whatever session is current, without checking that the 401 belongs to it. Suggestion: ignore a 401 of a request started under an earlier session. Not tested: whether a Google sign-in (`switchTo`) can hit the same race.
-- **Validate:** QA login right after a cold start keeps the account (no `session invalidated` after `qa_login`); the suite re-runs 8.9, 2.8 and 6.1.
-- **Status:** in triage (2026-12-21, app) — confirmed and fixed in **0.9.1.1** (code 26), waiting for the operator's commit approval, then the `T-NNN` + APK. Each session now has a number and a 401 of an earlier one is ignored (`event session stale_rejection ignored`); covers the QA login, the Google switch, sign-out and two rejections of one session (4 unit tests, red without the guard).
+(none open)
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.
@@ -220,11 +214,14 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R6-02 Release build and signing
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
 - App: `signingConfigs.release` from git-ignored properties (path, passwords, alias; never committed, `[R-IGNORE]`); release build type with R8 + keep rules for supabase-kt/serialization/Ktor, checked by a full game on the phone; `versionCode` bumped on every upload; `bundleProdRelease` AAB (was `R1-08`).
+- 2026-12-21: app side built in 0.9.1.2 (code 27): R8 + resource shrinking (`androidApp/proguard-rules.pro`: only class names kept, libraries bring their rules), `signingConfigs.release` from `forca.release.*` (unsigned without it). `devRelease` signed with the debug key on the POCO: full game with hint, Points, scoring help, Ranking, Settings, 9:00 reminder, no crash; 23.6 MB → 4.1 MB. `bundleProdRelease` signed with a throwaway key (deleted). Not checked on the reduced build: Google sign-in, offline practice, account deletion.
+- **Left:** operator's upload keystore + `forca.release.*` (`docs/R6_OPERATOR_SETUP.md` A4–A6), then the first real AAB. A release build uploads its mapping to Crashlytics; for a local test add `-x :androidApp:uploadCrashlyticsMappingFile<Variant>`.
 
 #### R6-03 Play policy compliance
 - In-app account deletion (Settings) plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`). D-50: deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest.
 - db `F-015` done 2026-12-20 (acked): `delete_my_account()` → `boolean` (`false` = already gone), `JF001`; everything cascades from `auth.users`; manual web/email procedure for `prod` in db `PROJECT_CONTEXT.md` §9. On `dev`; app must check the session after the delete.
 - 2026-12-21: in-app deletion built in 0.9.0.1 (code 25). Checked on the POCO as a guest: dialog, "Manter", real deletion (15 pts → new guest with 0 pts, kept after a restart), font 100% and 130%. Not checked on a device: signed-in account, offline, dark theme.
+- In-app deletion validated by the suite 2026-12-21 (`T-031`: guest, disposable signed-in account, offline, dark theme). A Google-linked account was not deleted in a test.
 - Still open here: web page for deletion requests, privacy policy, Data safety, content rating.
 - 2026-12-21: privacy policy and deletion page drafted in `../salve-o-boneco` (local folder, not a repo yet; 13+, controller "Salve o Boneco", deletion by email within 15 days). **On hold (operator):** waits for Google to restore the game's Gmail (D-49). Then: replace `EMAIL_DO_JOGO`, operator approves the texts, create the public repo and turn on Pages.
 - Play also requires the policy linked inside the app: link in Settings near the version, mockup first, after the page has its URL.
