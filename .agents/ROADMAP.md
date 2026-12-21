@@ -5,11 +5,11 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03 hidden 2026-12-20 (D-56: Auth SMTP gone, 0.7.7.3); R6 started in parallel (D-55). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **11 screens · 417 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
+  - `B-NNN` (§6): none open · `Q-NNN` (§7): `Q-007` in triage (late 401 dropped the new session; fixed in 0.9.1.1)
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-031` open (account deletion, 0.9.0.1) · `T-030` open (minimum version, 0.8.0.1) · `T-029` in triage (email hidden, 0.7.7.3) · `T-028` in triage (Crashlytics, 0.7.7.2) · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `T-NNN` (suite §6): `T-031` in triage (account deletion, 0.9.0.1) · `T-028`, `T-029`, `T-030` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -29,7 +29,6 @@
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
-| R6-06 | Minimum app version | Minimum `versionCode` from the db, blocking update screen (D-37, D-48, D-57); built 0.8.0.1, waits for `T-030` | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
 
 ---
@@ -85,7 +84,8 @@
 - [ ] Scoring help (`R5-04`, D-43) · Nickname limit (`R5-05`, D-44) · Monthly ranking (`R5-06`, D-45/D-46) — spec `docs/superpowers/specs/2026-12-18-r5b-points-nickname-ranking-design.md`; mockups 41–48 approved 2026-12-18; R5-04 done (0.7.1.1, `T-019` passed) · R5-05 done (0.7.2.1, `T-020` passed)
 
 ### R6 — Play Store launch (last release, D-33)
-- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Minimum app version (`R6-06`, D-37/D-48) · Paid nickname change (`R6-07`, D-44/D-51)
+- [x] Minimum app version (`R6-06`, D-37/D-48/D-57) — 2026-12-21: 0.8.0.1 (`e4a67d0`), suite `T-030` passed
+- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Paid nickname change (`R6-07`, D-44/D-51)
 
 ## 6. Queue of requests from the database (`bd-jogo-forca`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
@@ -99,6 +99,14 @@
 
 ### Requests
   - App side (operator, 2026-12-20): 0.7.7.1 maps `unexpected_failure` on create/resend/reset to `EmailError.SendFailed` → notice `error_email_unsent` "Não deu pra enviar o código agora: tente de novo mais tarde." (gates green, 393 `@Test`); `T-NNN` + APK after the commit. Closes when `F-016` fixes the SMTP.
+
+- **ID:** `Q-007`
+- **Date / origin:** 2026-12-21 · suite, finding `A-006` (scenarios 8.9, 2.8, 6.1; APK `T-031_20261221-1808.apk`, POCO, 0.9.0.1).
+- **Request:** a late 401 of the previous session drops the session that replaced it: right after the QA login the player silently becomes a new guest. Seen in 6 of 9 runs of those three scenarios.
+  - App log (8.9): `18:54:04.326 session new_guest` → `.484 auth signOut -> 200` → `.688 session qa_login` → `.725 select profiles -> unauthorized (170 ms)` (sent by the old guest) → `.725 session invalidated` → `18:54:07.028 auth signInAnonymously -> 200`, `session new_guest`. Settings then shows "Apagar seus dados?" instead of "Apagar sua conta?".
+  - Read in the code: `GuestSession.invalidate()` signs out locally whatever session is current, without checking that the 401 belongs to it. Suggestion: ignore a 401 of a request started under an earlier session. Not tested: whether a Google sign-in (`switchTo`) can hit the same race.
+- **Validate:** QA login right after a cold start keeps the account (no `session invalidated` after `qa_login`); the suite re-runs 8.9, 2.8 and 6.1.
+- **Status:** in triage (2026-12-21, app) — confirmed and fixed in **0.9.1.1** (code 26), waiting for the operator's commit approval, then the `T-NNN` + APK. Each session now has a number and a 401 of an earlier one is ignored (`event session stale_rejection ignored`); covers the QA login, the Google switch, sign-out and two rejections of one session (4 unit tests, red without the guard).
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.
@@ -218,6 +226,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - db `F-015` done 2026-12-20 (acked): `delete_my_account()` → `boolean` (`false` = already gone), `JF001`; everything cascades from `auth.users`; manual web/email procedure for `prod` in db `PROJECT_CONTEXT.md` §9. On `dev`; app must check the session after the delete.
 - 2026-12-21: in-app deletion built in 0.9.0.1 (code 25). Checked on the POCO as a guest: dialog, "Manter", real deletion (15 pts → new guest with 0 pts, kept after a restart), font 100% and 130%. Not checked on a device: signed-in account, offline, dark theme.
 - Still open here: web page for deletion requests, privacy policy, Data safety, content rating.
+- 2026-12-21: privacy policy and deletion page drafted in `../salve-o-boneco` (local folder, not a repo yet; 13+, controller "Salve o Boneco", deletion by email within 15 days). **On hold (operator):** waits for Google to restore the game's Gmail (D-49). Then: replace `EMAIL_DO_JOGO`, operator approves the texts, create the public repo and turn on Pages.
+- Play also requires the policy linked inside the app: link in Settings near the version, mockup first, after the page has its URL.
 - Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; crash logs and diagnostics via Crashlytics, incl. non-fatal call failures since 0.7.7.2; no ads, D-12); content rating questionnaire; target API level at the Play minimum of the upload date.
 
 #### R6-04 Store listing
@@ -230,7 +240,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R6-06 Minimum app version
 - D-37: the first production build already carries a forced-update gate; added later it would not reach the versions already installed.
 - Mechanism (D-48): a minimum `versionCode` in the db, read at app start (needs an `F-NNN`, `[R-DBREQ]`); below it a blocking screen "Atualize o app" with the Play link. No Play In-App Updates.
-- 2026-12-21: built in 0.8.0.1 (code 24): `VersionGate` (`shared/config`), `UpdateRequiredScreen`, `dev` extra `qa_min_version`; 410 tests, lint green. Checked on the POCO (light theme): real value read, blocked cold and warm, back from the store still blocked, minimum = installed opens, button opens the Play Store. Not checked on a device: dark theme, offline. **Done when:** `T-030` passes.
+- 2026-12-21: built in 0.8.0.1 (code 24): `VersionGate` (`shared/config`), `UpdateRequiredScreen`, `dev` extra `qa_min_version`; 410 tests, lint green. Checked on the POCO (light theme): real value read, blocked cold and warm, back from the store still blocked, minimum = installed opens, button opens the Play Store. Not checked on a device: dark theme, offline. **Done** 2026-12-21: `T-030` passed (offline start and dark theme included).
 - db `F-014` done 2026-12-20 (acked): `game_rules.min_version_code` (integer, default 1); on `dev` and, since 2026-12-21, `prod`. Contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
 - Pairs with D-38: the gate is the exit when a `prod` contract change cannot stay backward compatible.
 

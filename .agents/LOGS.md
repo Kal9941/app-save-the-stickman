@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-21 · `T-028` (Crashlytics), `T-029` (email hidden), `T-030` (minimum version) passed on `T-031_20261221-1808.apk`, acked 2026-12-21.
 - 2026-12-21 · `B-009` (db, `prod` environment) · done, acked 2026-12-21: `prodDebug` 0.9.0.1 smoke green on the POCO as a guest (sign-in, config, full game with resume and hint, account deletion); Google sign-in on `prod` not validated (`R6-01`).
 - 2026-12-20 · `B-014` (db) · done: email login hidden in 0.7.7.3 (D-56, `EMAIL_LOGIN_ENABLED` false); `dev` keeps the Email provider on with sign-ups off for the QA login (D-36); `qa_last_email_code`/`qa_delete_email_account` unused; acked 2026-12-20.
 - 2026-12-20 · `Q-006` (suite `A-005`) · done, obsolete: guest email sign-up failed with `unexpected_failure` because Google cancelled the Gmail SMTP account (db `F-016` refused); notice `error_email_unsent` in 0.7.7.1 (`T-027`), email hidden in 0.7.7.3 (`T-029`); acked 2026-12-20.
@@ -57,6 +58,7 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, what it covers) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-21 · R6-06 Minimum app version (D-37, D-48, D-57, db `F-014`, `e4a67d0`, 0.8.0.1) · blocking "Atualize o app" screen when the installed `versionCode` is below the server minimum, checked on start and on every return; opens normally when it cannot be read. Suite `T-030` passed (1.2, 1.3).
 - 2026-12-18 · App block (`ec92f7a`, `80fb499`, `6a01983`; 0.7.3.2 → 0.7.6.1, 391 tests) · Home spacing and no-scroll layout, centred keyboard row, portrait lock (D-53), screen-fitted UI scale (D-54, audited on simulated screens), monthly level built (D-52, waits for `T-023`), anti-farm copy (`B-013`); R6 setup guide `docs/R6_OPERATOR_SETUP.md`, D-47..D-51; remote renamed to `Kal9941/app-save-the-stickman`.
 - 2026-12-18 · R5-05 Nickname limit (D-44, db `F-011`, `5e557b9`, 0.7.2.1) · one free change for everyone, free-change note, paid dialog with "Ver na loja" (notice until R6-07), `JF019` → paid dialog; no price in the app. Suite `T-020` passed (APK `T-021_20261218-1355.apk`, 4.15–4.17).
 - 2026-12-18 · R5-04 Scoring help (D-43, `8cd9453`, 0.7.1.1) · "?" on Points → "Como funciona a pontuação": computed example + 9 rule cards from the server config, `streak_milestones` read. Suite `T-019` passed.

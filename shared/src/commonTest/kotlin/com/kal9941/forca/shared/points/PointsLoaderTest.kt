@@ -15,7 +15,7 @@ class PointsLoaderTest {
     private class Sources(val session: SessionState = SessionState.Ready) : AppSources {
         var profileCalls = 0
         override suspend fun ensureSession() = session
-        override suspend fun invalidateSession() = Unit
+        override suspend fun invalidateSession(generation: Int) = Unit
         override suspend fun config() = ConfigFixtures.config
         override suspend fun profile(): Profile { profileCalls++; return Profile(164, 2, wordsSolved = 23) }
     }
@@ -44,7 +44,7 @@ class PointsLoaderTest {
     fun contractFailureEmitsFailedEvent() = runTest {
         val sources = object : AppSources {
             override suspend fun ensureSession() = SessionState.Ready
-            override suspend fun invalidateSession() = Unit
+            override suspend fun invalidateSession(generation: Int) = Unit
             override suspend fun config() = ConfigFixtures.config
             override suspend fun profile(): Profile = throw AppError.Contract("42501")
         }

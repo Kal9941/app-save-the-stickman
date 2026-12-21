@@ -30,6 +30,13 @@ class GuestSession(private val gateway: AuthGateway) {
     @Volatile private var qaError: AppError? = null
     @Volatile private var freshGuest = false
 
+    /**
+     * Number of the current session; grows each time another one takes its place, always after the change, so a
+     * request never carries a newer number than the session it was sent with.
+     */
+    @Volatile var generation = 0
+        private set
+
     /** After a sign-out: the next [ensure] creates a new anonymous guest without trying to restore. */
     fun resetToGuest() {
         freshGuest = true
@@ -41,6 +48,7 @@ class GuestSession(private val gateway: AuthGateway) {
      */
     suspend fun switchTo(signIn: suspend () -> Unit) = mutex.withLock {
         signIn()
+        generation++
         freshGuest = false
         _state.value = SessionState.Ready
     }
@@ -48,6 +56,7 @@ class GuestSession(private val gateway: AuthGateway) {
     /** Runs [signOut] under the session lock; on success the next [ensure] creates a brand-new guest. */
     suspend fun signOutToGuest(signOut: suspend () -> Unit) = mutex.withLock {
         signOut()
+        generation++
         freshGuest = true
         _state.value = SessionState.Loading
     }
@@ -91,11 +100,13 @@ class GuestSession(private val gateway: AuthGateway) {
         val result = try {
             if (command != null) {
                 applyQa(command)
+                generation++
                 _state.value = SessionState.Ready
                 return@withLock SessionState.Ready
             }
             if (freshGuest) {
                 gateway.signInAnonymously()
+                generation++
                 ForcaLog.event("session", "new_guest", "after sign-out")
                 freshGuest = false
                 _state.value = SessionState.Ready
@@ -113,6 +124,7 @@ class GuestSession(private val gateway: AuthGateway) {
                 ForcaLog.event("session", "restored")
             } else {
                 gateway.signInAnonymously()
+                generation++
                 ForcaLog.event("session", "new_guest")
             }
             SessionState.Ready
@@ -144,10 +156,18 @@ class GuestSession(private val gateway: AuthGateway) {
         }
     }
 
-    /** The server rejected the session (401 or no profile): forget it so the next [ensure] signs in again. */
-    suspend fun invalidate() = mutex.withLock {
+    /**
+     * The server rejected session number [of] (401 or no profile): forget it so the next [ensure] signs in
+     * again. A late rejection of a session already replaced is ignored (`Q-007`).
+     */
+    suspend fun invalidate(of: Int) = mutex.withLock {
+        if (of != generation) {
+            ForcaLog.event("session", "stale_rejection", "ignored")
+            return@withLock
+        }
         ForcaLog.event("session", "invalidated")
         gateway.signOutLocally()
+        generation++
         _state.value = SessionState.Loading
     }
 }

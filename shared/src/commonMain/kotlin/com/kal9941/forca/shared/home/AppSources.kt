@@ -13,7 +13,12 @@ import com.kal9941.forca.shared.profile.ProfileRepository
 /** What the screens read, as one seam for tests: session first, then config and profile. */
 interface AppSources {
     suspend fun ensureSession(): SessionState
-    suspend fun invalidateSession()
+    /** Drops the session numbered [generation], unless another one already took its place. */
+    suspend fun invalidateSession(generation: Int)
+
+    /** Number of the current session, read before a request ([GuestSession.generation]). */
+    fun sessionGeneration(): Int = 0
+
     suspend fun config(): GameConfig
     suspend fun profile(): Profile
 
@@ -31,7 +36,8 @@ class RepositoryAppSources(
     private val daily: DailySource? = null,
 ) : AppSources {
     override suspend fun ensureSession() = session.ensure()
-    override suspend fun invalidateSession() = session.invalidate()
+    override suspend fun invalidateSession(generation: Int) = session.invalidate(generation)
+    override fun sessionGeneration() = session.generation
     override suspend fun config() = config.load()
     override suspend fun profile() = profile.mine()
     override suspend fun isGuest() = session.isGuest()
@@ -56,10 +62,11 @@ suspend fun <T> AppSources.withSession(block: suspend AppSources.() -> T): T {
         if (s is SessionState.Failed) throw s.error
     }
     ensured()
+    val generation = sessionGeneration()
     return try {
         block()
     } catch (e: AppError.Unauthorized) {
-        invalidateSession()
+        invalidateSession(generation)
         ensured()
         block()
     }

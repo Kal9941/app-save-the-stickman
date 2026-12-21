@@ -149,10 +149,63 @@ class GuestSessionTest {
         val g = FakeGateway(restored = true)
         val s = GuestSession(g)
         s.ensure()
-        s.invalidate()
+        s.invalidate(s.generation)
         assertEquals(SessionState.Loading, s.state.value)
         assertEquals(1, g.signOuts)
         s.ensure() // gateway still reports a restored session in the fake; a real one is gone after sign-out
+    }
+
+    @Test // Q-007: a 401 of the guest arrives after the QA login replaced it
+    fun lateRejectionKeepsTheQaLogin() = runTest {
+        val g = FakeGateway(restored = true)
+        val s = GuestSession(g)
+        s.ensure()
+        val old = s.generation
+        s.request(QaCommand.Login("a@b.c", "x"))
+        s.ensure()
+        val signOuts = g.signOuts
+        s.invalidate(old)
+        assertEquals(SessionState.Ready, s.state.value)
+        assertEquals(signOuts, g.signOuts)
+    }
+
+    @Test // Q-007: the same race on a Google switch
+    fun lateRejectionKeepsTheSwitchedAccount() = runTest {
+        val g = FakeGateway(restored = true)
+        val s = GuestSession(g)
+        s.ensure()
+        val old = s.generation
+        s.switchTo {}
+        s.invalidate(old)
+        assertEquals(SessionState.Ready, s.state.value)
+        assertEquals(0, g.signOuts)
+    }
+
+    @Test // Q-007: two rejected requests of one session: the second must not drop the new guest
+    fun secondRejectionKeepsTheNewGuest() = runTest {
+        val g = FakeGateway(restored = false)
+        val s = GuestSession(g)
+        s.ensure()
+        val old = s.generation
+        s.invalidate(old)
+        s.ensure()
+        s.invalidate(old)
+        assertEquals(SessionState.Ready, s.state.value)
+        assertEquals(1, g.signOuts)
+        assertEquals(2, g.signIns)
+    }
+
+    @Test // Q-007: a 401 of the old account arrives after a sign-out
+    fun lateRejectionKeepsTheGuestAfterSignOut() = runTest {
+        val g = FakeGateway(restored = true)
+        val s = GuestSession(g)
+        s.ensure()
+        val old = s.generation
+        s.signOutToGuest {}
+        s.ensure()
+        s.invalidate(old)
+        assertEquals(SessionState.Ready, s.state.value)
+        assertEquals(0, g.signOuts)
     }
 
     @Test // review item 3: stored session that cannot refresh offline never becomes a new guest

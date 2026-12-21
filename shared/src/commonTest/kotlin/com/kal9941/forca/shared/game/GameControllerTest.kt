@@ -27,7 +27,7 @@ class GameControllerTest {
 
     private object Sources : AppSources {
         override suspend fun ensureSession() = SessionState.Ready
-        override suspend fun invalidateSession() = Unit
+        override suspend fun invalidateSession(generation: Int) = Unit
         override suspend fun config() = ConfigFixtures.config
         override suspend fun profile() = Profile(140, 2)
     }
@@ -60,7 +60,7 @@ class GameControllerTest {
     /** Fails the test if anything touches the session or the profile (offline practice must not). */
     private object NoNetwork : AppSources {
         override suspend fun ensureSession(): SessionState = error("no session offline")
-        override suspend fun invalidateSession() = error("no session offline")
+        override suspend fun invalidateSession(generation: Int) = error("no session offline")
         override suspend fun config() = error("no config offline")
         override suspend fun profile(): Profile = error("no profile offline")
     }

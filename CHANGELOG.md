@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.9.1.1 · 2026-12-21 · code 26
+- Fix (`Q-007`): a late "unauthorized" answer to a request of the previous session no longer drops the session that replaced it (QA login, Google switch, sign-out); before, the player silently became a new guest.
+
 ## 0.9.0.1 · 2026-12-21 · code 25
 - R6-03 account deletion in the app (D-50, D-58, db `F-015`): Settings has "Apagar conta" (signed in) or "Apagar meus dados" (guest); after one warning everything is deleted on the server at once and the app returns to Home as a new guest. Offline or an error: nothing changes.
 - Dialog buttons: a 12-letter label side by side is no longer cut; with a larger system font the buttons stack.

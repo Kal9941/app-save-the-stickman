@@ -33,7 +33,10 @@ class HomeLoaderTest {
         override suspend fun isGuest() = guest
         override suspend fun dailyStatus(): DailyStatus { dailyCalls++; return daily.invoke() }
         override suspend fun ensureSession() = session
-        override suspend fun invalidateSession() { invalidations++ }
+        override suspend fun invalidateSession(generation: Int) { invalidations++; invalidated = generation }
+        var current = 0
+        var invalidated: Int? = null
+        override fun sessionGeneration() = current
         override suspend fun config() = config.invoke()
         override suspend fun profile() = profile.invoke()
     }
@@ -92,6 +95,18 @@ class HomeLoaderTest {
         val loader = HomeLoader(sources)
         loader.load()
         assertEquals(1, sources.invalidations)
+        assertTrue(loader.state.value is HomeState.Ready)
+    }
+
+    @Test // Q-007: the rejection names the session the request started under, not the one that replaced it
+    fun rejectionNamesTheSessionOfTheRequest() = runTest {
+        val sources = Sources()
+        sources.current = 1
+        var calls = 0
+        sources.profile = { if (calls++ == 0) { sources.current = 2; throw AppError.Unauthorized } else Profile(140, 2) }
+        val loader = HomeLoader(sources)
+        loader.load()
+        assertEquals(1, sources.invalidated)
         assertTrue(loader.state.value is HomeState.Ready)
     }
 
