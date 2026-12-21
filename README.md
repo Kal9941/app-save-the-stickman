@@ -37,23 +37,25 @@
 ## 🧪 Test Distribution
 | Suite | Tests |
 |---|---|
-| `shared` — core (error classification, log lines) | 11 |
-| `shared` — auth (guest session, QA login, Google account, account info, session events) | 39 |
-| `shared` — config parsing | 3 |
-| `shared` — profile (progress, repository) | 15 |
+| `shared` — core (error classification, log lines) | 13 |
+| `shared` — auth (guest session, account session, email account, QA commands, account info, session events) | 80 |
+| `shared` — config (parsing, scoring example) | 9 |
+| `shared` — profile (level progress, monthly level, nickname rules, repository) | 32 |
 | `shared` — home loader | 22 |
 | `shared` — points (rows, loader) | 7 |
 | `shared` — platform | 1 |
 | `shared` — settings (dark mode) | 4 |
-| `shared` — nickname (rules, editor) | 5 |
-| `shared` — ranking (repository, view, loader) | 19 |
-| `shared` — game (parsing, repository, controller, keys, result) | 53 |
+| `shared` — ranking (repository, view, loader, periods) | 27 |
+| `shared` — game (parsing, repository, controller, keys, keyboard rows, result) | 59 |
 | `shared` — offline practice (engine, deck, source) | 18 |
-| `shared` — word of the day (repository, card, position, streak) | 24 |
+| `shared` — word of the day (card, repository) | 24 |
+| `shared` — daily reminder | 15 |
 | `androidApp` — theme (contrast, font files) | 7 |
 | `androidApp` — selector inventory contract | 6 |
-| `androidApp` — dialog actions, Google nonce, credential log, log history, crash line, screen names, nickname messages and flow, ranking text, Home return, ranking tap, daily card tap, version file, practice pack | 21 |
-| **Total** | **255** |
+| `androidApp` — screen state and text (email form, code input, reminder time, notification row, nickname flow and messages, ranking text, scoring help, hint reveal, UI scale) | 53 |
+| `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, email login hidden) | 10 |
+| `androidApp` — diagnostics and build (call failure, credential log, log history, crash line, Google nonce, version file, practice pack) | 11 |
+| **Total** | **398** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
