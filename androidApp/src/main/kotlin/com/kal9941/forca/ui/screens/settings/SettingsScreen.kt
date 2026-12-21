@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,7 @@ import com.kal9941.forca.ui.components.SecondaryButton
 import com.kal9941.forca.ui.components.LoadingSection
 import com.kal9941.forca.ui.components.ScreenHeader
 import com.kal9941.forca.ui.components.StandardDialog
+import com.kal9941.forca.ui.components.TextButtonStd
 import com.kal9941.forca.ui.theme.Buttons
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
@@ -72,10 +74,14 @@ fun SettingsScreen(
     onSignOut: () -> Unit,
     onNickname: () -> Unit = {},
     onEmail: (() -> Unit)? = null,
+    deleting: Boolean = false,
+    onDelete: () -> Unit = {},
 ) {
+    val leaving = signingOut || deleting
+    var askDelete by rememberSaveable { mutableStateOf(false) }
     var askLogout by rememberSaveable { mutableStateOf(false) }
-    // stay until the sign-out or Google switch finishes: leaving would cancel it half-way
-    BackHandler(enabled = signingOut || googleBusy) {}
+    // stay until the sign-out, deletion or Google switch finishes: leaving would cancel it half-way
+    BackHandler(enabled = leaving || googleBusy) {}
     if (askLogout) {
         StandardDialog(
             tagPrefix = "logout",
@@ -88,6 +94,7 @@ fun SettingsScreen(
             onDismiss = { askLogout = false },
         )
     }
+    if (askDelete) DeleteDialog(account.isGuest, onConfirm = { askDelete = false; onDelete() }, onDismiss = { askDelete = false })
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.lg),
@@ -95,7 +102,7 @@ fun SettingsScreen(
         ) {
             ScreenHeader(
                 stringResource(R.string.settings_title),
-                { if (!signingOut) onBack() },
+                { if (!leaving) onBack() },
                 "settings_button_back",
                 titleTag = "settings_text_title",
             )
@@ -134,19 +141,21 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = Spacing.xs).testTag("settings_text_guest"),
                             )
-                            GoogleButton(stringResource(R.string.home_google), onGoogle, "settings_button_google", loading = googleBusy)
+                            GoogleButton(stringResource(R.string.home_google), { if (!deleting) onGoogle() }, "settings_button_google", loading = googleBusy)
                             // hidden while null (D-56: no Auth SMTP)
-                            if (onEmail != null) SecondaryButton(stringResource(R.string.login_email), { if (!googleBusy) onEmail() }, "settings_button_email")
+                            if (onEmail != null) SecondaryButton(stringResource(R.string.login_email), { if (!googleBusy && !deleting) onEmail() }, "settings_button_email")
+                            DeleteButton(R.string.settings_delete_guest, deleting) { if (!googleBusy) askDelete = true }
                         }
                         else -> {
-                            AccountButton(account.info, googleBusy, onSwitchAccount)
-                            if (account.nicknameKnown) NicknameRow(account.nickname) { if (!googleBusy && !signingOut) onNickname() }
+                            AccountButton(account.info, googleBusy) { if (!leaving) onSwitchAccount() }
+                            if (account.nicknameKnown) NicknameRow(account.nickname) { if (!googleBusy && !leaving) onNickname() }
                             DangerButton(
                                 stringResource(R.string.settings_logout),
-                                { if (!googleBusy) askLogout = true },
+                                { if (!googleBusy && !deleting) askLogout = true },
                                 "settings_button_logout",
                                 loading = signingOut,
                             )
+                            DeleteButton(R.string.settings_delete, deleting) { if (!googleBusy && !signingOut) askDelete = true }
                         }
                     }
                 }
@@ -158,6 +167,35 @@ fun SettingsScreen(
                 modifier = Modifier.align(Alignment.CenterHorizontally).testTag("settings_text_version"),
             )
         }
+    }
+}
+
+/** "Apagar conta" / "Apagar meus dados" (R6-03, artboards 51/53): a quiet red link, last in the section. */
+@Composable
+private fun DeleteButton(@StringRes label: Int, loading: Boolean, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        TextButtonStd(stringResource(label), onClick, "settings_button_delete", loading = loading, danger = true)
+    }
+}
+
+/** D-50 warning (artboards 52/54); the guest has no account, so the wording speaks of data. */
+@Composable
+private fun DeleteDialog(isGuest: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    StandardDialog(
+        tagPrefix = "delete",
+        title = stringResource(if (isGuest) R.string.delete_guest_title else R.string.delete_title),
+        body = stringResource(if (isGuest) R.string.delete_guest_body else R.string.delete_body),
+        confirmText = stringResource(if (isGuest) R.string.delete_guest_confirm else R.string.delete_confirm),
+        cancelText = stringResource(R.string.delete_cancel),
+        confirmDanger = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    ) {
+        Text(
+            stringResource(R.string.delete_warning),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.testTag("delete_text_warning"),
+        )
     }
 }
 

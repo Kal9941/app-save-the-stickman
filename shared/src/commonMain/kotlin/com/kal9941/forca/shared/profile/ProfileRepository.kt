@@ -21,6 +21,14 @@ class ProfileRepository(private val client: SupabaseClient) : NicknameSource {
             ?: throw AppError.Unauthorized
     }
 
+    /**
+     * `delete_my_account` (`F-015`, D-50): the caller's user and every row of theirs. The answer `false` (already
+     * gone, e.g. a retry after a lost reply) is the same outcome, so it is not told apart.
+     */
+    suspend fun deleteAccount() {
+        timed("rpc", "delete_my_account") { client.postgrest.rpc("delete_my_account") }
+    }
+
     /** `set_nickname` (non-anonymous only): the RPC answers camelCase, unlike the table select. */
     override suspend fun setNickname(name: String): Profile = timed("rpc", "set_nickname") {
         val body = client.postgrest.rpc("set_nickname", buildJsonObject { put("p_nickname", name) }).data

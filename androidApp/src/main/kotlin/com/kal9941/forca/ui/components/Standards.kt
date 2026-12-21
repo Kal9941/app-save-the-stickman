@@ -48,6 +48,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -121,9 +123,9 @@ fun SecondaryButton(text: String, onClick: () -> Unit, tag: String, modifier: Mo
     }
 }
 
-/** Inline text action; [loading] shows a spinner (tag `<tag>_loading`) and ignores taps. */
+/** Inline text action; [danger] = destructive (error color, underlined); [loading] shows a spinner (tag `<tag>_loading`) and ignores taps. */
 @Composable
-fun TextButtonStd(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier, loading: Boolean = false) {
+fun TextButtonStd(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier, loading: Boolean = false, danger: Boolean = false) {
     TextButton(onClick = onClick, enabled = !loading, modifier = modifier.height(Buttons.compact).testTag(tag)) {
         if (loading) {
             CircularProgressIndicator(
@@ -131,7 +133,12 @@ fun TextButtonStd(text: String, onClick: () -> Unit, tag: String, modifier: Modi
                 strokeWidth = Spacing.xs / 2,
             )
         } else {
-            Text(text, style = MaterialTheme.typography.labelMedium)
+            Text(
+                text,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified,
+                textDecoration = if (danger) TextDecoration.Underline else null,
+            )
         }
     }
 }
@@ -236,6 +243,8 @@ fun StandardDialog(
                 Button(
                     onClick = onConfirm,
                     enabled = !confirmLoading,
+                    // half the dialog is narrow: the default 24 dp sides cut a 12-letter label ("Apagar dados")
+                    contentPadding = PaddingValues(horizontal = Spacing.sm),
                     shape = RoundedCornerShape(Buttons.radius),
                     colors = colors,
                     modifier = m.height(Buttons.compact).testTag("${tagPrefix}_button_confirm"),
@@ -250,7 +259,7 @@ fun StandardDialog(
                     }
                 }
             }
-            if (confirmSlot != null || extraSlot != null || stackDialogActions(confirmText, cancelText)) {
+            if (confirmSlot != null || extraSlot != null || stackDialogActions(confirmText, cancelText, LocalDensity.current.fontScale)) {
                 // long labels: confirm on top, full width (R2 artboard 13)
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     (confirmSlot ?: confirm)(Modifier.fillMaxWidth())
@@ -329,9 +338,9 @@ fun TextInput(
     )
 }
 
-/** Dialog actions stack (confirm on top) when either label would not fit half the dialog width. */
-fun stackDialogActions(confirmText: String, cancelText: String?): Boolean =
-    cancelText != null && maxOf(confirmText.length, cancelText.length) > DIALOG_LABEL_MAX
+/** Dialog actions stack (confirm on top) when either label would not fit half the dialog width at this [fontScale]. */
+fun stackDialogActions(confirmText: String, cancelText: String?, fontScale: Float = 1f): Boolean =
+    cancelText != null && maxOf(confirmText.length, cancelText.length) * fontScale > DIALOG_LABEL_MAX
 
 private const val DIALOG_LABEL_MAX = 12
 

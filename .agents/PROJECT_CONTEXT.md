@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 11 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required (R6) |
-| Unit tests (`@Test`) | 410 | `shared/src/commonTest` 322 · `androidApp/src/test` 88 | static count (`[R-COUNT]`) |
-| **Total tests** | **410** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 417 | `shared/src/commonTest` 327 · `androidApp/src/test` 90 | static count (`[R-COUNT]`) |
+| **Total tests** | **417** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -77,6 +77,7 @@ app-jogo-forca/
 | `select level_config`, `game_rules` (single row), `difficulty_points` | `shared/config/ConfigRepository.load()` (cached per launch) | db `PROJECT_CONTEXT.md` §5/§7 · `B-001` |
 | `select profiles` (`total_points`, `level`, `words_solved`; RLS = own row) | `shared/profile/ProfileRepository.mine()` | db §5/§7 · `B-001` · `B-004` |
 | `select min_version_code from game_rules` (any role, never cached) | `ConfigRepository.minVersionCode()` → `shared/config/VersionGate` (every resume; failure = app opens) | db §8 · `F-014` · D-37/D-48 |
+| `delete_my_account` (guest or account) | `ProfileRepository.deleteAccount()` → `AccountSession.deleteAccount()` (then local sign-out + new guest) | db §8 · `F-015` · D-50 |
 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`) | db §8 · `F-001` done · `B-002` |
 | `start_daily`, `daily_status` (non-anonymous; `JF011` day turn, `JF015` guest) | `shared/daily/DailyRepository`; `DailyGameSource` (daily start, same moves through `GameController`), `HomeLoader` (card), `DailyResultViewModel` (position) | db §8 · `F-006` · `B-006` |
 
@@ -96,8 +97,8 @@ app-jogo-forca/
 | Result · `ui/screens/result/ResultScreen.kt` (§10.6) | `result_` | 40 | R1, R2, R3, R4 | — (post-game state in memory); daily: `daily_status` (position), `set_nickname` |
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
-| Account and logout dialogs (§10.8) | `account_`, `logout_` | 5 + 5 | R2 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`) |
-| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 26 | R2, R5 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
+| Account, logout and delete dialogs (§10.8) | `account_`, `logout_`, `delete_` | 5 + 5 + 6 | R2, R6 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`), `delete_my_account` |
+| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 27 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
 | Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 15 | R2, R5 | `set_nickname`, `profiles.nickname_changes_left` |
 | Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_`, `history_` | 26 + 3 per row + 1 per history row | R2, R4, R5 | `get_ranking`, `ranking_unseen_turns`, `mark_turns_seen`, `ranking_history` |
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
@@ -244,6 +245,9 @@ app-jogo-forca/
 | `logout_dialog` | dialog | on Settings after `settings_button_logout` |
 | `logout_text_title` / `logout_text_body` | text | "Sair da conta?" / "Você volta a jogar como um convidado novo. Seu progresso continua salvo na sua conta." |
 | `logout_button_confirm` / `logout_button_cancel` | button | "Sair" (error color) → Home as a fresh guest + notice "Você saiu da conta." (offline: notice, stays) / "Ficar" |
+| `delete_dialog` | dialog | on Settings after `settings_button_delete` (R6-03) |
+| `delete_text_title` / `delete_text_body` / `delete_text_warning` | text | account: "Apagar sua conta?" / "Seus pontos, apelido, partidas e histórico do ranking serão apagados para sempre. Você volta a jogar como um convidado novo."; guest: "Apagar seus dados?" / "Os pontos e as partidas deste convidado serão apagados para sempre. Você recomeça do zero."; both: "Não dá para desfazer." |
+| `delete_button_confirm` / `delete_button_cancel` | button | "Apagar conta" or "Apagar dados" (error color) → everything deleted, Home as a fresh guest + notice "Conta apagada." / "Dados apagados." (offline or error: notice, stays) / "Manter" |
 
 ### 10.9 Settings (route `SettingsRoute`, from `home_button_settings`; R2 artboards 23/24)
 | Tag | Type | What it is / state exposed |
@@ -266,6 +270,7 @@ app-jogo-forca/
 | `settings_text_account_state` | text | "Conta Google conectada", or "Conta com email" for an email account (R5-03) |
 | `settings_button_nickname` / `settings_text_nickname` | button / text | signed in only (hidden when the profile cannot be read): row "Apelido" with the nickname, or "Escolha seu apelido" when none → `nickname_dialog` ("Trocar apelido", pre-filled); saved → the row shows it |
 | `settings_button_logout` | button | signed in only: "Sair da conta" (`settings_button_logout_loading` while signing out) → `logout_dialog` |
+| `settings_button_delete` | button | last in the account section: "Apagar conta" (signed in) or "Apagar meus dados" (guest), `settings_button_delete_loading` while it runs → `delete_dialog` (R6-03, mockups 51–54) |
 | `settings_text_version` | text | "Salve o Boneco · versão 0.3.0.1" (`versionName`, 4 parts, from `version.properties`) |
 
 ### 10.10 Nickname dialog (`StandardDialog` + `TextInput`, R2 artboard 19; from Settings, Home footer and Ranking)

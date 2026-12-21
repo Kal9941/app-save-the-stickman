@@ -6,6 +6,8 @@
 |---|---|---|---|
 | `notice_offline` | Sem conexão. Tente de novo. | offline | any server call without network |
 | `error_generic` | Não deu pra carregar: tente de novo. | error | Home, Points, Ranking load failure (not offline; Ranking `JF015` returns Home silently) |
+| `notice_account_deleted` / `notice_data_deleted` | Conta apagada. / Dados apagados. | success | deletion done, signed in / guest (Settings → Home as a new guest, R6-03) |
+| `error_delete_account` / `error_delete_data` | Não deu pra apagar a conta: tente de novo. / Não deu pra apagar os dados: tente de novo. | error | `delete_my_account` failure (not offline); nothing was deleted |
 | `error_store` | Não deu pra abrir a Play Store: procure por Salve o Boneco na loja. | error | "Atualizar" on the forced-update screen with no store app or browser (R6-06) |
 | `error_session` | Não deu pra entrar: tente de novo. | error | guest sign-in failure (not offline) |
 | `notice_account_linked` | Conta conectada. | success | Google link or switch done (Home, or Settings → fresh Home); email sign-in or new password saved (R5-03 → fresh Home) |

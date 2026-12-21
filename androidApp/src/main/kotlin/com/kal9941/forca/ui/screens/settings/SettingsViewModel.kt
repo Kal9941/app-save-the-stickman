@@ -107,7 +107,32 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             _signOutResults.trySend(error)
         }
     }
+
+    private val _deleting = MutableStateFlow(false)
+    val deleting = _deleting.asStateFlow()
+
+    private val _deleteResults = Channel<DeleteResult>(Channel.BUFFERED)
+    val deleteResults: ReceiveChannel<DeleteResult> = _deleteResults
+
+    /** "Apagar conta" / "Apagar meus dados" (R6-03, D-50), after the dialog. */
+    fun deleteAccount() {
+        if (_deleting.value || _signingOut.value) return
+        _deleting.value = true
+        val wasGuest = _account.value.isGuest
+        viewModelScope.launch {
+            val error = container.account.deleteAccount()
+            if (error == null) {
+                container.lastResult = null
+                container.reminderScheduler.sync(false) // a guest gets no reminder
+            }
+            _deleting.value = false
+            _deleteResults.trySend(DeleteResult(wasGuest, error))
+        }
+    }
 }
+
+/** [error] null = deleted (a new guest follows); otherwise nothing changed. [wasGuest] picks the wording. */
+data class DeleteResult(val wasGuest: Boolean, val error: AppError?)
 
 /** The account section: [loading] until the session is known; [info] null when it cannot be read. */
 data class SettingsAccount(

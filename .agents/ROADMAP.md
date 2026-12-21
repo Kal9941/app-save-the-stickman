@@ -5,7 +5,7 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03 hidden 2026-12-20 (D-56: Auth SMTP gone, 0.7.7.3); R6 started in parallel (D-55). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **11 screens · 410 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **11 screens · 417 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
@@ -167,6 +167,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-45 **Rankings Diário · Semanal · Mensal** (operator, 2026-12-18): Diário = points of every ranked word today (×2 and streak included, shows "N pts"); Semanal unchanged; Mensal replaces Geral (month points, resets 00:00 of day 1); ties → who reached the score first; captions explain the reset in Brasília time (UTC−3); levels keep lifetime points.
 - D-46 **Ranking turns** (operator, 2026-12-18): on the first Ranking visit after any turn (day, week, month) in which the player was ranked, an animation shows the final position, once per turn; "Meu histórico" on the "você" row opens a sheet with the tab's finished periods (30 days, 12 weeks, 12 months), best highlighted.
 - D-47 **Play account** (operator, 2026-12-18): a new personal developer account; production access needs the closed test (12+ testers for 14 days, Play rule at this date) → R6-05 plans the closed test with friends and family; the agent writes the invitation.
+- D-58 **Account deletion, UI** (operator, 2026-12-21; mockups 51–54 approved): red link last in Settings › Conta, one dialog, no typed confirmation; guests can delete their data too ("Apagar meus dados").
 - D-57 **Forced update, behavior** (operator, 2026-12-21; mockups 49/50 approved): checked on start and on every return from the background; when the minimum cannot be read (offline, server error) the app opens normally.
 - D-48 **Forced update** (operator, 2026-12-18): a minimum `versionCode` in the db, read at app start; below it a blocking "Atualize o app" screen with the Play link (R6-06). No Play In-App Updates.
 - D-49 **Public pages** (operator, 2026-12-18): privacy policy and the account-deletion request page on GitHub Pages (a public repo with only those pages); public contact = the game's dedicated Gmail (store listing, policy, OAuth consent).
@@ -220,6 +221,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R6-03 Play policy compliance
 - In-app account deletion (Settings) plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`). D-50: deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest.
 - db `F-015` done 2026-12-20 (acked): `delete_my_account()` → `boolean` (`false` = already gone), `JF001`; everything cascades from `auth.users`; manual web/email procedure for `prod` in db `PROJECT_CONTEXT.md` §9. On `dev`; app must check the session after the delete.
+- 2026-12-21: in-app deletion built in 0.9.0.1 (code 25). Checked on the POCO as a guest: dialog, "Manter", real deletion (15 pts → new guest with 0 pts, kept after a restart), font 100% and 130%. Not checked on a device: signed-in account, offline, dark theme.
+- Still open here: web page for deletion requests, privacy policy, Data safety, content rating.
 - Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; crash logs and diagnostics via Crashlytics, incl. non-fatal call failures since 0.7.7.2; no ads, D-12); content rating questionnaire; target API level at the Play minimum of the upload date.
 
 #### R6-04 Store listing

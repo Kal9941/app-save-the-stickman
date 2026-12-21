@@ -38,8 +38,8 @@ class AppContainer(context: Context) {
     /** Public nickname (`set_nickname`), set from Settings, Home or Ranking. */
     val nicknames = NicknameEditor(profile)
 
-    /** Google link / D-34 switch / sign-out (R2). Every account change also clears [lastResult] (spec §6.1). */
-    val account = AccountSession(auth, session) { profile.mine() }
+    /** Google link / D-34 switch / sign-out (R2) / deletion (R6-03). Every account change also clears [lastResult] (spec §6.1). */
+    val account = AccountSession(auth, session, delete = profile::deleteAccount) { profile.mine() }
 
     /** Email + password accounts (R5-03, D-42). */
     val email = EmailAccount(auth, session) { profile.mine() }

@@ -8,7 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/app-save-the-stickman/ci.yml?branch=master&style=for-the-badge&label=CI)](https://github.com/Kal9941/app-save-the-stickman/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **410 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **417 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
@@ -40,7 +40,7 @@
 | Suite | Tests |
 |---|---|
 | `shared` — core (error classification, log lines) | 13 |
-| `shared` — auth (guest session, account session, email account, QA commands, account info, session events) | 82 |
+| `shared` — auth (guest session, account session, email account, QA commands, account info, session events, account deletion) | 87 |
 | `shared` — config (parsing, scoring example, minimum version) | 18 |
 | `shared` — profile (level progress, monthly level, nickname rules, repository) | 32 |
 | `shared` — home loader | 22 |
@@ -55,9 +55,9 @@
 | `androidApp` — theme (contrast, font files) | 7 |
 | `androidApp` — selector inventory contract | 6 |
 | `androidApp` — screen state and text (email form, code input, reminder time, notification row, nickname flow and messages, ranking text, scoring help, hint reveal, UI scale) | 53 |
-| `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, store links, email login hidden) | 11 |
+| `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, store links, email login hidden) | 13 |
 | `androidApp` — diagnostics and build (call failure, credential log, log history, crash line, Google nonce, version file, practice pack) | 11 |
-| **Total** | **410** |
+| **Total** | **417** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.

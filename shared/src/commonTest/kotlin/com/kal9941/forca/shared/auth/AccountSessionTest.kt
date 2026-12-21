@@ -26,7 +26,8 @@ private class AccountGateway(
 
     override suspend fun awaitRestored() = true
     override suspend fun signInAnonymously() { delay(anonDelayMs); signIns++; events += "anon" }
-    override suspend fun signOutLocally() {}
+    var localSignOuts = 0
+    override suspend fun signOutLocally() { localSignOuts++; events += "drop" }
     var signOutDelayMs = 0L
     override suspend fun signOut() { delay(signOutDelayMs); signOutThrows?.let { throw it }; signOuts++ }
     override suspend fun signInWithEmail(email: String, password: String) {}
@@ -193,5 +194,57 @@ class AccountSessionTest {
         advanceUntilIdle()
         assertEquals(1, g.signOuts)
         assertEquals(1, g.signIns)
+    }
+
+    private fun deleting(g: AccountGateway, delete: suspend () -> Unit) =
+        AccountSession(g, GuestSession(g), delete = delete) { Profile(0, 1) }
+
+    @Test // R6-03: server first, then the local session, then a brand-new guest
+    fun deleteAccountDropsTheSessionAndCreatesFreshGuest() = runTest {
+        val g = AccountGateway()
+        assertNull(deleting(g) { g.events += "delete" }.deleteAccount())
+        assertEquals(listOf("delete", "drop", "anon"), g.events)
+        assertEquals(0, g.signOuts) // the server session went away with the user
+    }
+
+    @Test
+    fun failedDeleteKeepsTheAccount() = runTest {
+        for (error in listOf(AppError.Offline, AppError.Contract("JF001"), AppError.Unknown("HTTP 500"))) {
+            val g = AccountGateway()
+            assertEquals(error, deleting(g) { throw error }.deleteAccount())
+            assertEquals(emptyList(), g.events)
+        }
+    }
+
+    @Test // the account is gone: being offline right after is Home's to show, not a failed delete
+    fun deleteSucceedsEvenWhenTheNewGuestFails() = runTest {
+        val inner = AccountGateway()
+        val g = object : AuthGatewayDelegate(inner) {
+            override suspend fun signInAnonymously() = throw AppError.Offline
+        }
+        assertNull(AccountSession(g, GuestSession(g), delete = {}) { Profile(0, 1) }.deleteAccount())
+        assertEquals(1, inner.localSignOuts)
+    }
+
+    @Test
+    fun deleteNeedsASession() = runTest {
+        val inner = AccountGateway()
+        val g = object : AuthGatewayDelegate(inner) {
+            override suspend fun awaitRestored() = throw AppError.Offline
+        }
+        var deletes = 0
+        assertEquals(AppError.Offline, AccountSession(g, GuestSession(g), delete = { deletes++ }) { Profile(0, 1) }.deleteAccount())
+        assertEquals(0, deletes)
+    }
+
+    @Test
+    fun deleteSurvivesCallerCancellation() = runTest {
+        val g = AccountGateway().apply { anonDelayMs = 100 }
+        val a = deleting(g) { delay(100); g.events += "delete" }
+        val job = launch { a.deleteAccount() }
+        delay(50)
+        job.cancel()
+        advanceUntilIdle()
+        assertEquals(listOf("delete", "drop", "anon"), g.events)
     }
 }

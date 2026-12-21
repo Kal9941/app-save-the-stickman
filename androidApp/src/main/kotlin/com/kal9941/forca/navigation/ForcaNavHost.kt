@@ -281,6 +281,20 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     }
                 }
             }
+            val deleting by vm.deleting.collectAsStateWithLifecycle()
+            val accountDeleted = stringResource(R.string.notice_account_deleted)
+            val dataDeleted = stringResource(R.string.notice_data_deleted)
+            val accountKept = stringResource(R.string.error_delete_account)
+            val dataKept = stringResource(R.string.error_delete_data)
+            LaunchedEffect(vm) {
+                for ((wasGuest, error) in vm.deleteResults) {
+                    when (error) {
+                        null -> { freshHome(); notices.success(if (wasGuest) dataDeleted else accountDeleted) }
+                        AppError.Offline -> notices.offline(offline)
+                        else -> notices.error(if (wasGuest) dataKept else accountKept)
+                    }
+                }
+            }
             SettingsScreen(
                 darkMode = dark,
                 onDarkMode = vm::setDarkMode,
@@ -302,6 +316,8 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onSignOut = vm::signOut,
                 onNickname = { vm.nickname.open(account.nickname, account.changesLeft) },
                 onEmail = { nav.navigate(EmailRoute()) { launchSingleTop = true } }.takeIf { BuildConfig.EMAIL_LOGIN_ENABLED },
+                deleting = deleting,
+                onDelete = vm::deleteAccount,
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
             NicknameDialogHost(vm.nickname, notices)

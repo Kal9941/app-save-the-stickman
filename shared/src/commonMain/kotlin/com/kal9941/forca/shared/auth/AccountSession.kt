@@ -24,10 +24,12 @@ sealed interface GoogleOutcome {
     data class Failed(val error: AppError) : GoogleOutcome
 }
 
-/** Google link, account switch (D-34) and sign-out over [AuthGateway]; [GuestSession] keeps a session alive. */
+/** Google link, account switch (D-34), sign-out and account deletion (R6-03) over [AuthGateway]; [GuestSession] keeps a session alive. */
 class AccountSession(
     private val gateway: AuthGateway,
     private val session: GuestSession,
+    /** Deletes the signed-in user and everything of theirs on the server (`delete_my_account`). */
+    private val delete: suspend () -> Unit = { throw AppError.Unknown("unsupported") },
     private val profile: suspend () -> Profile,
 ) {
     suspend fun startGoogle(source: GoogleIdTokenSource): GoogleOutcome = attempt("google") {
@@ -66,6 +68,25 @@ class AccountSession(
         }
         ForcaLog.event("account", "sign_out", "done")
         session.ensure() // a failure here is Home's to show (offline/retry); the sign-out itself is done
+        null
+    }
+
+    /**
+     * D-50: deletes the account (or the guest) for good, then starts a brand-new guest. Returns the error only
+     * when nothing was deleted. Runs to the end even if the screen that asked goes away.
+     */
+    suspend fun deleteAccount(): AppError? = withContext(NonCancellable) {
+        try {
+            (session.ensure() as? SessionState.Failed)?.let { throw it.error }
+            session.signOutToGuest {
+                delete()
+                gateway.signOutLocally() // the server session went away with the user
+            }
+        } catch (t: Throwable) {
+            return@withContext classify(t).also { ForcaLog.event("account", "delete", "kept: ${it.message}") }
+        }
+        ForcaLog.event("account", "delete", "done")
+        session.ensure() // a failure here is Home's to show (offline/retry); the account is already gone
         null
     }
 
