@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 10 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) |
-| Unit tests (`@Test`) | 397 | `shared/src/commonTest` 311 · `androidApp/src/test` 86 | static count (`[R-COUNT]`) |
-| **Total tests** | **397** | | E2E lives in `appium-jogo-forca` |
+| Unit tests (`@Test`) | 398 | `shared/src/commonTest` 311 · `androidApp/src/test` 87 | static count (`[R-COUNT]`) |
+| **Total tests** | **398** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -257,7 +257,7 @@ app-jogo-forca/
 | `settings_loading_account` | progress | account section while the session is read |
 | `settings_text_guest` | text | guest only: "Você está jogando como convidado. Entre com uma conta para guardar seu progresso." |
 | `settings_button_google` | button | guest only: "Entrar com Google" (same Google outcomes as `home_button_login`; Linked/Switched → fresh Home + notice "Conta conectada.") |
-| `settings_button_email` | button | guest only, under Google: "Entrar com email" → `EmailRoute` (§10.13, R5-03) |
+| `settings_button_email` | button | guest only, under Google: "Entrar com email" → `EmailRoute` (§10.13, R5-03); **hidden since 0.7.7.3** (D-56, `EMAIL_LOGIN_ENABLED` false) |
 | `settings_button_account` | button | signed in only: the account. Google: tap → Google sheet to pick another account (signs in as it; `settings_button_account_loading` while it runs) → fresh Home + notice. Email account (R5-03, artboard 40): the email as the name, no Google badge, no chevron, not clickable (`enabled=false`) |
 | `settings_image_account` | image | avatar circle with the initial of the name (else email) |
 | `settings_text_account_name` / `settings_text_account_email` | text | Google name (falls back to the email, then "Conta Google") / email (only when a name exists) |
@@ -309,9 +309,9 @@ app-jogo-forca/
 | `login_dialog` | dialog | guest taps `home_button_ranking` |
 | `login_text_title` / `login_text_body` | text | "Entre para jogar a palavra do dia" / "Com uma conta seu progresso fica salvo e você entra no ranking com um apelido. Seu nome nunca aparece." |
 | `login_button_confirm` / `login_button_cancel` | button | Google button "Entrar com Google" on top (closes the dialog; Google outcomes listed at `home_button_login`, spinner on `home_button_login`) / "Agora não" |
-| `login_button_email` | button | "Entrar com email", between Google and "Agora não" (R5-03, artboard 35): closes the dialog and opens `EmailRoute` (§10.13) |
+| `login_button_email` | button | "Entrar com email", between Google and "Agora não" (R5-03, artboard 35): closes the dialog and opens `EmailRoute` (§10.13); **hidden since 0.7.7.3** (D-56) |
 
-### 10.13 Email (route `EmailRoute(tab)`, from `login_button_email` / `settings_button_email`; R5-03 artboards 36–39)
+### 10.13 Email (route `EmailRoute(tab)`, from `login_button_email` / `settings_button_email`; R5-03 artboards 36–39) — unreachable since 0.7.7.3 (D-56)
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `email_button_back` / `email_text_title` | button / text | back: from the code or reset step to the form, else leaves; title "Entrar com email" (form), "Criar conta" (code), "Nova senha" (reset) |

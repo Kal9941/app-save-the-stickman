@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.7.7.3 · 2026-12-20 · code 23
+- D-56 (db `B-014`): email + password login hidden — the Gmail account used as Auth SMTP was cancelled. Settings and the login dialog show only Google; the email screen and its code stay behind `BuildConfig.EMAIL_LOGIN_ENABLED` (false) for an own-domain sender later.
+
 ## 0.7.7.2 · 2026-12-20 · code 22
 - Crashlytics (operator, 2026-12-20): every app log line goes as a breadcrumb and every failed Supabase call (except no network) as a non-fatal issue, one per call and status (e.g. `auth requestEmailLink -> contract unexpected_failure`), with the flavor as a custom key. Only with `google-services.json`; no email, password, code, token or word.
 

@@ -71,7 +71,7 @@ fun SettingsScreen(
     onSwitchAccount: () -> Unit,
     onSignOut: () -> Unit,
     onNickname: () -> Unit = {},
-    onEmail: () -> Unit = {},
+    onEmail: (() -> Unit)? = null,
 ) {
     var askLogout by rememberSaveable { mutableStateOf(false) }
     // stay until the sign-out or Google switch finishes: leaving would cancel it half-way
@@ -135,7 +135,8 @@ fun SettingsScreen(
                                 modifier = Modifier.padding(horizontal = Spacing.xs).testTag("settings_text_guest"),
                             )
                             GoogleButton(stringResource(R.string.home_google), onGoogle, "settings_button_google", loading = googleBusy)
-                            SecondaryButton(stringResource(R.string.login_email), { if (!googleBusy) onEmail() }, "settings_button_email")
+                            // hidden while null (D-56: no Auth SMTP)
+                            if (onEmail != null) SecondaryButton(stringResource(R.string.login_email), { if (!googleBusy) onEmail() }, "settings_button_email")
                         }
                         else -> {
                             AccountButton(account.info, googleBusy, onSwitchAccount)

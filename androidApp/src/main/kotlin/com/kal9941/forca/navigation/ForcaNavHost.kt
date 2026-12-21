@@ -201,7 +201,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 LoginDialog(
                     onGoogle = { askLogin = false; tokens?.let(vm.google::start) },
                     onDismiss = { askLogin = false },
-                    onEmail = { askLogin = false; fromHome { nav.navigate(EmailRoute()) } },
+                    onEmail = { askLogin = false; fromHome { nav.navigate(EmailRoute()) } }.takeIf { BuildConfig.EMAIL_LOGIN_ENABLED },
                 )
             }
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
@@ -301,7 +301,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onSwitchAccount = { tokens?.let(vm.google::switchAccount) },
                 onSignOut = vm::signOut,
                 onNickname = { vm.nickname.open(account.nickname, account.changesLeft) },
-                onEmail = { nav.navigate(EmailRoute()) { launchSingleTop = true } },
+                onEmail = { nav.navigate(EmailRoute()) { launchSingleTop = true } }.takeIf { BuildConfig.EMAIL_LOGIN_ENABLED },
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
             NicknameDialogHost(vm.nickname, notices)

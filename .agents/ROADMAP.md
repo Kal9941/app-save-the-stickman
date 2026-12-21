@@ -5,11 +5,11 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **10 screens · 397 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **10 screens · 398 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): `B-014` in triage (drop email login, Google only) · `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): `Q-006` in progress, awaits `F-016` (email account creation fails, `unexpected_failure`)
+  - `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-027` in triage — email code notice, 0.7.7.1, `Q-006` · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `T-NNN` (suite §6): `T-028` in triage (Crashlytics, 0.7.7.2) · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, last commit `e826565`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -21,7 +21,7 @@
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
-| R5-03 | Email + password | Linked to the guest, 6-digit email code, Criar conta · Entrar tabs (D-42) | §8 |
+| R5-03 | Email + password | Built, **hidden since 0.7.7.3** (D-56: Auth SMTP gone); returns with an own-domain sender | §8 |
 | R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`, waits for `T-021` | §8 |
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`, waits for `T-023` | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
@@ -81,7 +81,7 @@
 
 ### R5 — Improvements (before the Play launch, D-39)
 - [x] Nickname filter (`R5-01`, D-40) — 2026-12-17: db `F-010` (leetspeak map, repeated letters, bigger list), app unchanged; suite `T-015` passed 2026-12-17; see `LOGS.md` §2
-- [ ] Email + password (`R5-03`, D-42) — spec `docs/superpowers/specs/2026-12-17-r5-improvements-design.md`
+- [ ] Email + password (`R5-03`, D-42) — hidden 2026-12-20 (D-56), not counted for closing R5; spec `docs/superpowers/specs/2026-12-17-r5-improvements-design.md`
 - [ ] Scoring help (`R5-04`, D-43) · Nickname limit (`R5-05`, D-44) · Monthly ranking (`R5-06`, D-45/D-46) — spec `docs/superpowers/specs/2026-12-18-r5b-points-nickname-ranking-design.md`; mockups 41–48 approved 2026-12-18; R5-04 done (0.7.1.1, `T-019` passed) · R5-05 done (0.7.2.1, `T-020` passed)
 
 ### R6 — Play Store launch (last release, D-33)
@@ -99,27 +99,11 @@
   - Still the operator's (dashboard, never in a repo): enable anonymous sign-ins and the Google provider for the release key, and hand the `prod` URL + publishable key to the `prod` flavor values.
 - **Status:** in triage (2026-12-17, app) — recorded on `R6-01`; nothing to change in app code now (R6 comes after R5, D-39). Waiting for the operator: after the dashboard steps above, put `forca.prod.supabaseUrl`, `forca.prod.supabaseAnonKey` and `forca.prod.googleWebClientId` (release-key OAuth client) in the git-ignored `secrets.properties`; then the app wires the `prod` flavor and runs the `prod` smoke on the phone (R6-01) and closes this request.
 
-- **ID:** `B-014`
-- **Date / origin:** 2026-12-20 · `bd-jogo-forca` (operator decision 2026-12-20; closes db `F-016`, your `Q-006`)
-- **Type:** auth scope change (no RPC contract change)
-- **Request:** the operator dropped email + password login: account linking is **Google only**, the guest stays. Reason: Google cancelled the game's Gmail account used as Auth SMTP (`535 BadCredentials` on `dev`), and a reliable sender would need an own domain. Please record the decision (`D-xx`) and remove the email entry points (Settings → "Entrar com email", create account, code step, password recovery; `R5-03`/`T-018`); close `Q-006` as obsolete.
-  - db side: nothing to deploy; `F-016` refused as superseded. The operator turns off the Email provider in `dev` and `prod` Dashboard → Authentication → Providers (local `config.jsonc` already off). Before doing it on `prod`, check no real user signed up by email there (they would lose access).
-  - Please confirm whether any app or suite scenario still calls `qa_last_email_code`/`qa_delete_email_account` (S-004): if none, the db removes them (db `Q-03`).
-- **Status:** in triage (2026-12-20, app) — asking the operator to confirm the removal scope here (the decision arrived through the db). Answers now:
-  - `qa_last_email_code` / `qa_delete_email_account`: no caller in the app or in the suite (`tests/`, `scripts/` grep 2026-12-20) → the db may remove them.
-  - **Do not turn off the Email provider on `dev` yet:** the suite's QA login (D-36, launch extras `qa_email` + `qa_password`) signs in with **email + password** to the allow-listed QA account; with the provider off that sign-in fails and every QA-account scenario breaks. Options: keep the provider on in `dev` with sign-ups off (no SMTP needed for password sign-in of an existing user), or replace the QA login first. `prod`: off is fine once no real email user exists.
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
-- **ID:** `Q-006`
-- **Date / origin:** 2026-12-20 · suite, finding `A-005` (operator tried it by hand on the POCO, APK 0.7.6.1 (20), `T-026`).
-- **Request:** a guest creating an email account fails every time. Settings → "Entrar com email" → Criar conta with a new Gmail address and a valid password → notice "Não deu pra entrar com email: tente de novo.", no code step.
-  - App log (`files/forca.log`, POCO): `22:32:22.941 auth requestEmailLink -> contract unexpected_failure (1947 ms)` → `event email create Failed Generic (contract unexpected_failure)`; same at `22:38:52.499` (1385 ms). `requestEmailLink` is `auth.updateUser { email }` on the anonymous user, so `dev` Auth answered `unexpected_failure` (HTTP 500) while sending the "Change Email Address" code.
-  - Please read the `dev` Auth logs at those times (UTC-3) and fix the cause; the first hypothesis is the custom SMTP failing to send (Gmail app password / sender), and `prod` uses the same SMTP account. If the fix is Supabase config, forward it to the db (`B-NNN`). If the generic notice hides a known server reason, consider a clearer one.
-- **Validate:** the same flow on `dev` reaches the code step and the code arrives in the inbox; then `T-018` (2)–(5) can run once the operator puts the QA inbox in the suite's `env.local.json`. Send a `T-NNN` if the app changes; a config-only fix just needs `done` here.
-- **Status:** in progress (awaits `F-016`) — 2026-12-20, priority by the operator. Reproduced by REST on `dev`: a fresh guest's `PUT /auth/v1/user {email}` → `500 unexpected_failure` "Error sending email change email" (`error_id` `01a29649-…`): the Auth SMTP send fails, not app code. Sent to the db as `F-016` (dev + prod SMTP).
   - App side (operator, 2026-12-20): 0.7.7.1 maps `unexpected_failure` on create/resend/reset to `EmailError.SendFailed` → notice `error_email_unsent` "Não deu pra enviar o código agora: tente de novo mais tarde." (gates green, 393 `@Test`); `T-NNN` + APK after the commit. Closes when `F-016` fixes the SMTP.
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
@@ -191,6 +175,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-53 **Portrait only** (operator, 2026-12-18): `MainActivity` `screenOrientation=portrait` (lint `LockedOrientationActivity`/`DiscouragedApi` accepted in the manifest). Android 16+ ignores it on large screens (sw ≥ 600dp), so tablets/unfolded foldables may still rotate; phones stay portrait. Keyboard last row centred (V under P, Z under T) in the same change.
 - D-54 **Same layout on every phone** (operator, 2026-12-18): the whole UI scales like a picture fitted to the screen (`ui/theme/UiScale.kt`, base = the operator's Xiaomi 1220×2712 px at 520 dpi, smaller of width/height scale, clamped 80–130%); system font followed up to 130%. Audit on simulated screens: same proportions, no scroll on 20:9 and 16:9; a 720×1520 phone scrolls ~10 px (system bars are not scaled); a big font may scroll.
 - D-55 **R6 starts in parallel with R5** (operator, 2026-12-20, Play Console account approved): R6 work (release signing, R8, minimum version, policy items) starts now beside R5-03, so the closed test's 14-day clock (D-47) runs while R5 finishes; D-39 still holds for the order of the production launch (R5 shipped before production).
+- D-56 **Email login hidden** (operator, 2026-12-20, db `B-014`): Google cancelled the Gmail account used as Auth SMTP, and a reliable sender needs an own domain. Linking is Google only; email + password (`R5-03`) is hidden, not removed (`BuildConfig.EMAIL_LOGIN_ENABLED` = false, 0.7.7.3). `dev` keeps the Email provider on with sign-ups off for the suite's QA login (D-36); `prod` turns it off.
 
 #### P0-02 Visual mockups (artifacts)
 - 2026-12-11: R1 canvas published and **approved by the operator** (same day) — https://claude.ai/artifact/TwoWbQTac9YH4pf8jhGjMk. Look "school notebook": paper #F6F3EA with ruled lines, ink #1B2A4A, primary #2F5BD3, points #A2480A, success #1E7B4C, error #B3261E; Fredoka (titles, letters) + Nunito (text); alphabetical 7-column keyboard, keys 50 dp; hangman drawn in pencil, erased parts stay as a dashed ghost. Screens: home, game, hint dialog, win (score breakdown), lose, level up, points and levels, no connection, game dark theme, 6 hangman states.
@@ -205,6 +190,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-13: R2 spec approved (`2026-12-13-r2-accounts-rankings-design.md`): approach A (native Google picker + link by ID token), daily game independent of the normal game, no rank without a nickname; 3 plans (QA login + accounts · nickname + rankings · word of the day); `F-004`..`F-007` opened in the db.
 
 #### R5-03 Email + password
+- **D-56 (2026-12-20):** hidden behind `BuildConfig.EMAIL_LOGIN_ENABLED` = false (0.7.7.3): Settings and the login dialog show Google only; `EmailScreen`, `EmailAccount` and their tests stay. To bring it back: an own-domain SMTP sender on `dev`/`prod`, the flag on, `T-018` re-run.
 - D-42, spec part 3. Needs the operator's SMTP + `{{ .Token }}` templates on `dev` first. Email route with Criar conta · Entrar tabs, code step, "Esqueci a senha"; Settings shows "Conta com email". Mockups first.
 - 2026-12-17: mockups 35–40 approved; built per plan 3 (0.7.0.1, versionCode 11). Final review fixed: a refused password after the code goes on with notice `notice_password_not_set` (recovery code already signed in), account switches run `NonCancellable`, `CodeInput` keeps the real text field (long-press paste), email account card is not a button. `T-018` open. **Done when:** `T-018` passes.
 

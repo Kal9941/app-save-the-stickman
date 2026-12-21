@@ -44,6 +44,8 @@ android {
         val appVersion = Properties().apply { rootProject.file("version.properties").inputStream().use(::load) }
         versionCode = appVersion.getProperty("versionCode").toInt()
         versionName = appVersion.getProperty("versionName")
+        // D-56 (db B-014): email + password login hidden (Auth SMTP gone); the code stays for an own-domain sender.
+        buildConfigField("boolean", "EMAIL_LOGIN_ENABLED", "false")
     }
 
     flavorDimensions += "env"
