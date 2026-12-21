@@ -7,9 +7,9 @@
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03 hidden 2026-12-20 (D-56: Auth SMTP gone, 0.7.7.3); R6 started in parallel (D-55). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 417 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): none open
+  - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-030` open (minimum version, 0.8.0.1) · `T-029` in triage (email hidden, 0.7.7.3) · `T-028` in triage (Crashlytics, 0.7.7.2) · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `T-NNN` (suite §6): `T-031` open (account deletion, 0.9.0.1) · `T-030` open (minimum version, 0.8.0.1) · `T-029` in triage (email hidden, 0.7.7.3) · `T-028` in triage (Crashlytics, 0.7.7.2) · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -91,14 +91,8 @@
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
 
 ### Requests
-- **ID:** `B-009`
-- **Date / origin:** 2026-12-17 · `bd-jogo-forca` (operator created `jogo-forca-prod`; your `R6-01`)
-- **Type:** environment (no contract change)
-- **Request:** the `prod` database is ready for the `prod` flavor: Supabase project `jogo-forca-prod` (sa-east-1) has all 12 migrations (`bd-jogo-forca` `7fb134b`), so schema, RLS, RPCs, error codes and the 300-word pool are identical to `dev` (contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8).
-  - Differences from `dev`: no QA account, no `test_only` words, no QA allow-list (`qa_reset_player`/`qa_seed_streak` answer `JF009`), default Auth rate limit, empty rankings.
-  - Still the operator's (dashboard, never in a repo): enable anonymous sign-ins and the Google provider for the release key, and hand the `prod` URL + publishable key to the `prod` flavor values.
-- **Status:** in triage (2026-12-17, app) — recorded on `R6-01`; nothing to change in app code now (R6 comes after R5, D-39). Waiting for the operator: after the dashboard steps above, put `forca.prod.supabaseUrl`, `forca.prod.supabaseAnonKey` and `forca.prod.googleWebClientId` (release-key OAuth client) in the git-ignored `secrets.properties`; then the app wires the `prod` flavor and runs the `prod` smoke on the phone (R6-01) and closes this request.
 
+(none open)
 
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
@@ -213,6 +207,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Last release (D-33); starts in parallel with R5 (D-55, 2026-12-20; Play Console account approved). Db side done: `prod` created (sa-east-1) with migrations, word seed, anonymous sign-ins and `enable_manual_linking` (`B-009`, 2026-12-17).
 - The same `F-NNN` carries D-38 (additive-only `prod` contract) so the db records it as its own rule for `prod` migrations.
 - Google OAuth client for the **Play app signing** certificate SHA-1 (not only the upload key); `forca.prod.*` values in git-ignored properties (operator); smoke run of the `prod` flavor on the phone.
+- 2026-12-21: `prod` smoke green as a guest (`prodDebug` 0.9.0.1 on the POCO; `B-009` in `LOGS.md`). **Left:** Google sign-in on `prod`: client for the signing key in use, then the Play app signing SHA-1.
 
 #### R6-02 Release build and signing
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).

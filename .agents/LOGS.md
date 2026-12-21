@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-21 · `B-009` (db, `prod` environment) · done, acked 2026-12-21: `prodDebug` 0.9.0.1 smoke green on the POCO as a guest (sign-in, config, full game with resume and hint, account deletion); Google sign-in on `prod` not validated (`R6-01`).
 - 2026-12-20 · `B-014` (db) · done: email login hidden in 0.7.7.3 (D-56, `EMAIL_LOGIN_ENABLED` false); `dev` keeps the Email provider on with sign-ups off for the QA login (D-36); `qa_last_email_code`/`qa_delete_email_account` unused; acked 2026-12-20.
 - 2026-12-20 · `Q-006` (suite `A-005`) · done, obsolete: guest email sign-up failed with `unexpected_failure` because Google cancelled the Gmail SMTP account (db `F-016` refused); notice `error_email_unsent` in 0.7.7.1 (`T-027`), email hidden in 0.7.7.3 (`T-029`); acked 2026-12-20.
 - 2026-12-20 · `Q-005` (suite) · done: stop idle Gradle/Kotlin daemons after a build round (`AGENTS.md` §10 rule), acked 2026-12-20.
