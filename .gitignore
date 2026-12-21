@@ -25,3 +25,8 @@ _dump*.xml
 
 # Firebase config (per-developer, never committed; see docs/FIREBASE_CRASHLYTICS_SETUP.md)
 androidApp/google-services.json
+
+# Loose device logs and UI dumps (public repo, 2026-12-20)
+*.log
+logcat*.txt
+window_dump*.xml

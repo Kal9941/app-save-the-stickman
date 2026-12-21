@@ -27,7 +27,7 @@
 - Logcat: one line per Supabase call, tag `Forca`, `"<op> <name> -> <status> (<ms> ms)"`; never body, token, key.
 - `catch` blocks rethrow `CancellationException` first.
 - **Commits:** the operator commits; each task ends at a **checkpoint** (all checks green, files listed), never `git commit` unless the operator asks (`AGENTS.md` `[R-PUSH]`). `git add` by named file only.
-- Builds install only on the phone: `adb -s <serial> install -r androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk` (serial: `192.168.1.108:5555` on Wi-Fi or `FQ9TZPT86H8DZ5Z5` on USB).
+- Builds install only on the phone: `adb -s <serial> install -r androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk` (serial: `<phone-ip>:5555` on Wi-Fi or `<poco-serial>` on USB).
 
 ## Review Focus
 

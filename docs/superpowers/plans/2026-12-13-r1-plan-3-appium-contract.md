@@ -20,7 +20,7 @@
 - Tag convention `<screen>_<type>_<name>`, screen prefixes: `home`, `points`, `offline`, `game`, `hint`, `result`, `levelup`, `notice`.
 - APK name `T-NNN_YYYYMMDD-HHmm.apk` (ranges `T-001..T-003` for 3+ consecutive ids, `T-001+T-002` for two); destination `C:/Projetos/appium-jogo-forca/docs/apk/` (`*.apk` git-ignored there); trail in `docs/apk/MANIFEST.md` there; flavor `devDebug` only.
 - An APK cites only `T-NNN` that already exist in `appium-jogo-forca/.agents/ROADMAP.md` §6. In the suite repo this session writes only its own `T-NNN` block and `docs/apk/` files, additive.
-- Builds install only on the operator's phone (`adb -s FQ9TZPT86H8DZ5Z5` or `192.168.1.108:5555`), never on the suite's emulator.
+- Builds install only on the operator's phone (`adb -s <poco-serial>` or `<phone-ip>:5555`), never on the suite's emulator.
 - No commit inside the plan: the operator commits on request (`[R-PUSH]`).
 
 **Test command (whole suite, last step of every code task):**

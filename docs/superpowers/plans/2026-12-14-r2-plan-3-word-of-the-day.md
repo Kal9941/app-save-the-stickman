@@ -137,6 +137,6 @@
 
 - [ ] **Step 1:** Bump version + changelog entry `## 0.3.0.1 · 2026-12-14 · code 3`.
 - [ ] **Step 2:** Gates: `./gradlew.bat :shared:allTests :androidApp:testDevDebugUnitTest lint` green; `bash scripts/check-version.sh` OK; `node .agents/lint-agents.js` green; recount `@Test` by Grep and sync the three places (`[R-COUNT]`).
-- [ ] **Step 3:** Suite check (`[R-SUITECHECK]`), then `./gradlew.bat :androidApp:assembleDevDebug` and `adb -s FQ9TZPT86H8DZ5Z5 install -r -d androidApp/build/outputs/apk/dev/debug/*.apk`.
+- [ ] **Step 3:** Suite check (`[R-SUITECHECK]`), then `./gradlew.bat :androidApp:assembleDevDebug` and `adb -s <poco-serial> install -r -d androidApp/build/outputs/apk/dev/debug/*.apk`.
 - [ ] **Step 4:** On the phone (operator's Google account, `Forca` log): Home card state matches `daily_status`; play the daily word to the end; Result shows badge, ×2 row and position; Ranking Diário lists the player; Home card shows `done`; light and dark theme. Report what was seen; anything not checkable (day turn at 00:00) stated as not validated.
 - [ ] **Step 5:** Summary for the operator with what is ready to commit (no commit without approval).
