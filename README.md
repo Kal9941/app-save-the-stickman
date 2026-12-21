@@ -13,7 +13,7 @@
 ## ⚡ Executive Summary
 | Capability | Implementation | Result |
 |---|---|---|
-| Untrusted client | Game state and scoring only through `security definer` RPCs (`bd-jogo-forca`); the app reads config and its own profile | no client write to any table |
+| Untrusted client | Game state and scoring only through `security definer` RPCs ([`db-save-the-stickman`](https://github.com/Kal9941/db-save-the-stickman)); the app reads config and its own profile | no client write to any table |
 | Guest-first session | Supabase anonymous sign-in, restored on relaunch; a rejected session is replaced once; an unreachable stored session never becomes a new guest | 9 unit tests (`GuestSessionTest`) |
 | Error handling | Every Supabase failure mapped to `Offline` / `Unauthorized` / `Contract(code)` / `Unknown`; cancellation never swallowed | 7 unit tests (`ErrorClassifierTest`) |
 | Level progress | Display-only progress from `level_config`; the db's level is authoritative | 7 unit tests (`LevelProgressTest`) |
@@ -32,7 +32,7 @@
 | `androidApp/src/main/.../navigation` | type-safe routes and the only screen transitions |
 
 ## 🏗️ Architecture
-`androidApp` (Compose UI, thin ViewModels) → `shared` (state, repositories, `supabase-kt`) → Supabase (`bd-jogo-forca`: schema, RLS, RPCs). The Appium suite (`appium-jogo-forca`) tests the app end to end from APKs this repo publishes.
+`androidApp` (Compose UI, thin ViewModels) → `shared` (state, repositories, `supabase-kt`) → Supabase ([`db-save-the-stickman`](https://github.com/Kal9941/db-save-the-stickman): schema, RLS, RPCs). The Appium suite ([`appium-save-the-stickman`](https://github.com/Kal9941/appium-save-the-stickman)) tests the app end to end from APKs this repo publishes.
 
 ## 🧪 Test Distribution
 | Suite | Tests |
