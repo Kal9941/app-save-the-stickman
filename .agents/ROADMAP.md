@@ -5,12 +5,12 @@
 ## 1. Status
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03 hidden 2026-12-20 (D-56: Auth SMTP gone, 0.7.7.3); R6 started in parallel (D-55). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **10 screens · 398 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **11 screens · 410 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-029` in triage (email hidden, 0.7.7.3) · `T-028` in triage (Crashlytics, 0.7.7.2) · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
-- **Repository:** branch `master`, last commit `e826565`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
+  - `T-NNN` (suite §6): `T-030` open (minimum version, 0.8.0.1) · `T-029` in triage (email hidden, 0.7.7.3) · `T-028` in triage (Crashlytics, 0.7.7.2) · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+- **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
 
@@ -29,7 +29,7 @@
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
-| R6-06 | Minimum app version | Minimum `versionCode` from the db, blocking update screen (D-37, D-48) | §8 |
+| R6-06 | Minimum app version | Minimum `versionCode` from the db, blocking update screen (D-37, D-48, D-57); built 0.8.0.1, waits for `T-030` | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
 
 ---
@@ -167,6 +167,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-45 **Rankings Diário · Semanal · Mensal** (operator, 2026-12-18): Diário = points of every ranked word today (×2 and streak included, shows "N pts"); Semanal unchanged; Mensal replaces Geral (month points, resets 00:00 of day 1); ties → who reached the score first; captions explain the reset in Brasília time (UTC−3); levels keep lifetime points.
 - D-46 **Ranking turns** (operator, 2026-12-18): on the first Ranking visit after any turn (day, week, month) in which the player was ranked, an animation shows the final position, once per turn; "Meu histórico" on the "você" row opens a sheet with the tab's finished periods (30 days, 12 weeks, 12 months), best highlighted.
 - D-47 **Play account** (operator, 2026-12-18): a new personal developer account; production access needs the closed test (12+ testers for 14 days, Play rule at this date) → R6-05 plans the closed test with friends and family; the agent writes the invitation.
+- D-57 **Forced update, behavior** (operator, 2026-12-21; mockups 49/50 approved): checked on start and on every return from the background; when the minimum cannot be read (offline, server error) the app opens normally.
 - D-48 **Forced update** (operator, 2026-12-18): a minimum `versionCode` in the db, read at app start; below it a blocking "Atualize o app" screen with the Play link (R6-06). No Play In-App Updates.
 - D-49 **Public pages** (operator, 2026-12-18): privacy policy and the account-deletion request page on GitHub Pages (a public repo with only those pages); public contact = the game's dedicated Gmail (store listing, policy, OAuth consent).
 - D-50 **Account deletion** (operator, 2026-12-18): deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest. In app (Settings) and by request on the web page (R6-03).
@@ -231,7 +232,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R6-06 Minimum app version
 - D-37: the first production build already carries a forced-update gate; added later it would not reach the versions already installed.
 - Mechanism (D-48): a minimum `versionCode` in the db, read at app start (needs an `F-NNN`, `[R-DBREQ]`); below it a blocking screen "Atualize o app" with the Play link. No Play In-App Updates.
-- db `F-014` done 2026-12-20 (acked): `game_rules.min_version_code` (integer, default 1), read with the existing `select`; on `dev`, not on `prod` yet. Contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
+- 2026-12-21: built in 0.8.0.1 (code 24): `VersionGate` (`shared/config`), `UpdateRequiredScreen`, `dev` extra `qa_min_version`; 410 tests, lint green. Checked on the POCO (light theme): real value read, blocked cold and warm, back from the store still blocked, minimum = installed opens, button opens the Play Store. Not checked on a device: dark theme, offline. **Done when:** `T-030` passes.
+- db `F-014` done 2026-12-20 (acked): `game_rules.min_version_code` (integer, default 1); on `dev` and, since 2026-12-21, `prod`. Contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
 - Pairs with D-38: the gate is the exit when a `prod` contract change cannot stay backward compatible.
 
 #### R6-07 Paid nickname change

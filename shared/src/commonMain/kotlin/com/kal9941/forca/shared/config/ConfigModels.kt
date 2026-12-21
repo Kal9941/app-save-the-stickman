@@ -30,6 +30,10 @@ data class GameRules(
     @SerialName("monthly_level_from") val monthlyLevelFrom: String? = null,
 )
 
+/** `game_rules.min_version_code` (`F-014`): the lowest `versionCode` allowed to play. */
+@Serializable
+data class MinVersion(@SerialName("min_version_code") val code: Int)
+
 /** Row of `difficulty_points` (D-16). */
 @Serializable
 data class DifficultyPoints(

@@ -74,7 +74,7 @@ class SelectorInventoryTest {
 
 /** Reads the §10 selector tables into regexes and collects tag literals from Kotlin sources. */
 internal object SelectorInventory {
-    private val screens = listOf("home", "points", "offline", "game", "hint", "result", "levelup", "notice", "account", "logout", "settings", "nickname", "ranking", "login")
+    private val screens = listOf("home", "points", "offline", "game", "hint", "result", "levelup", "notice", "account", "logout", "settings", "nickname", "ranking", "login", "update")
 
     /** `<type>` segments of `<screen>_<type>_<name>`: a literal with one of them is a tag even on a new screen. */
     private val types = setOf(

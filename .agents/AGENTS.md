@@ -228,6 +228,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 |---|---|---|
 | Compose slot parameters (`StandardDialog`) | the `content` slot stays the **last** parameter and callers pass slots by name; a new optional slot goes before it | 2026-12-14: `confirmSlot` added after `content` made the nickname dialog's trailing lambda (the field) replace the confirm button — "Salvar" vanished, no unit test caught it (operator report) |
 | Selector inventory (`SelectorInventoryTest`) | any string literal shaped `x_y` in `src/main` is read as a test tag: name non-tag keys without `_` (e.g. saved-state `rankingTab`) | 2026-12-14: key `"ranking_tab"` failed `everySourceTagIsInventoried` |
+| Play Store links (`storeLinks`) | open `market://` with `setPackage("com.android.vending")`, web page as fallback | 2026-12-21 (R6-06): a bare `market://` opened Xiaomi's own store chooser (`com.xiaomi.mipicks`) on the POCO |
 | Phone checks after a suite run | the suite leaves the app signed in to its QA account (email/password, `qa_reset_player` points): read Settings before trusting what the phone shows, and restore the operator's Google account at the end | 2026-12-14: Ranking showed "Klismam" 99 pts (QA) beside kal_9 — read as a duplicate of the operator's account |
 
 ## 4. System heuristics `[R-UI]`

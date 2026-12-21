@@ -21,9 +21,9 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
-| Screens | 10 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) |
-| Unit tests (`@Test`) | 398 | `shared/src/commonTest` 311 · `androidApp/src/test` 87 | static count (`[R-COUNT]`) |
-| **Total tests** | **398** | | E2E lives in `appium-jogo-forca` |
+| Screens | 11 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required (R6) |
+| Unit tests (`@Test`) | 410 | `shared/src/commonTest` 322 · `androidApp/src/test` 88 | static count (`[R-COUNT]`) |
+| **Total tests** | **410** | | E2E lives in `appium-jogo-forca` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -76,6 +76,7 @@ app-jogo-forca/
 |---|---|---|
 | `select level_config`, `game_rules` (single row), `difficulty_points` | `shared/config/ConfigRepository.load()` (cached per launch) | db `PROJECT_CONTEXT.md` §5/§7 · `B-001` |
 | `select profiles` (`total_points`, `level`, `words_solved`; RLS = own row) | `shared/profile/ProfileRepository.mine()` | db §5/§7 · `B-001` · `B-004` |
+| `select min_version_code from game_rules` (any role, never cached) | `ConfigRepository.minVersionCode()` → `shared/config/VersionGate` (every resume; failure = app opens) | db §8 · `F-014` · D-37/D-48 |
 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`) | db §8 · `F-001` done · `B-002` |
 | `start_daily`, `daily_status` (non-anonymous; `JF011` day turn, `JF015` guest) | `shared/daily/DailyRepository`; `DailyGameSource` (daily start, same moves through `GameController`), `HomeLoader` (card), `DailyResultViewModel` (position) | db §8 · `F-006` · `B-006` |
 
@@ -102,6 +103,7 @@ app-jogo-forca/
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
 | Email · `ui/screens/email/EmailScreen.kt` (§10.13) | `email_` | 34 | R5 | Supabase Auth (`updateUser` email/password, `verifyEmailOtp` email_change/recovery, `resendEmail`, `resetPasswordForEmail`, `signInWith(Email)`) |
 | Scoring help · `ui/screens/points/ScoringHelpScreen.kt` (§10.14) | `help_` | 10 + 3 per section (9) | R5 | config tables + `streak_milestones` (cached `ConfigRepository`) |
+| Update required · `ui/screens/update/UpdateRequiredScreen.kt` (§10.15) | `update_` | 6 | R6 | `select game_rules.min_version_code` (`VersionGate`) |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
 | Tag | Type | What it is / state exposed |
@@ -339,3 +341,14 @@ app-jogo-forca/
 | `help_card_example` | card | worked example computed from the config (`scoringExample`): "Palavra média · erros: 2 · dicas: 1" |
 | `help_text_example_title` / `help_text_example_base` / `help_text_example_chances` / `help_text_example_hint` / `help_text_example_total` | text | title / "Palavra média: +20" / "Chances que sobraram (3) × 3: +9" / "Dicas usadas (1): −5" / "Total de pontos: 24" (each line merged as `label: value`; dev rules) |
 | `help_card_<id>` / `help_text_<id>_title` / `help_text_<id>_body` | card / text / text | one per section, `<id>` in order: `word`, `chances`, `hints`, `daily`, `streak`, `lost`, `levels`, `rankings`, `practice`; numbers from `game_rules`, `difficulty_points`, `level_config`, `streak_milestones` ("3 dias +10 · 7 dias +25 · 15 dias +50 · 30 dias +100") |
+
+### 10.15 Update required (no route: replaces the navigation while the version is below the minimum; R6-06, mockups 49/50)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `update_image_hangman` | image | whole stickman |
+| `update_text_title` / `update_text_body` | text | "Atualize o app" / "Esta versão ficou antiga e não funciona mais. Atualize pela Play Store para continuar jogando." |
+| `update_text_points` | text | "Seus pontos continuam guardados." |
+| `update_button_store` | button | "Atualizar" → this app's Play Store page (Play app, else the browser); neither → notice `error_store` |
+| `update_text_version` | text | "Versão instalada: 0.8.0.1" |
+
+Test it on `dev` with the launch extra `qa_min_version=<versionCode>` (string; cold start or running app): above the installed code → this screen; `1` or a force-stop → normal app. Log: `event app outdated 24 < 999`, `event screen UpdateRequired`.

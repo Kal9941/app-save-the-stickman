@@ -28,3 +28,9 @@ const val QA_EXTRA_NOTIFY = "qa_notify"
 
 /** `qa_notify=true` (dev only, R5-02): run the 9:00 reminder check now, so the suite need not wait for 9:00. */
 fun parseQaNotify(extras: Map<String, String?>, enabled: Boolean): Boolean = enabled && extras[QA_EXTRA_NOTIFY] == "true"
+
+const val QA_EXTRA_MIN_VERSION = "qa_min_version"
+
+/** `qa_min_version=<code>` (dev only, R6-06): the minimum `versionCode` to pretend the server asks for; null = the real one. */
+fun parseQaMinVersion(extras: Map<String, String?>, enabled: Boolean): Int? =
+    if (enabled) extras[QA_EXTRA_MIN_VERSION]?.toIntOrNull() else null

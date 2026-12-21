@@ -30,4 +30,16 @@ class QaCommandTest {
 
     @Test
     fun notifyExtraAbsentDoesNothing() = assertEquals(false, parseQaNotify(mapOf("qa_guest" to "true"), enabled = true))
+
+    @Test
+    fun minVersionExtraIsReadInDevOnly() {
+        assertEquals(999, parseQaMinVersion(mapOf("qa_min_version" to "999"), enabled = true))
+        assertEquals(null, parseQaMinVersion(mapOf("qa_min_version" to "999"), enabled = false))
+    }
+
+    @Test
+    fun minVersionExtraAbsentOrInvalidIsIgnored() {
+        assertEquals(null, parseQaMinVersion(emptyMap(), enabled = true))
+        assertEquals(null, parseQaMinVersion(mapOf("qa_min_version" to "abc"), enabled = true))
+    }
 }

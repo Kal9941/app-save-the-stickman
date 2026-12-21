@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.8.0.1 · 2026-12-21 · code 24
+- R6-06 minimum app version (D-37/D-48, db `F-014`): on start and on every return the app reads `game_rules.min_version_code`; an installed `versionCode` below it gets the blocking "Atualize o app" screen with the Play Store button. No network or a server error: the app opens normally. `dev` only: launch extra `qa_min_version` stands in for the server value.
+
 ## 0.7.7.3 · 2026-12-20 · code 23
 - D-56 (db `B-014`): email + password login hidden — the Gmail account used as Auth SMTP was cancelled. Settings and the login dialog show only Google; the email screen and its code stay behind `BuildConfig.EMAIL_LOGIN_ENABLED` (false) for an own-domain sender later.
 

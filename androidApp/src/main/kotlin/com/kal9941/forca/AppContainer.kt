@@ -8,6 +8,7 @@ import com.kal9941.forca.shared.auth.EmailAccount
 import com.kal9941.forca.shared.auth.GuestSession
 import com.kal9941.forca.shared.auth.SupabaseAuthGateway
 import com.kal9941.forca.shared.config.ConfigRepository
+import com.kal9941.forca.shared.config.VersionGate
 import com.kal9941.forca.shared.core.createSupabase
 import com.kal9941.forca.shared.daily.DailyRepository
 import com.kal9941.forca.shared.game.GameRepository
@@ -29,6 +30,9 @@ class AppContainer(context: Context) {
     private val auth = SupabaseAuthGateway(supabase)
     val session = GuestSession(auth)
     val config = ConfigRepository(supabase)
+
+    /** Forced update (R6-06): [MainActivity] checks it on every resume. */
+    val versionGate = VersionGate(BuildConfig.VERSION_CODE, config::minVersionCode)
     val profile = ProfileRepository(supabase)
 
     /** Public nickname (`set_nickname`), set from Settings, Home or Ranking. */

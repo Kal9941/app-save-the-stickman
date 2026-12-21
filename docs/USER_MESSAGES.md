@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `notice_offline` | Sem conexão. Tente de novo. | offline | any server call without network |
 | `error_generic` | Não deu pra carregar: tente de novo. | error | Home, Points, Ranking load failure (not offline; Ranking `JF015` returns Home silently) |
+| `error_store` | Não deu pra abrir a Play Store: procure por Salve o Boneco na loja. | error | "Atualizar" on the forced-update screen with no store app or browser (R6-06) |
 | `error_session` | Não deu pra entrar: tente de novo. | error | guest sign-in failure (not offline) |
 | `notice_account_linked` | Conta conectada. | success | Google link or switch done (Home, or Settings → fresh Home); email sign-in or new password saved (R5-03 → fresh Home) |
 | `notice_account_created` | Conta criada. | success | email code confirmed: the guest became an email account (R5-03 → fresh Home) |

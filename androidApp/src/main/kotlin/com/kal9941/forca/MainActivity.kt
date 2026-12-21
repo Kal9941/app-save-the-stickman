@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -22,9 +25,13 @@ import com.kal9941.forca.shared.auth.QaCommand
 import com.kal9941.forca.shared.auth.parseQaCommand
 import com.kal9941.forca.shared.auth.QA_EXTRA_NOTIFY
 import com.kal9941.forca.shared.auth.parseQaNotify
+import com.kal9941.forca.shared.auth.QA_EXTRA_MIN_VERSION
+import com.kal9941.forca.shared.auth.parseQaMinVersion
 import com.kal9941.forca.ui.components.NoticeHost
 import com.kal9941.forca.ui.components.NoticeState
+import com.kal9941.forca.ui.screens.update.UpdateRequiredScreen
 import com.kal9941.forca.ui.theme.ForcaTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
@@ -35,14 +42,20 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             qaCommand(intent)?.let(container.session::request)
             if (qaNotify(intent)) container.reminderScheduler.runNow()
+            qaMinVersion(intent)?.let { container.versionGate.qaMinimum = it }
         }
         setContent {
             val dark by container.theme.darkMode.collectAsStateWithLifecycle()
+            val outdated by container.versionGate.blocked.collectAsStateWithLifecycle()
+            val scope = rememberCoroutineScope()
+            // start and every return from the background (R6-06)
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { container.versionGate.check() } }
             ForcaTheme(darkTheme = dark) {
                 val notices = remember { NoticeState() }
                 // Automation ids reach the UiAutomator tree only with this switch at the root ([R-SELECTOR]).
                 Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
-                    ForcaNavHost(container, notices)
+                    // replaces the whole navigation (open dialogs included), so nothing under it can be reached
+                    if (outdated) UpdateRequiredScreen(notices) else ForcaNavHost(container, notices)
                     NoticeHost(notices)
                 }
             }
@@ -56,6 +69,8 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (qaNotify(intent)) (application as ForcaApp).container.reminderScheduler.runNow()
+        // onResume follows and runs the check
+        qaMinVersion(intent)?.let { (application as ForcaApp).container.versionGate.qaMinimum = it }
         if (qaCommand(intent) == null) return
         finish()
         startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
@@ -63,6 +78,9 @@ class MainActivity : ComponentActivity() {
 
     private fun qaNotify(intent: Intent?): Boolean =
         parseQaNotify(mapOf(QA_EXTRA_NOTIFY to intent?.getStringExtra(QA_EXTRA_NOTIFY)), BuildConfig.QA_LOGIN_ENABLED)
+
+    private fun qaMinVersion(intent: Intent?): Int? =
+        parseQaMinVersion(mapOf(QA_EXTRA_MIN_VERSION to intent?.getStringExtra(QA_EXTRA_MIN_VERSION)), BuildConfig.QA_LOGIN_ENABLED)
 
     private fun qaCommand(intent: Intent?): QaCommand? = parseQaCommand(
         listOf(QA_EXTRA_EMAIL, QA_EXTRA_PASSWORD, QA_EXTRA_GUEST).associateWith { intent?.getStringExtra(it) },

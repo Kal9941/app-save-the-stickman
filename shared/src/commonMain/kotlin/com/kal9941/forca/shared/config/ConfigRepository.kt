@@ -3,6 +3,7 @@ package com.kal9941.forca.shared.config
 import com.kal9941.forca.shared.core.timed
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
@@ -25,5 +26,10 @@ class ConfigRepository(private val client: SupabaseClient) {
             }
             GameConfig(levels.await(), rules.await(), difficulty.await(), sortedMilestones(milestones.await()))
         }.also { cached = it }
+    }
+
+    /** Never cached: [VersionGate] reads it on every start and return to the app. */
+    suspend fun minVersionCode(): Int = timed("select", "game_rules.min_version_code") {
+        client.from("game_rules").select(Columns.list("min_version_code")).decodeSingle<MinVersion>().code
     }
 }

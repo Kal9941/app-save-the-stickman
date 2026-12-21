@@ -229,6 +229,12 @@
         <item quantity="many">%1$d letras ocultas</item>
         <item quantity="other">%1$d letras ocultas</item>
     </plurals>
+    <string name="update_title">Atualize o app</string>
+    <string name="update_body">Esta versão ficou antiga e não funciona mais. Atualize pela Play Store para continuar jogando.</string>
+    <string name="update_points">Seus pontos continuam guardados.</string>
+    <string name="update_button">Atualizar</string>
+    <string name="update_version">Versão instalada: %1$s</string>
+    <string name="error_store">Não deu pra abrir a Play Store: procure por Salve o Boneco na loja.</string>
     <string name="offline_title">Sem conexão</string>
     <string name="offline_body">A partida precisa de internet para valer pontos. Sua palavra fica guardada e continua de onde parou.</string>
     <string name="offline_retry">Tentar de novo</string>
