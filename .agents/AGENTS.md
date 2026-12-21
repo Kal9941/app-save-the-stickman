@@ -167,8 +167,10 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 ---
 
 ## 6. Project specifics for the skills `[R-SKILL]`
-> The `init-project-context`, `update-context` and `pre-commit` skills (`.agents/skills/`, same as the global ones) are generic and read this section before acting. `request-monitor` (`.claude/skills/`) is local to this repository.
+> The `init-project-context`, `update-context` and `pre-commit` skills (`.agents/skills/`, same as the global ones) are generic and read this section before acting. `request-monitor` (`.agents/skills/request-monitor/`) watches the queues (§6.4).
 > **Anchors the generic skills cite, translated here:** `[R-SYNC]` = §1.5 · `[R-DOC]` = §0.1 · `[R-MULTI]` not applicable (single session).
+
+**ROADMAP map:** backlog table §3 · item details §8 · session rows: none (single session; §4 = open decisions) · queues §6 (`B`), §7 (`Q`) · release plan §2.
 
 ### 6.1 `init-project-context`
 1. **Single session:** no tab label, no `sessions.json`/`locks.json`, no session table.
@@ -240,11 +242,11 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 ### 6.4 `request-monitor` (cold: read by the skill itself)
 | Label | Direction | File (`ROADMAP.md` of…) | Prefixes | Statuses watched |
 |---|---|---|---|---|
-| incoming | db → here | `.agents/ROADMAP.md` §6 | `B` | `open,in-triage` |
-| incoming | suite → here | `.agents/ROADMAP.md` §7 | `Q` | `open,in-triage` |
+| incoming | db → here | `.agents/ROADMAP.md` §6 | `B` | `open,in-triage,acked` |
+| incoming | suite → here | `.agents/ROADMAP.md` §7 | `Q` | `open,in-triage,acked` |
 | results | here → db | `../bd-jogo-forca/.agents/ROADMAP.md` §5 | `F` | `done,refused` |
 | results | here → suite | `../appium-jogo-forca/.agents/ROADMAP.md` §6 | `T` | `passed,passed-partially,failed,blocked` |
-- Specs: `"incoming|.agents/ROADMAP.md|B,Q|open,in-triage" "results|../bd-jogo-forca/.agents/ROADMAP.md|F|done,refused" "results|../appium-jogo-forca/.agents/ROADMAP.md|T|passed,passed-partially,failed,blocked"`.
+- Specs: `"incoming|.agents/ROADMAP.md|B,Q|open,in-triage,acked" "results|../bd-jogo-forca/.agents/ROADMAP.md|F|done,refused" "results|../appium-jogo-forca/.agents/ROADMAP.md|T|passed,passed-partially,failed,blocked"`.
 - Handled on its own: a screen adjustment, a missing/wrong `testTag`, adopting a contract the db already delivered, a revalidation the app can do with its own code. Steps: `in triage` → read the real contract in `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8 (needs the db → open an `F-NNN`, `[R-DBREQ]`, and leave the `Q` `in progress (awaits F-NNN)`) → implement with tests → gates green (`[R-GATES]`) → `[R-VERSION]` → `ROADMAP.md`/`PROJECT_CONTEXT.md` (§10 on a `testTag`, §8 on an RPC) → open the `T-NNN` and publish its APK (`[R-SUITEHANDOFF]`; a `Q` is `done` only with its `T` beside it).
 - A `Q` that asks for something already planned → `refused: already planned in <ID> (ROADMAP.md §2)` (`[R-APPIUMREQ]` (6)); a conflict with `P0-01` → `refused` with the reason.
 - `T` results: `passed` → note "validated by the suite on YYYY-MM-DD" on the originating item; `failed` → the cited `A-NNN` becomes a `Q-NNN` to triage; `blocked` → unblock what belongs to the app (tag, APK). `F` answered `done` → adopt it with the same steps.

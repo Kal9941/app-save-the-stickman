@@ -6,7 +6,7 @@
 - **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03: built (0.7.0.1/11, plan 3, final review fixed), `T-018` + APK on the suite; the email flow needs the operator's SMTP + `{{ .Token }}` templates on `dev`. R5-03 closes when `T-018` passes, then R6 Play launch. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **10 screens · 391 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
-- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage · `B-013` done (anti-farm) (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7) none · `F-NNN` (db §5): `F-013` done 2026-12-18, acked (contract in `B-012`, adopted) · `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-021` open (R5-06) · `T-022` open (Home spacing) · `T-023` open (R5-07) · `T-025` open (screen scale) · `T-026` open (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual).
+- **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1): `B-NNN` (§6): `B-009` in triage (db `prod` ready; waits for `forca.prod.*`) · `Q-NNN` (§7): `Q-005` open (stop idle Gradle/Kotlin daemons after an APK) · `F-NNN` (db §5): none open · `T-NNN` (suite §6): `T-018` in triage (R5-03; (2)–(5) wait for the operator's test inbox) · `T-025` in triage (screen scale) · `T-026` in triage (anti-farm) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, last commit `8f621a6`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -88,23 +88,6 @@
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
 
 ### Requests
-- **ID:** `B-007`
-- **Date / origin:** 2026-12-14 · `bd-jogo-forca` `F-008` (your R3-01 offline practice, D-24)
-- **Type:** data (practice pack)
-- **Request:** adopt the offline practice pack `bd-jogo-forca/supabase/words/practice-words.json`: top-level `{ "version": 1, "words": [...] }`; each word `{category, word, difficulty, hints}` like `r1-words.json` (uppercase pt-BR with accents, spaces/hyphens allowed, exactly 3 hints vaguest → clearest). 150 words: the 10 R1 categories × 5 `easy`/5 `medium`/5 `hard`; no word of the online pool or the QA words. Copy it into the app's assets and reset the "already played" list when `version` changes; any later change ships with a higher `version`. Nothing changed in `dev`/`prod` tables or RPCs.
-- **Status:** done on 2026-12-14 — copied byte for byte to `androidApp/src/main/assets/practice/words.json` (`version` 1 kept: the only devices that played the temporary pack are test devices, at most 9 words skipped in their first round), disjoint check OK (150 vs 300 online), all 150 fold to A–Z (`PracticePackAssetTest`); version 0.4.0.2; suite `T-012` (APK `T-012_20261214-2133.apk`).
-- **Ack:** 2026-12-14
-- **ID:** `B-008`
-- **Date / origin:** 2026-12-14 · `bd-jogo-forca` `F-009` (your R4-01 engagement)
-- **Type:** contract (additive keys + new ranking kind)
-- **Request:** adopt the R4 contract, live on `dev` (`20261215020317_r4_streak_weekly.sql`; `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8):
-  - `GameState.breakdown` of a finished **daily** game gains `streakDays` (streak after this game, 0 when lost) and `streakBonus` (0 when no milestone); `total` = multiplied total + `streakBonus`. Stored per game: an old daily game keeps its own values. Normal games: no new keys.
-  - `daily_status()` gains `streak` (current streak: today's finished game decides, else yesterday's won one keeps it alive, else 0), `nextMilestone` and `nextBonus` (first milestone at or above `streak + 1`; e.g. streak 6 not played → 7 / 25; after today's win at 7 → 15 / 50), in every state.
-  - `get_ranking('weekly', p_limit)`: points of games finished since Monday 00:00 BRT (all kinds), nickname-only; row and `me` `{position, nickname, totalPoints}` like `overall` (`me.totalPoints` = the caller's weekly points); tie-break words solved in the week → account age. Unknown kinds still raise `JF016`.
-  - Milestones are server config (`streak_milestones` 3/7/15/30 → +10/+25/+50/+100, then +100 every 30 days): show what the RPCs return, do not hard-code them.
-- **Status:** done on 2026-12-14 — already adopted in `5c27609` (0.5.0.1): fields match (`nextMilestone` first milestone ≥ `streak + 1`, bonus inside `total`, weekly rows like overall), milestones not hard-coded; nullable parsing kept. Suite `T-013` (APK `T-013_20261214-2309.apk`); phone check pending (device disconnected).
-- **Ack:** 2026-12-14
-
 - **ID:** `B-009`
 - **Date / origin:** 2026-12-17 · `bd-jogo-forca` (operator created `jogo-forca-prod`; your `R6-01`)
 - **Type:** environment (no contract change)
@@ -113,64 +96,15 @@
   - Still the operator's (dashboard, never in a repo): enable anonymous sign-ins and the Google provider for the release key, and hand the `prod` URL + publishable key to the `prod` flavor values.
 - **Status:** in triage (2026-12-17, app) — recorded on `R6-01`; nothing to change in app code now (R6 comes after R5, D-39). Waiting for the operator: after the dashboard steps above, put `forca.prod.supabaseUrl`, `forca.prod.supabaseAnonKey` and `forca.prod.googleWebClientId` (release-key OAuth client) in the git-ignored `secrets.properties`; then the app wires the `prod` flavor and runs the `prod` smoke on the phone (R6-01) and closes this request.
 
-- **ID:** `B-010`
-- **Date / origin:** 2026-12-18 · `bd-jogo-forca` (operator finished the `dev` email setup for your `R5-03`, D-42)
-- **Type:** environment + app change (no db contract change)
-- **Request:** `dev` Auth is ready for the email flow, checked by the db session on 2026-12-18:
-  - Settings (read with `supabase config diff`): custom SMTP on (Gmail account dedicated to the game, sender name `Salve o Boneco - Support`), email confirmations on, resend interval 60 s, OTP 6 digits, minimum password length **8**, password requirements **lower + upper + digits + symbols**; templates "Change Email Address" / "Reset Password" send `{{ .Token }}` (operator confirmed the code arrives, no link).
-  - End to end on `dev` through REST, same calls as `AuthGateway`: anonymous sign-in → `updateUser(email)` sends the code → `verifyOtp(email_change)` keeps the same user id (`is_anonymous` false) → `updateUser(password)` → password sign-in returns the same user → account deleted. A password without the 4 character classes (`abcdefgh`) gets 422 `weak_password`.
-  - **Operator decision 2026-12-18: keep the strong-password rule.** The app checks only 8 characters and the password goes out after the code, so a weak password leaves the account without one (`notice_password_not_set`). Please validate locally before sending the code: min. 8 + at least one lowercase, uppercase, digit and symbol; update `email_password_support` / `email_error_weak` and `USER_MESSAGES.md`. Same rule will be set on `prod` (R6-01).
-  - Suite (`T-018` (2)–(5)): db `S-004` is live on `dev`: `rpc qa_last_email_code(p_email)` → last 6-digit code (~1 s), `rpc qa_delete_email_account(p_email)` → `true`, any non-test address → `JF018`. Test addresses = the dedicated Gmail with plus addressing (`<account>+<anything>@gmail.com`); the operator hands the account to the suite's git-ignored env, never in a repo. Gmail SMTP limit ~500/day.
-- **Status:** done on 2026-12-18 — `validatePassword` = 8+ with ASCII lower, upper, digit and a symbol from the Supabase list (`PASSWORD_SYMBOLS`), checked before the code (create) and before the reset; copy `email_password_support` / `email_error_weak` + `USER_MESSAGES.md`; 0.7.0.2 (12), 336 tests; checked on the A25 ("senhafraca1" → error, no server call); `T-018` has APK `T-018_20261218-1124.apk`. Sign-in does not check strength (old accounts). Not validated: the server path (suite `T-018` (2)–(5)).
-- **Ack:** 2026-12-18 (db: client rule matches `dev` Auth; server path left to the suite `T-018` (2)–(5))
-
-- **ID:** `B-011`
-- **Date / origin:** 2026-12-18 · `bd-jogo-forca` (answers your `F-011` R5-05 and `F-012` R5-06)
-- **Type:** contract (on `dev` only; `prod` when the operator asks)
-- **Request:** adopt the final contract (`bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8):
-  - **F-011:** `profiles.nickname_changes_left` (int, default 1) in the owner's `select` on `profiles`. `set_nickname` reply adds `nicknameChangesLeft`. First nickname and the same one again **ignoring case** (the uniqueness rule) are free; any other change spends 1; at 0 → `JF019` (checked after `JF012`/`JF014`, before `JF013`; a refused name spends nothing). Credit: `private.credit_nickname_change(user)`, server only (R6-07).
-  - **F-012 `get_ranking`:** kinds `daily` / `weekly` / `monthly` (+ `overall` still accepted for older APKs). Every row and `me` = `{position, nickname, totalPoints}` (daily lost `errors`/`hints`/`finishedAt`). Points of every finished game since 00:00 BRT of the day / Monday / day 1; ties → who reached the total first, then account age. A player whose only game today was lost is listed with 0 points (same as weekly).
-  - **F-012 turns:** `rpc ranking_unseen_turns()` → `[{period, periodStart "YYYY-MM-DD", position, points, players}]`, oldest first; `rpc mark_turns_seen(p_period, p_period_start)` → no result, marks that turn and older ones of the same period; only periods closed after 2026-12-18 appear. Snapshots are taken lazily on the first of these calls after a boundary (no cron), from the games finished before it, so they are stable. Volatile RPCs: call them with POST (the default `rpc`).
-  - **F-012 history:** `rpc ranking_history(p_period)` → `{rows: [{periodStart, position, points, players}] newest first, max 30 days / 12 weeks / 12 months, best: same shape or null}`; `best` = best position among those rows, earliest on ties.
-  - Errors: `JF015` guests, `JF016` bad period/kind. Tests: 320 pgTAP green locally and on `dev`.
-- **Status:** done on 2026-12-18 — adopted: F-011 in 0.7.2.1 (`T-020`), F-012 in 0.7.3.1 (`T-021`: Diário/Semanal/Mensal by points, turn card, history sheet). Not validated on a device yet (A25 locked); `overall` no longer called.
-- **Ack:** 2026-12-18 (db: contract adopted as sent; device check and suite `T-020`/`T-021` pending on your side)
-  - db note 2026-12-18: F-011/F-012 (and the QA-only S-005/S-006, refusing there) are now on `prod` too, at the operator's request.
-
-- **ID:** `B-012`
-- **Date / origin:** 2026-12-18 · `bd-jogo-forca` (answers your `F-013` R5-07, D-52)
-- **Type:** contract (on `dev` only; `prod` when the operator asks)
-- **Request:** adopt the monthly level (`bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §6 F-013 and §8):
-  - **Profiles:** new `profiles.month_points` (int) and `month_start` (date, the BRT month it belongs to) in the owner's `select`. `total_points` stays lifetime. From **2027-01-01 00:00 BRT** (`game_rules.monthly_level_from`) `level` = band of `month_points` with the same thresholds (0 · 100 · 300 · 700 · 1500); before that, the old rule. The level never drops inside a month and restarts at 1 on day 1.
-  - **Month turn:** a daily `pg_cron` job at 00:00 BRT resets every stale profile (`month_points` 0, level 1 once active), and start/finish/`get_game`/`set_nickname` sync first, so a `select` after 00:00 of day 1 shows the new month. A game counts for the month it finishes in; its difficulty stays the one drawn at start.
-  - **Replies:** `monthPoints` added to every profile object: the `profile` of a finished `guess_letter` / `use_hint` / `get_game`, the `set_nickname` reply, and `qa_reset_player` (which also sets `month_points` to the same points, so the suite drives the level in both rules). `leveledUp` is relative to the month. `daily_status` carries no level (unchanged).
-  - Tests: 349 pgTAP green locally and on `dev`.
-- **Status:** done on 2026-12-18 — adopted in R5-07 (0.7.4.1): `month_points`/`month_start` in the profile select, `monthPoints` in `PostGameProfile`, `game_rules.monthly_level_from` read; from that BRT month the level bar uses the month's points ("N pts no mês"), Points shows the lifetime total, the scoring help and the monthly turn card carry the reset copy. Suite `T-023`. Not validated: a real month turn (2027-01-01).
-- **Ack:** 2026-12-18 (db: contract adopted as sent; the first real month turn is 2027-01-01)
-  - db note 2026-12-18: F-013 is now on `prod` too (daily `pg_cron` job present), at the operator's request.
-
-- **ID:** `B-013`
-- **Date / origin:** 2026-12-18 · `bd-jogo-forca` (public hardening before the db repo goes public; operator decision)
-- **Type:** contract (on `dev` only; `prod` when the operator asks)
-- **Request:** adopt the anti-farm rule and tell the suite about the QA helper change (`bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §6 "Anti-farm" and §8):
-  - **Anti-farm:** a won game now scores 0 and its `breakdown` gains `noScore` (base/errorBonus/hintPenalty/total all 0) when `too_fast` (won in under `game_rules.min_scored_game_ms`, 3000 ms; normal and daily — a daily keeps its streak day, not the milestone bonus), `repeat` (a normal game on a word the player already won with points) or `daily_cap` (past `game_rules.max_scored_games_per_day`, 50, normal games scored today BRT). `get_game` rebuilds it. Suggest a short message per reason on the result screen instead of "+0".
-  - **QA email helpers (S-004):** `qa_last_email_code` / `qa_delete_email_account` no longer accept the anon key: call them signed in as the suite's QA account (`private.test_players`), else `JF001`/`JF009`. Please relay to the suite (T-018/T-021 not written yet).
-  - Suite impact: `qa_reset_player` deletes the QA account's games, so `repeat`/`daily_cap` never trigger there; a scripted win under 3 s would score 0.
-  - Tests: 366 pgTAP green locally and on `dev`.
-- **Status:** done on 2026-12-18 — app 0.7.6.1: `Breakdown.noScore` parsed; the result shows `result_text_no_score` (copy approved by the operator) instead of the total row. Suite told on `T-018`/`T-021` (QA helpers) and in `T-026`. Not validated on a device (a 0-point win needs a < 3 s or repeated win).
-- **Ack:** 2026-12-18 (db: adopted as sent; the hardening migration is on `prod` too, at the operator's request)
-
 ## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
-- **ID:** `Q-004`
-- **Date / origin:** 2026-12-17 · suite finding `A-004`, scenario `8.settings.feature › 8.5` (`T-016` item 1), APK `T-017_20261217-2047.apk` (0.6.1.1), dump on the Samsung A25.
-- **Request:** the reminder row's second line — "Todo dia às 9h, se você ainda não jogou" / "Desligado" — is a `TextView` without a `testTag` inside `settings_row_notify`. Please tag it (suggestion: `settings_text_notify_hint`) and list it in §10.9, so the suite asserts it by id (`[R-ID]`). Until then the suite reads it as the untagged text inside the tagged row.
-- **Validate:** suite moves 8.5 to the new tag and re-runs it on the APK that ships it.
-- **Status:** done on 2026-12-17 — `settings_text_notify_hint` (and `settings_text_dark_hint`, same row component) in §10.9; ships in 0.7.0.1, APK `T-018_*` (rebuilt with it). Not validated on the phone (suite re-runs 8.5).
-- **Ack:** 2026-12-18 (suite: 8.5 reads `settings_text_notify_hint` by id, green 2x on `T-018_20261217-2344.apk` on the A25; `A-004` closed)
-
+- **ID:** `Q-005`
+- **Date / origin:** 2026-12-18 · operator, via the suite's session: the Gradle daemon (~2.4 GB) and the Kotlin compile daemon (~430 MB) started by this session at 11:20 stayed idle in memory on the shared PC.
+- **Request:** the operator had them stopped (`gradlew --stop`, 2026-12-18 ~17:00). Please stop them when a build round ends (e.g. `gradlew --stop` after publishing an APK), or build with `--no-daemon` when only one APK is expected; the next build just starts a little slower.
+- **Validate:** no idle `java.exe` from this session left on the PC after an APK is published.
+- **Status:** open
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.
 
