@@ -6,6 +6,7 @@
 - `prod` Supabase (`jogo-forca-prod`): migrations of 2026-12-17, anonymous + Google + email providers, SMTP and code templates (`B-009`, db `PROJECT_CONTEXT.md`).
 - `secrets.properties`: `forca.prod.supabaseUrl`, `forca.prod.supabaseAnonKey`, `forca.prod.googleWebClientId` filled.
 - Firebase: `com.kal9941.forca` registered in `google-services.json` (Crashlytics for prod).
+- 2026-12-21/22: A1 (account), A3 (app created), A4–A6 (upload key and `forca.release.*`), A9 (Pages); first AAB uploaded to Internal testing (B1 in progress).
 
 ## A — before the code
 1. **Play Console account (personal, D-47).** play.google.com/console/signup with the Google account that will own the app → "Yourself" → developer name shown on the store (e.g. "Salve o Boneco") → contact email = the game's Gmail (D-49) → pay the one-time US$ 25 → identity verification (document photo) → phone verification → install the Play Console app on an Android phone and verify the device when asked. Approval can take a few days.

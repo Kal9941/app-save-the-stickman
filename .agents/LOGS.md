@@ -6,6 +6,8 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-22 · R6-02 first signed AAB (`d833f08`) · upload key created by the operator outside the repo; 0.9.1.2 (code 27) signed, certificate checked against the key, mapping sent to Crashlytics; accepted by the Play Console (Internal testing) with two non-blocking warnings. Not installed on a phone yet.
+- 2026-12-22 · R6-04 store images (`32438c3`) · icon, feature graphic and 4 screenshots in `docs/store/`, artboards 55–60 of the design canvas; ranking screenshot redrawn with invented nicknames. Upload in the Play Console is the operator's.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
 - 2026-12-21 · `Q-007` (suite `A-006`) · done, acked 2026-12-21: a late 401 dropped the session that replaced it; ignored since 0.9.1.1 (`1fdd017`). Suite `T-032` passed: 8.9 and 6.1 3/3, 2.8 green, no `session invalidated`; no `stale_rejection` line reported.
 - 2026-12-21 · Play Console (R6, operator) · app "Salve o Boneco" created; the game's Gmail restored by Google and written in the policy and deletion pages, approved by the operator and published on GitHub Pages (`Kal9941/salve-o-boneco`, both 200).

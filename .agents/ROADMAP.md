@@ -1,10 +1,10 @@
 # ROADMAP.md — Status, Release Plan, Backlog and Queues · app-jogo-forca
 
-> **Updated:** 2026-12-21 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-22 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
 - **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), reduced build passed on the suite (`T-035` 12/12, `T-036` Google sign-in 3/3); left: the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` policy and deletion pages live; left: policy link in the app, Data safety, content rating. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** first signed AAB (0.9.1.2, code 27) uploaded by the operator to Internal testing; waiting for the operator to publish it, add testers, install from the Play Store and say on which phone. Then `R6-01`: read the Play signing SHA-1 from the installed app and give the operator the Google Cloud values. `R6-04` images ready. `R6-03` policy and deletion pages live; left: policy link in the app, Data safety, content rating. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
@@ -24,7 +24,7 @@
 | R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, daily and weekly turn card passed in `T-034`; left: monthly card, from 2027-01-01 | §8 |
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
-| R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
+| R6-02 | Release build and signing | Signed AAB 0.9.1.2 (27) uploaded to Internal testing; left: install from Play, key backup | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
@@ -201,7 +201,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Last release (D-33); starts in parallel with R5 (D-55, 2026-12-20; Play Console account approved). Db side done: `prod` created (sa-east-1) with migrations, word seed, anonymous sign-ins and `enable_manual_linking` (`B-009`, 2026-12-17).
 - The same `F-NNN` carries D-38 (additive-only `prod` contract) so the db records it as its own rule for `prod` migrations.
 - Google OAuth client for the **Play app signing** certificate SHA-1 (not only the upload key); `forca.prod.*` values in git-ignored properties (operator); smoke run of the `prod` flavor on the phone.
-- 2026-12-21: `prod` smoke green as a guest (`prodDebug` 0.9.0.1 on the POCO; `B-009` in `LOGS.md`). **Left:** Google sign-in on `prod`: client for the signing key in use, then the Play app signing SHA-1.
+- 2026-12-21: `prod` smoke green as a guest (`prodDebug` 0.9.0.1 on the POCO; `B-009` in `LOGS.md`). **Left:** Google sign-in on `prod`: Android OAuth client for `com.kal9941.forca` with the Play app signing SHA-1.
+- 2026-12-22: the OAuth clients live in a Google Cloud project **different** from the Firebase one (`salve-o-boneco`): a SHA-1 added in Firebase (or by its MCP) does nothing for the sign-in. The client is created by hand in the Google Cloud console; the SHA-1 can be read from the Play-installed APK (`adb pull` + `apksigner verify --print-certs`).
 
 #### R6-02 Release build and signing
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
@@ -209,7 +210,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-21: app side built in 0.9.1.2 (code 27): R8 + resource shrinking (`androidApp/proguard-rules.pro`: only class names kept, libraries bring their rules), `signingConfigs.release` from `forca.release.*` (unsigned without it). `devRelease` signed with the debug key on the POCO: full game with hint, Points, scoring help, Ranking, Settings, 9:00 reminder, no crash; 23.6 MB → 4.1 MB. `bundleProdRelease` signed with a throwaway key (deleted). Not checked on the reduced build: Google sign-in, offline practice, account deletion.
 - 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build). `T-035` passed on the reduced build (`devRelease`): 7.3–7.7, 8.7–8.10 and the smoke, 12/12 once each; 5.x not run on it; Google sign-in on it passed in `T-036` on the POCO (4.9, 4.11, 8.3 once each, session kept after a restart).
 - 2026-12-22: upload key created by the operator (outside the repo, `forca.release.*` filled); first signed AAB built: 0.9.1.2 (code 27), 9 MB, signature verified, mapping sent to Crashlytics. Copy in `docs/apk/` (git-ignored).
-- **Left:** backup of the key (operator); upload to Internal testing (`docs/R6_OPERATOR_SETUP.md` B1), then the Play app signing SHA-1 in Google Cloud (B2).
+- 2026-12-22: the Play Console accepted the AAB with two non-blocking warnings: no testers yet, and no native debug symbols (native code should come from libraries, not checked; including the symbols in a later build is optional).
+- **Left:** backup of the key (operator); publish to Internal testing and add testers (`docs/R6_OPERATOR_SETUP.md` B1); install from the Play Store (the `prod` release was not run on a phone yet).
 
 #### R6-03 Play policy compliance
 - In-app account deletion (Settings) plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`). D-50: deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest.
