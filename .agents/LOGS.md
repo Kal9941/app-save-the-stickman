@@ -8,6 +8,8 @@
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
 - 2026-12-21 · `Q-007` (suite `A-006`) · done, acked 2026-12-21: a late 401 dropped the session that replaced it; ignored since 0.9.1.1 (`1fdd017`). Suite `T-032` passed: 8.9 and 6.1 3/3, 2.8 green, no `session invalidated`; no `stale_rejection` line reported.
+- 2026-12-21 · `T-033` (R6-02, 0.9.1.2) · passed, acked 2026-12-21: light smoke 1.1, 2.1, 8.1 once each on the A25 over USB, `devDebug` APK; the minified release build was not tested by the suite.
+- 2026-12-21 · `T-025` (screen scale, D-54) · passed, acked 2026-12-21: full regression closed on the A25 and POCO; last item 7.3 green 2x on the A25 over USB with `T-033_20261221-2003.apk`.
 - 2026-12-21 · `T-026` (anti-farm), `T-031` (account deletion), `T-032` (late 401) passed on `T-032_20261221-1912.apk`, acked 2026-12-21.
 - 2026-12-21 · `T-028` (Crashlytics), `T-029` (email hidden), `T-030` (minimum version) passed on `T-031_20261221-1808.apk`, acked 2026-12-21.
 - 2026-12-21 · `B-009` (db, `prod` environment) · done, acked 2026-12-21: `prodDebug` 0.9.0.1 smoke green on the POCO as a guest (sign-in, config, full game with resume and hint, account deletion); Google sign-in on `prod` not validated (`R6-01`).
@@ -61,6 +63,7 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, what it covers) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-21 · P0-03 Design spec + implementation plan · closed as a record: 6 specs (R1–R5) and 13 plans in `docs/superpowers/`; R6 follows `docs/R6_OPERATOR_SETUP.md` and the item bodies in `ROADMAP.md` §8.
 - 2026-12-21 · R6-06 Minimum app version (D-37, D-48, D-57, db `F-014`, `e4a67d0`, 0.8.0.1) · blocking "Atualize o app" screen when the installed `versionCode` is below the server minimum, checked on start and on every return; opens normally when it cannot be read. Suite `T-030` passed (1.2, 1.3).
 - 2026-12-18 · App block (`ec92f7a`, `80fb499`, `6a01983`; 0.7.3.2 → 0.7.6.1, 391 tests) · Home spacing and no-scroll layout, centred keyboard row, portrait lock (D-53), screen-fitted UI scale (D-54, audited on simulated screens), monthly level built (D-52, waits for `T-023`), anti-farm copy (`B-013`); R6 setup guide `docs/R6_OPERATOR_SETUP.md`, D-47..D-51; remote renamed to `Kal9941/app-save-the-stickman`.
 - 2026-12-18 · R5-05 Nickname limit (D-44, db `F-011`, `5e557b9`, 0.7.2.1) · one free change for everyone, free-change note, paid dialog with "Ver na loja" (notice until R6-07), `JF019` → paid dialog; no price in the app. Suite `T-020` passed (APK `T-021_20261218-1355.apk`, 4.15–4.17).

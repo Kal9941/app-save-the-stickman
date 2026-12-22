@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Master Architecture and Domain Context · app-jogo-forca
 
-> **Updated:** 2026-12-17 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-21 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -17,7 +17,7 @@
 ---
 
 ## 1. Overview and Canonical Count
-Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §5 `P0-01` D-08). Phase: R1–R4 closed (R1 2026-12-13, R2 2026-12-14, R3 and R4 2026-12-15); next is R5 improvements (D-39), then R6, the Play Store launch (last release, D-33). Releases: `ROADMAP.md` §2.
+Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §8 `P0-01` D-08). Phase: R1–R4 closed (R1 2026-12-13, R2 2026-12-14, R3 and R4 2026-12-15); now R6, the Play Store launch (last release, D-33), in parallel with the end of R5 improvements (D-39, D-55). Releases: `ROADMAP.md` §2.
 
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
@@ -66,7 +66,7 @@ app-jogo-forca/
 
 ## 6. Business and Domain Rules
 ### Game
-- Decision record with every rule: `ROADMAP.md` §5 `P0-01` (D-07 errors, D-13 keyboard/accents, D-14 category, D-15 hints, D-16 score, D-17 levels, D-18 resume, D-20 daily word, D-22 rankings, D-23 nickname). Rules move here, with measured contracts, as each item is implemented.
+- Decision record with every rule: `ROADMAP.md` §8 `P0-01` (D-07 errors, D-13 keyboard/accents, D-14 category, D-15 hints, D-16 score, D-17 levels, D-18 resume, D-20 daily word, D-22 rankings, D-23 nickname). Rules move here, with measured contracts, as each item is implemented.
 
 ## 7. Permissions and Access
 - (no records yet)

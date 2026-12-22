@@ -4,12 +4,12 @@
 
 ## 1. Status
 - **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), smoke in `T-033`; left: the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` left: policy and deletion pages, on hold (D-49). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), `T-033` smoke passed (`devDebug`; the reduced build was only checked by the app session); left: the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` left: policy and deletion pages, on hold (D-49). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-033` in triage (release build, 0.9.1.2; light smoke) · `T-026`, `T-028`…`T-032` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `T-NNN` (suite §6): `T-034` open (daily and weekly turn card, R5-06) · `T-033` passed, acked 2026-12-21 (0.9.1.2 light smoke) · `T-026`, `T-028`…`T-032` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` passed, acked 2026-12-21 (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -20,9 +20,8 @@
 | ID | Item | Summary | Detail |
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
-| P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
 | R5-03 | Email + password | Built, **hidden since 0.7.7.3** (D-56: Auth SMTP gone); returns with an own-domain sender | §8 |
-| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, left: (3) turn card, not re-run yet | §8 |
+| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, left: (3) turn card → `T-034`; monthly card from 2027-01-01 | §8 |
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
@@ -53,7 +52,7 @@
 ### P0 — Pre-code
 - [x] Requirements (`P0-01`)
 - [x] Visual mockups approved (`P0-02`)
-- [ ] Design spec + implementation plan (`P0-03`)
+- [x] Design spec + implementation plan (`P0-03`) — closed 2026-12-21; see `LOGS.md` §2
 
 ### R1 — Core (dev only, D-33)
 - [x] Project bootstrap (`R1-01`) — validated on the phone 2026-12-12
@@ -181,12 +180,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Screens: home (guest), game (keyboard, category, hints, hangman 5 states, win/lose), level-up, profile/points; R2: login, nickname, word of the day, rankings.
 - Visual identity: palette, typography, hangman style; light and dark. Approved mockups fix the `[R-UISTD]` values and feed the `[R-SELECTOR]` tag names.
 
-#### P0-03 Design spec + implementation plan
-- Spec in `docs/superpowers/specs/`, then plan per release; approved before R1-01.
-- 2026-12-11: R1 spec written (`2026-12-11-r1-app-design.md`): approach A thin client over game RPCs (operator approved the summary), no give-up in R1 (operator); `F-001` opened in the db with the RPC contract the app needs.
-- 2026-12-11: spec approved; R1 split into 3 plans — plan 1 written (`docs/superpowers/plans/2026-12-11-r1-plan-1-bootstrap-home.md`: bootstrap, guest session, Home, Points, Offline); plan 2 game (after `F-001`), plan 3 results polish + Appium contract + AAB.
-- 2026-12-13: R2 spec approved (`2026-12-13-r2-accounts-rankings-design.md`): approach A (native Google picker + link by ID token), daily game independent of the normal game, no rank without a nickname; 3 plans (QA login + accounts · nickname + rankings · word of the day); `F-004`..`F-007` opened in the db.
-
 #### R5-03 Email + password
 - **D-56 (2026-12-20):** hidden behind `BuildConfig.EMAIL_LOGIN_ENABLED` = false (0.7.7.3): Settings and the login dialog show Google only; `EmailScreen`, `EmailAccount` and their tests stay. To bring it back: an own-domain SMTP sender on `dev`/`prod`, the flag on, `T-018` re-run.
 - D-42, spec part 3. Needs the operator's SMTP + `{{ .Token }}` templates on `dev` first. Email route with Criar conta · Entrar tabs, code step, "Esqueci a senha"; Settings shows "Conta com email". Mockups first.
@@ -215,6 +208,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
 - App: `signingConfigs.release` from git-ignored properties (path, passwords, alias; never committed, `[R-IGNORE]`); release build type with R8 + keep rules for supabase-kt/serialization/Ktor, checked by a full game on the phone; `versionCode` bumped on every upload; `bundleProdRelease` AAB (was `R1-08`).
 - 2026-12-21: app side built in 0.9.1.2 (code 27): R8 + resource shrinking (`androidApp/proguard-rules.pro`: only class names kept, libraries bring their rules), `signingConfigs.release` from `forca.release.*` (unsigned without it). `devRelease` signed with the debug key on the POCO: full game with hint, Points, scoring help, Ranking, Settings, 9:00 reminder, no crash; 23.6 MB → 4.1 MB. `bundleProdRelease` signed with a throwaway key (deleted). Not checked on the reduced build: Google sign-in, offline practice, account deletion.
+- 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build).
 - **Left:** operator's upload keystore + `forca.release.*` (`docs/R6_OPERATOR_SETUP.md` A4–A6), then the first real AAB. A release build uploads its mapping to Crashlytics; for a local test add `-x :androidApp:uploadCrashlyticsMappingFile<Variant>`.
 
 #### R6-03 Play policy compliance
