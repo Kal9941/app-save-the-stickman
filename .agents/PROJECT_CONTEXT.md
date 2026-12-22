@@ -44,7 +44,7 @@ app-jogo-forca/
 ├── shared/       (R1) KMP: models, Supabase repositories, game logic, tests
 ├── androidApp/   (R1) Compose UI, navigation, theme, ui/components
 ├── scripts/      (R1) publish-apk.sh, listen-phone.sh
-└── docs/         (R1) USER_MESSAGES.md, superpowers/specs
+└── docs/         (R1) USER_MESSAGES.md, superpowers/specs, store/ (Play Store images)
 ```
 
 ---

@@ -222,6 +222,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 
 #### R6-04 Store listing
 - App created in the Play Console by the operator 2026-12-21 with the title "Salve o Boneco" (without "– Jogo da Forca", optional in D-32; editable in the listing). Short and full description in pt-BR only (Brazil only, D-51; the en-US listing was dropped); 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
+- 2026-12-22: images ready in `docs/store/` (icon 512×512, feature graphic 1024×500, 4 phone screenshots 1080×1920; RGB PNG, no alpha), drawn on the design canvas page "R6 · loja" (artboards 55–60). Screenshots 1–3 are real screens of 0.9.1.2 (`dev`, guest); 4 (ranking) is redrawn from the app's measures with invented nicknames, because the real list shows players. Still open: upload in the Play Console (operator).
 
 #### R6-05 Release tracks
 - Internal testing (operator + agent devices) → closed testing → production. A new personal developer account (D-47) must run a closed test with 12+ testers for 14 days before production access (Play rule on 2026-12-18; re-check in the Play Console when starting): friends and family, invitation written by the agent.
