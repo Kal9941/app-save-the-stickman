@@ -9,7 +9,7 @@
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-034` open (daily and weekly turn card, R5-06) · `T-033` passed, acked 2026-12-21 (0.9.1.2 light smoke) · `T-026`, `T-028`…`T-032` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` passed, acked 2026-12-21 (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `T-NNN` (suite §6): `T-035` open (reduced build: offline, deletion, smoke; R6-02) · `T-034` in triage (daily and weekly turn card, R5-06; waits for the suite's `S-008`) · `T-033` passed, acked 2026-12-21 (0.9.1.2 light smoke) · `T-026`, `T-028`…`T-032` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` passed, acked 2026-12-21 (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -208,7 +208,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
 - App: `signingConfigs.release` from git-ignored properties (path, passwords, alias; never committed, `[R-IGNORE]`); release build type with R8 + keep rules for supabase-kt/serialization/Ktor, checked by a full game on the phone; `versionCode` bumped on every upload; `bundleProdRelease` AAB (was `R1-08`).
 - 2026-12-21: app side built in 0.9.1.2 (code 27): R8 + resource shrinking (`androidApp/proguard-rules.pro`: only class names kept, libraries bring their rules), `signingConfigs.release` from `forca.release.*` (unsigned without it). `devRelease` signed with the debug key on the POCO: full game with hint, Points, scoring help, Ranking, Settings, 9:00 reminder, no crash; 23.6 MB → 4.1 MB. `bundleProdRelease` signed with a throwaway key (deleted). Not checked on the reduced build: Google sign-in, offline practice, account deletion.
-- 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build).
+- 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build). `T-035` asks for 7.3–7.7, 8.7–8.10 and the smoke on the reduced build; Google sign-in on it stays manual.
 - **Left:** operator's upload keystore + `forca.release.*` (`docs/R6_OPERATOR_SETUP.md` A4–A6), then the first real AAB. A release build uploads its mapping to Crashlytics; for a local test add `-x :androidApp:uploadCrashlyticsMappingFile<Variant>`.
 
 #### R6-03 Play policy compliance

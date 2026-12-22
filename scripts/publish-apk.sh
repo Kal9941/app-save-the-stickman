@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Publishes the devDebug test APK for one or more T-NNN requests into the Appium suite's docs/apk/ ([R-APK]).
+# Publishes the test APK (devDebug; devRelease with --release) for one or more T-NNN requests into the Appium suite's docs/apk/ ([R-APK]).
 # The APK is immutable (T-NNN_YYYYMMDD-HHmm.apk) and traced in docs/apk/MANIFEST.md there. Never calls adb.
-# Usage: scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM ...]
+# --release: the build reduced by R8, signed with the debug key so it installs over devDebug. The suite takes the
+# newest APK by default: publish a devDebug one right after it.
+# Usage: scripts/publish-apk.sh [--allow-dirty] [--release] T-NNN [T-MMM ...]
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 suite="${SUITE_DIR:-$root/../appium-jogo-forca}"
@@ -11,15 +13,17 @@ manifest="$dest/MANIFEST.md"
 fail() { echo "publish-apk: $*" >&2; exit 1; }
 
 allow_dirty=0
+release=0
 ids=()
 for a in "$@"; do
   case "$a" in
     --allow-dirty) allow_dirty=1 ;;
+    --release) release=1 ;;
     T-[0-9][0-9][0-9]) ids+=("$a") ;;
-    *) fail "invalid argument '$a' (usage: scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM ...])" ;;
+    *) fail "invalid argument '$a' (usage: scripts/publish-apk.sh [--allow-dirty] [--release] T-NNN [T-MMM ...])" ;;
   esac
 done
-[ "${#ids[@]}" -gt 0 ] || fail "usage: scripts/publish-apk.sh [--allow-dirty] T-NNN [T-MMM ...]"
+[ "${#ids[@]}" -gt 0 ] || fail "usage: scripts/publish-apk.sh [--allow-dirty] [--release] T-NNN [T-MMM ...]"
 [ -f "$queue" ] || fail "suite queue not found: $queue"
 
 mapfile -t ids < <(printf '%s\n' "${ids[@]}" | sort -u)
@@ -47,8 +51,20 @@ name="${label}_${stamp}.apk"
 target="$dest/$name"
 [ ! -e "$target" ] || fail "$name already exists (APKs are immutable; wait a minute or use another request)"
 
-./gradlew.bat :androidApp:assembleDevDebug -q >&2
-apk="$root/androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk"
+if [ "$release" -eq 1 ]; then
+  flavor="devRelease"
+  apk="$root/androidApp/build/outputs/apk/dev/release/androidApp-dev-release.apk"
+  keystore="$HOME/.android/debug.keystore"
+  [ -f "$keystore" ] || fail "debug keystore not found: $keystore"
+  # Public credentials of the Android debug key; -P wins over the upload key of secrets.properties.
+  ./gradlew.bat :androidApp:assembleDevRelease -x :androidApp:uploadCrashlyticsMappingFileDevRelease -q \
+    "-Pforca.release.storeFile=$(cygpath -m "$keystore")" -Pforca.release.storePassword=android \
+    -Pforca.release.keyAlias=androiddebugkey -Pforca.release.keyPassword=android >&2
+else
+  flavor="devDebug"
+  apk="$root/androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk"
+  ./gradlew.bat :androidApp:assembleDevDebug -q >&2
+fi
 [ -f "$apk" ] || fail "build output not found: $apk"
 
 # Everything the manifest needs is computed before the APK gets its final name, so a failure
@@ -74,7 +90,7 @@ cp "$apk" "$part"
 [ -f "$manifest" ] || printf '# Test APK manifest\n\n> Written by app-jogo-forca scripts/publish-apk.sh; one block per APK, newest last.\n' > "$manifest"
 {
   printf '\n## %s\n' "$name"
-  printf -- '- Commit: %s · Built: %s · Flavor: devDebug · versionName %s · versionCode %s\n' "$commit" "$(date '+%Y-%m-%d %H:%M')" "$version" "$vcode"
+  printf -- '- Commit: %s · Built: %s · Flavor: %s · versionName %s · versionCode %s\n' "$commit" "$(date '+%Y-%m-%d %H:%M')" "$flavor" "$version" "$vcode"
   printf -- '- Requests: %s\n' "${ids[*]}"
   printf -- '- Changes since previous APK:\n%s\n' "$changes"
   printf -- '- SHA-256: %s\n' "$sha"
