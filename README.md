@@ -8,7 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/app-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/app-save-the-stickman/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **424 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **425 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
 > **Public pages (pt-BR):** [Privacy policy](https://kal9941.github.io/salve-o-boneco/privacidade/) · [Account and data deletion](https://kal9941.github.io/salve-o-boneco/excluir-conta/)
 
@@ -54,12 +54,12 @@
 | `shared` — offline practice (engine, deck, source) | 18 |
 | `shared` — word of the day (card, repository) | 24 |
 | `shared` — daily reminder | 15 |
-| `androidApp` — theme (contrast, font files) | 7 |
+| `androidApp` — theme (contrast, font files, system bars) | 8 |
 | `androidApp` — selector inventory contract | 6 |
 | `androidApp` — screen state and text (email form, code input, reminder time, notification row, nickname flow and messages, ranking text, scoring help, hint reveal, UI scale) | 53 |
 | `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, store links, privacy link, email login hidden) | 15 |
 | `androidApp` — diagnostics and build (call failure, credential log, log history, crash line, Google nonce, version file, practice pack) | 11 |
-| **Total** | **424** |
+| **Total** | **425** |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.

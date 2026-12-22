@@ -4,9 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,14 +31,15 @@ import com.kal9941.forca.ui.components.NoticeHost
 import com.kal9941.forca.ui.components.NoticeState
 import com.kal9941.forca.ui.screens.update.UpdateRequiredScreen
 import com.kal9941.forca.ui.theme.ForcaTheme
+import com.kal9941.forca.ui.theme.applySystemBars
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         val container = (application as ForcaApp).container
+        applySystemBars(container.theme.darkMode.value)
         if (savedInstanceState == null) {
             qaCommand(intent)?.let(container.session::request)
             if (qaNotify(intent)) container.reminderScheduler.runNow()
@@ -46,6 +47,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val dark by container.theme.darkMode.collectAsStateWithLifecycle()
+            LaunchedEffect(dark) { applySystemBars(dark) }
             val outdated by container.versionGate.blocked.collectAsStateWithLifecycle()
             val scope = rememberCoroutineScope()
             // start and every return from the background (R6-06)

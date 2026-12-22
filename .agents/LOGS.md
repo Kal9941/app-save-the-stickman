@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-22 · fix 0.9.2.1 (code 30) · status bar icons white on the light paper with the phone dark and the app light: bare `enableEdgeToEdge()` follows the phone's theme → `applySystemBars(dark)` from the app's setting; `SystemBarsTest` guards it. Seen on the POCO during the 0.9.1.4 check; the 4 phone × app theme combinations ok there on `dev`; `T-038` open.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.9.0: the lint requires a Reading map row for each cold section and counts `[HOT]` in backticks; guard, watcher and `pre-commit` fixes. Rows added to the Reading map: §4.x, §5.
 - 2026-12-22 (acf) · `.agents/`, `.github/` · operator request · ACF v2.8.0: merge policy `auto-on-green`, `main` only through squash PRs, commit messages checked on CI; folder renamed from `app-jogo-forca` to `app-save-the-stickman`, branch `master` to `main`.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.7.0: `ask-destructive.js` no longer asks when nothing is lost (temporary folders, build output, local database reset, text); `[R-DESTRUCT]` and `[R-QUEUE]` adjusted; docs lint green.
