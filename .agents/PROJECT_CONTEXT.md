@@ -1,4 +1,4 @@
-# PROJECT_CONTEXT.md — Master Architecture and Domain Context · app-jogo-forca
+# PROJECT_CONTEXT.md — Master Architecture and Domain Context · app-save-the-stickman
 
 > **Updated:** 2026-12-21 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
@@ -10,7 +10,7 @@
 |---|---|---|
 | §6 Business rules | game, scoring, levels, word of the day, ranking | the task touches that rule; before stating the expected behavior |
 | §7 Permissions and access | RLS: who can read/write what | a task touches a table, policy or auth flow |
-| §8 RPCs used by the app `[ROUTE]` | which RPC each repository calls (the contract itself lives in `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8) | before calling an RPC: `Grep` its name here and read the contract there (`AGENTS.md` §10) |
+| §8 RPCs used by the app `[ROUTE]` | which RPC each repository calls (the contract itself lives in `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §8) | before calling an RPC: `Grep` its name here and read the contract there (`AGENTS.md` §10) |
 | §9 Supabase environments | which project each flavor points to, keys handling | the task touches flavor config |
 | §10.1+ Selector inventory | every `testTag` per screen, with its role | creating/renaming/removing a tag (`[R-SELECTOR]`, same commit); writing a `T-NNN`; triaging a `Q-NNN` |
 
@@ -23,7 +23,7 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 |---|---|---|---|
 | Screens | 11 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required (R6) |
 | Unit tests (`@Test`) | 422 | `shared/src/commonTest` 332 · `androidApp/src/test` 90 | static count (`[R-COUNT]`) |
-| **Total tests** | **422** | | E2E lives in `appium-jogo-forca` |
+| **Total tests** | **422** | | E2E lives in `appium-save-the-stickman` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -38,7 +38,7 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 
 ## 3. Directory Structure
 ```text
-app-jogo-forca/
+app-save-the-stickman/
 ├── .agents/      ACF memory (AGENTS, PROJECT_CONTEXT, ROADMAP, LOGS, lint, generic skills)
 ├── .agents/skills/request-monitor/  ACF queue watch (§6.4 of AGENTS.md)
 ├── shared/       (R1) KMP: models, Supabase repositories, game logic, tests
@@ -82,7 +82,7 @@ app-jogo-forca/
 | `start_daily`, `daily_status` (non-anonymous; `JF011` day turn, `JF015` guest) | `shared/daily/DailyRepository`; `DailyGameSource` (daily start, same moves through `GameController`), `HomeLoader` (card), `DailyResultViewModel` (position) | db §8 · `F-006` · `B-006` |
 
 ## 9. Supabase environments
-- Database repo: `bd-jogo-forca` (schema, RLS, RPCs, seed, test data for the suite). Proposed (`ROADMAP.md` P-05): `dev` project (development + Appium) and `prod` project; flavor `dev` → dev, `prod` → prod.
+- Database repo: `db-save-the-stickman` (schema, RLS, RPCs, seed, test data for the suite). Proposed (`ROADMAP.md` P-05): `dev` project (development + Appium) and `prod` project; flavor `dev` → dev, `prod` → prod.
 
 ## 10. Appium selectors (`testTag` → `resource-id`) — live inventory
 > **How to use:** Grep by screen or tag — the §10.0 index says where it is; each §10.x subsection lists the tags of one screen (`<screen>_<type>_<name>`), its file and route. Updated in the same commit as any tag change (`AGENTS.md` `[R-SELECTOR]`). The Appium suite reads this section.

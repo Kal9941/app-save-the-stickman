@@ -5,7 +5,7 @@
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-RPC%20%2B%20RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-1B2A4A?style=for-the-badge)](#-ai-agent-governance-agents)
-[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/app-save-the-stickman/ci.yml?branch=master&style=for-the-badge&label=CI)](https://github.com/Kal9941/app-save-the-stickman/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/app-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/app-save-the-stickman/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
 > **422 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
@@ -68,7 +68,7 @@
 4. Install on a phone: `adb -s <serial> install -r androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk`; `ANDROID_SERIAL=<serial> scripts/listen-phone.sh` keeps the app log.
 
 ## 🔄 CI/CD
-[GitHub Actions](.github/workflows/ci.yml) runs the unit tests (`:shared:allTests`, `:androidApp:testDevDebugUnitTest`) and `lintDevDebug` on every push to `master` and every pull request, with placeholder Supabase/Google values (the unit tests never reach the network). The APK build and the phone validation stay local; the Appium suite covers the app end to end.
+[GitHub Actions](.github/workflows/ci.yml) runs the unit tests (`:shared:allTests`, `:androidApp:testDevDebugUnitTest`) and `lintDevDebug` on every push to `main` and every pull request, with placeholder Supabase/Google values (the unit tests never reach the network). The APK build and the phone validation stay local; the Appium suite covers the app end to end.
 
 ## 🤖 AI Agent Governance (`.agents/`)
 Agent work follows the Agents Context Framework (ACF 2.1.0, DEV profile): rules, context, plan and history in four files, read hot/cold.

@@ -6,7 +6,7 @@
 # Usage: scripts/publish-apk.sh [--allow-dirty] [--release] T-NNN [T-MMM ...]
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-suite="${SUITE_DIR:-$root/../appium-jogo-forca}"
+suite="${SUITE_DIR:-$root/../appium-save-the-stickman}"
 queue="$suite/.agents/ROADMAP.md"
 dest="$suite/docs/apk"
 manifest="$dest/MANIFEST.md"
@@ -28,7 +28,7 @@ done
 
 mapfile -t ids < <(printf '%s\n' "${ids[@]}" | sort -u)
 for id in "${ids[@]}"; do
-  grep -q -- "^- \*\*ID:\*\* \`$id\`" "$queue" || fail "$id not found in appium-jogo-forca ROADMAP §6 (open it first)"
+  grep -q -- "^- \*\*ID:\*\* \`$id\`" "$queue" || fail "$id not found in appium-save-the-stickman ROADMAP §6 (open it first)"
 done
 
 cd "$root"
@@ -87,7 +87,7 @@ trap 'rm -f "$part"' EXIT
 cp "$apk" "$part"
 # Never overwrite: another run may have created the same name during the build.
 [ ! -e "$target" ] || fail "$name appeared during the build (APKs are immutable)"
-[ -f "$manifest" ] || printf '# Test APK manifest\n\n> Written by app-jogo-forca scripts/publish-apk.sh; one block per APK, newest last.\n' > "$manifest"
+[ -f "$manifest" ] || printf '# Test APK manifest\n\n> Written by app-save-the-stickman scripts/publish-apk.sh; one block per APK, newest last.\n' > "$manifest"
 {
   printf '\n## %s\n' "$name"
   printf -- '- Commit: %s · Built: %s · Flavor: %s · versionName %s · versionCode %s\n' "$commit" "$(date '+%Y-%m-%d %H:%M')" "$flavor" "$version" "$vcode"
