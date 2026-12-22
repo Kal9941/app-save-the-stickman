@@ -8,6 +8,7 @@
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
 - 2026-12-21 · `Q-007` (suite `A-006`) · done, acked 2026-12-21: a late 401 dropped the session that replaced it; ignored since 0.9.1.1 (`1fdd017`). Suite `T-032` passed: 8.9 and 6.1 3/3, 2.8 green, no `session invalidated`; no `stale_rejection` line reported.
+- 2026-12-21 · `T-035` (R6-02, `devRelease` reduced by R8) · passed, acked 2026-12-21: 1.1, 2.1, 7.3–7.7, 8.1, 8.7–8.10 once each on the A25; five re-run after the USB link dropped (environment). Not run on it: 5.x, Google sign-in.
 - 2026-12-21 · `scripts/publish-apk.sh` · operator request · new `--release` option (`devRelease` reduced by R8, debug key), first used for `T-035`; app unchanged.
 - 2026-12-21 · `T-033` (R6-02, 0.9.1.2) · passed, acked 2026-12-21: light smoke 1.1, 2.1, 8.1 once each on the A25 over USB, `devDebug` APK; the minified release build was not tested by the suite.
 - 2026-12-21 · `T-025` (screen scale, D-54) · passed, acked 2026-12-21: full regression closed on the A25 and POCO; last item 7.3 green 2x on the A25 over USB with `T-033_20261221-2003.apk`.
@@ -15,6 +16,7 @@
 - 2026-12-21 · `T-028` (Crashlytics), `T-029` (email hidden), `T-030` (minimum version) passed on `T-031_20261221-1808.apk`, acked 2026-12-21.
 - 2026-12-21 · `B-009` (db, `prod` environment) · done, acked 2026-12-21: `prodDebug` 0.9.0.1 smoke green on the POCO as a guest (sign-in, config, full game with resume and hint, account deletion); Google sign-in on `prod` not validated (`R6-01`).
 - 2026-12-20 · `B-014` (db) · done: email login hidden in 0.7.7.3 (D-56, `EMAIL_LOGIN_ENABLED` false); `dev` keeps the Email provider on with sign-ups off for the QA login (D-36); `qa_last_email_code`/`qa_delete_email_account` unused; acked 2026-12-20.
+- 2026-12-20 · `T-018` (email login) passed partially: (1), (6) green, (2)–(5) superseded by D-56 · `T-027` refused, superseded by D-56 · both acked 2026-12-20.
 - 2026-12-20 · `Q-006` (suite `A-005`) · done, obsolete: guest email sign-up failed with `unexpected_failure` because Google cancelled the Gmail SMTP account (db `F-016` refused); notice `error_email_unsent` in 0.7.7.1 (`T-027`), email hidden in 0.7.7.3 (`T-029`); acked 2026-12-20.
 - 2026-12-20 · `Q-005` (suite) · done: stop idle Gradle/Kotlin daemons after a build round (`AGENTS.md` §10 rule), acked 2026-12-20.
 - 2026-12-20 · `T-021` (R5-06) passed partially, `T-022` (Home spacing) passed, `T-023` (R5-07) passed partially · acked in the suite's queue. Left: `T-021` (3) turn card (checkable since 2026-12-19, not re-run yet); `T-023` (2)–(3) wait for the monthly rule on `dev` (2027-01-01, operator decision).

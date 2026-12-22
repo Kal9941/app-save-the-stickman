@@ -4,12 +4,12 @@
 
 ## 1. Status
 - **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), `T-033` smoke passed (`devDebug`; the reduced build was only checked by the app session); left: the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` left: policy and deletion pages, on hold (D-49). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), reduced build passed on the suite (`T-035`, 12/12); left: Google sign-in on the reduced build (`T-036`), the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` left: policy and deletion pages, on hold (D-49). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-035` open (reduced build: offline, deletion, smoke; R6-02) · `T-034` in triage (daily and weekly turn card, R5-06; waits for the suite's `S-008`) · `T-033` passed, acked 2026-12-21 (0.9.1.2 light smoke) · `T-026`, `T-028`…`T-032` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` passed, acked 2026-12-21 (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `T-NNN` (suite §6): `T-036` open (Google sign-in on the reduced build, R6-02) · `T-034` in triage (daily and weekly turn card, R5-06) · `T-004` blocked on items 3–4 (Google link, D-34: manual)
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -208,7 +208,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
 - App: `signingConfigs.release` from git-ignored properties (path, passwords, alias; never committed, `[R-IGNORE]`); release build type with R8 + keep rules for supabase-kt/serialization/Ktor, checked by a full game on the phone; `versionCode` bumped on every upload; `bundleProdRelease` AAB (was `R1-08`).
 - 2026-12-21: app side built in 0.9.1.2 (code 27): R8 + resource shrinking (`androidApp/proguard-rules.pro`: only class names kept, libraries bring their rules), `signingConfigs.release` from `forca.release.*` (unsigned without it). `devRelease` signed with the debug key on the POCO: full game with hint, Points, scoring help, Ranking, Settings, 9:00 reminder, no crash; 23.6 MB → 4.1 MB. `bundleProdRelease` signed with a throwaway key (deleted). Not checked on the reduced build: Google sign-in, offline practice, account deletion.
-- 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build). `T-035` asks for 7.3–7.7, 8.7–8.10 and the smoke on the reduced build; Google sign-in on it stays manual.
+- 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build). `T-035` passed on the reduced build (`devRelease`): 7.3–7.7, 8.7–8.10 and the smoke, 12/12 once each; 5.x not run on it; Google sign-in on it asked in `T-036` (4.9, 4.11, 8.3).
 - **Left:** operator's upload keystore + `forca.release.*` (`docs/R6_OPERATOR_SETUP.md` A4–A6), then the first real AAB. A release build uploads its mapping to Crashlytics; for a local test add `-x :androidApp:uploadCrashlyticsMappingFile<Variant>`.
 
 #### R6-03 Play policy compliance
