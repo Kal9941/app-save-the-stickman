@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
 - 2026-12-21 · `Q-007` (suite `A-006`) · done, acked 2026-12-21: a late 401 dropped the session that replaced it; ignored since 0.9.1.1 (`1fdd017`). Suite `T-032` passed: 8.9 and 6.1 3/3, 2.8 green, no `session invalidated`; no `stale_rejection` line reported.
 - 2026-12-21 · `T-026` (anti-farm), `T-031` (account deletion), `T-032` (late 401) passed on `T-032_20261221-1912.apk`, acked 2026-12-21.
 - 2026-12-21 · `T-028` (Crashlytics), `T-029` (email hidden), `T-030` (minimum version) passed on `T-031_20261221-1808.apk`, acked 2026-12-21.
