@@ -1,15 +1,15 @@
 # ROADMAP.md — Status, Release Plan, Backlog and Queues · app-jogo-forca
 
-> **Updated:** 2026-12-17 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-21 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R5 improvements — **1 of 3** (D-39: nickname filter → daily reminder → email + password; Play launch is now R6). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** R5-01 closed 2026-12-17 (`F-010` + `T-015` passed). R5-02 closed 2026-12-18 (`T-016` passed). R5-03 hidden 2026-12-20 (D-56: Auth SMTP gone, 0.7.7.3); R6 started in parallel (D-55). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
+- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), smoke in `T-033`; left: the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` left: policy and deletion pages, on hold (D-49). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-026`, `T-028`…`T-032` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
+  - `T-NNN` (suite §6): `T-033` in triage (release build, 0.9.1.2; light smoke) · `T-026`, `T-028`…`T-032` passed, acked 2026-12-21 · `T-027` refused (superseded by D-56), acked 2026-12-20 · `T-018` passed partially, acked 2026-12-20 ((1), (6) green; (2)–(5) superseded by D-56) · `T-025` in triage (screen scale) · `T-004` blocked on items 3–4 (Google link, D-34: manual) · `T-021`, `T-022`, `T-023` acked 2026-12-20.
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -22,8 +22,8 @@
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | P0-03 | Design spec + implementation plan | Written spec from P0-01/P0-02, then plan per release | §8 |
 | R5-03 | Email + password | Built, **hidden since 0.7.7.3** (D-56: Auth SMTP gone); returns with an own-domain sender | §8 |
-| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`, waits for `T-021` | §8 |
-| R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`, waits for `T-023` | §8 |
+| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, left: (3) turn card, not re-run yet | §8 |
+| R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |

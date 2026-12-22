@@ -24,6 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Docs lint (.agents)
+        run: node .agents/lint-agents.js
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · app-jogo-forca
 
-> **Updated:** 2026-12-14 · **ACF template:** v2.3.0, DEV profile, with the operating rules adopted from `prime-visita-3` (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-21 · **ACF template:** v2.5.0, DEV profile, with the operating rules adopted from `prime-visita-3` (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and selector inventory → `PROJECT_CONTEXT.md` · status, release plan, backlog, decisions and the `Q-NNN` queue → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 > **DEV profile:** this is the app repository. The Appium suite `appium-jogo-forca` is who tests the app end to end (`[R-APPIUMREQ]`); this repo owns testability (`[R-SELECTOR]`).
@@ -59,6 +59,7 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 | Any mention of `update-context` or `pre-commit` | `[R-SKILL-MANUAL]`: they run only when the operator asks; never invoke or offer them on your own (`request-monitor` is armed at session start, §6.4) |
 | Reading an issue or PR | `[R-READ]`: the body **and every comment**, plus linked PRs; decisions often live in the comments |
 | Any turn that touches a `ROADMAP.md` item | `[R-BACKLOG]`: keep it true in the same turn: a delivered item leaves the table for `LOGS.md` §2, an obsolete one is removed with the reason |
+| Closing a turn that changed a status, a session row or a file copied from ACF | `[R-FRESH]`: no fact outlives its source. (1) `ROADMAP.md` §1 and the backlog text match what `LOGS.md` just received, then the `Updated` date changes; (2) §1 queue lines keep only what is open or unacknowledged; (3) linter, skills and the ACF version in this header change together. The docs lint blocks on each of them |
 
 ### 0.1 Maintaining this knowledge base `[R-DOC]`
 - **Single source of truth = `.agents/`.** Other agent rule files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
