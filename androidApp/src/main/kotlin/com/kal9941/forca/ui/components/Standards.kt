@@ -125,7 +125,16 @@ fun SecondaryButton(text: String, onClick: () -> Unit, tag: String, modifier: Mo
 
 /** Inline text action; [danger] = destructive (error color, underlined); [loading] shows a spinner (tag `<tag>_loading`) and ignores taps. */
 @Composable
-fun TextButtonStd(text: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier, loading: Boolean = false, danger: Boolean = false) {
+fun TextButtonStd(
+    text: String,
+    onClick: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+    loading: Boolean = false,
+    danger: Boolean = false,
+    /** Spoken after [text] when the button leaves the app; also underlines it and draws the "opens outside" icon. */
+    externalLabel: String? = null,
+) {
     TextButton(onClick = onClick, enabled = !loading, modifier = modifier.height(Buttons.compact).testTag(tag)) {
         if (loading) {
             CircularProgressIndicator(
@@ -137,8 +146,15 @@ fun TextButtonStd(text: String, onClick: () -> Unit, tag: String, modifier: Modi
                 text,
                 style = MaterialTheme.typography.labelMedium,
                 color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified,
-                textDecoration = if (danger) TextDecoration.Underline else null,
+                textDecoration = if (danger || externalLabel != null) TextDecoration.Underline else null,
             )
+            if (externalLabel != null) {
+                Icon(
+                    painterResource(R.drawable.ic_open_in_new),
+                    contentDescription = externalLabel,
+                    modifier = Modifier.padding(start = Spacing.sm).size(Spacing.lg),
+                )
+            }
         }
     }
 }

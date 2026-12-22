@@ -4,12 +4,12 @@
 
 ## 1. Status
 - **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** first signed AAB (0.9.1.2, code 27) uploaded by the operator to Internal testing; waiting for the operator to publish it, add testers, install from the Play Store and say on which phone. Then `R6-01`: read the Play signing SHA-1 from the installed app and give the operator the Google Cloud values. `R6-04` images ready. `R6-03` policy and deletion pages live; left: policy link in the app, Data safety, content rating. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
+- **Resume here:** signed AAB 0.9.1.3 (code 28; 27 was already used there) uploaded by the operator to Internal testing; waiting for the operator to publish it, add testers, install from the Play Store and say on which phone. Then `R6-01`: read the Play signing SHA-1 from the installed app and give the operator the Google Cloud values. `R6-04` images ready. `R6-03` policy and deletion pages live; policy link in the app built in 0.9.1.4; left: Data safety, content rating. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **11 screens · 424 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): none open
+  - `T-NNN` (suite §6): `T-037` open (policy link in Settings, 0.9.1.4)
 - **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -24,7 +24,7 @@
 | R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, daily and weekly turn card passed in `T-034`; left: monthly card, from 2027-01-01 | §8 |
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
-| R6-02 | Release build and signing | Signed AAB 0.9.1.2 (27) uploaded to Internal testing; left: install from Play, key backup | §8 |
+| R6-02 | Release build and signing | Signed AAB 0.9.1.3 (28) uploaded to Internal testing; left: install from Play, key backup | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
@@ -160,6 +160,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-45 **Rankings Diário · Semanal · Mensal** (operator, 2026-12-18): Diário = points of every ranked word today (×2 and streak included, shows "N pts"); Semanal unchanged; Mensal replaces Geral (month points, resets 00:00 of day 1); ties → who reached the score first; captions explain the reset in Brasília time (UTC−3); levels keep lifetime points.
 - D-46 **Ranking turns** (operator, 2026-12-18): on the first Ranking visit after any turn (day, week, month) in which the player was ranked, an animation shows the final position, once per turn; "Meu histórico" on the "você" row opens a sheet with the tab's finished periods (30 days, 12 weeks, 12 months), best highlighted.
 - D-47 **Play account** (operator, 2026-12-18): a new personal developer account; production access needs the closed test (12+ testers for 14 days, Play rule at this date) → R6-05 plans the closed test with friends and family; the agent writes the invitation.
+- D-59 **Privacy policy link** (operator, 2026-12-22; mockup option A approved, artboards 61–63): fixed link above the version in Settings, guest and account, opens the public page in the browser.
 - D-58 **Account deletion, UI** (operator, 2026-12-21; mockups 51–54 approved): red link last in Settings › Conta, one dialog, no typed confirmation; guests can delete their data too ("Apagar meus dados").
 - D-57 **Forced update, behavior** (operator, 2026-12-21; mockups 49/50 approved): checked on start and on every return from the background; when the minimum cannot be read (offline, server error) the app opens normally.
 - D-48 **Forced update** (operator, 2026-12-18): a minimum `versionCode` in the db, read at app start; below it a blocking "Atualize o app" screen with the Play link (R6-06). No Play In-App Updates.
@@ -211,6 +212,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build). `T-035` passed on the reduced build (`devRelease`): 7.3–7.7, 8.7–8.10 and the smoke, 12/12 once each; 5.x not run on it; Google sign-in on it passed in `T-036` on the POCO (4.9, 4.11, 8.3 once each, session kept after a restart).
 - 2026-12-22: upload key created by the operator (outside the repo, `forca.release.*` filled); first signed AAB built: 0.9.1.2 (code 27), 9 MB, signature verified, mapping sent to Crashlytics. Copy in `docs/apk/` (git-ignored).
 - 2026-12-22: the Play Console accepted the AAB with two non-blocking warnings: no testers yet, and no native debug symbols (native code should come from libraries, not checked; including the symbols in a later build is optional).
+- 2026-12-22: the AAB uploaded to Internal testing is 0.9.1.3 (code 28, confirmed by the operator); only the build number changed from 27.
 - **Left:** backup of the key (operator); publish to Internal testing and add testers (`docs/R6_OPERATOR_SETUP.md` B1); install from the Play Store (the `prod` release was not run on a phone yet).
 
 #### R6-03 Play policy compliance
@@ -218,7 +220,8 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - db `F-015` done 2026-12-20 (acked): `delete_my_account()` → `boolean` (`false` = already gone), `JF001`; everything cascades from `auth.users`; manual web/email procedure for `prod` in db `PROJECT_CONTEXT.md` §9. On `dev`; app must check the session after the delete.
 - 2026-12-21: in-app deletion built in 0.9.0.1 (code 25). Checked on the POCO as a guest: dialog, "Manter", real deletion (15 pts → new guest with 0 pts, kept after a restart), font 100% and 130%. Not checked on a device: signed-in account, offline, dark theme.
 - In-app deletion validated by the suite 2026-12-21 (`T-031`: guest, disposable signed-in account, offline, dark theme). A Google-linked account was not deleted in a test.
-- Still open here: policy link in the app, Data safety, content rating.
+- Still open here: Data safety, content rating.
+- 2026-12-22: policy link built in 0.9.1.4 (code 29, D-59), `settings_button_privacy`; not seen on a phone yet, `T-037` open. The AAB in Internal testing (28) does not have it.
 - 2026-12-21: privacy policy and deletion page drafted in `../salve-o-boneco` (local folder, not a repo yet; 13+, controller "Salve o Boneco", deletion by email within 15 days). Google restored the game's Gmail the same day and the address is in the drafts. Texts approved and published 2026-12-21: public repo `Kal9941/salve-o-boneco` (branch `main`, GitHub Pages) → `https://kal9941.github.io/salve-o-boneco/privacidade/` and `https://kal9941.github.io/salve-o-boneco/excluir-conta/`. The paid nickname change (`R6-07`) will need a purchase paragraph in the policy.
 - Play also requires the policy linked inside the app: link in Settings near the version, mockup first, after the page has its URL.
 - Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; crash logs and diagnostics via Crashlytics, incl. non-fatal call failures since 0.7.7.2; no ads, D-12); content rating questionnaire; target API level at the Play minimum of the upload date.

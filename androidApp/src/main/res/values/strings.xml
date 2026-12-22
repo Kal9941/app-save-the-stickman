@@ -97,6 +97,9 @@
     <string name="settings_account_state">Conta Google conectada</string>
     <string name="settings_logout">Sair da conta</string>
     <string name="settings_version">Salve o Boneco · versão %1$s</string>
+    <string name="settings_privacy">Política de privacidade</string>
+    <string name="settings_privacy_external">abre no navegador</string>
+    <string name="error_privacy">Não deu pra abrir a política: nenhum navegador encontrado.</string>
     <string name="settings_delete">Apagar conta</string>
     <string name="settings_delete_guest">Apagar meus dados</string>
     <string name="delete_title">Apagar sua conta?</string>

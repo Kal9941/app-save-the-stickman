@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kal9941.forca.R
 import com.kal9941.forca.shared.auth.AccountInfo
+import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.ui.components.DangerButton
 import com.kal9941.forca.ui.components.GoogleButton
 import com.kal9941.forca.ui.components.SecondaryButton
@@ -76,6 +77,7 @@ fun SettingsScreen(
     onEmail: (() -> Unit)? = null,
     deleting: Boolean = false,
     onDelete: () -> Unit = {},
+    onPrivacy: () -> Unit = {},
 ) {
     val leaving = signingOut || deleting
     var askDelete by rememberSaveable { mutableStateOf(false) }
@@ -160,12 +162,21 @@ fun SettingsScreen(
                     }
                 }
             }
-            Text(
-                stringResource(R.string.settings_version, version),
-                style = MaterialTheme.typography.bodySmall,
-                color = ForcaThemeExt.colors.muted,
-                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("settings_text_version"),
-            )
+            // fixed footer, guest and account alike (R6-03, artboards 61-63): Play wants the policy inside the app
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                TextButtonStd(
+                    stringResource(R.string.settings_privacy),
+                    onPrivacy,
+                    "settings_button_privacy",
+                    externalLabel = stringResource(R.string.settings_privacy_external),
+                )
+                Text(
+                    stringResource(R.string.settings_version, version),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ForcaThemeExt.colors.muted,
+                    modifier = Modifier.testTag("settings_text_version"),
+                )
+            }
         }
     }
 }
@@ -372,6 +383,15 @@ private fun AccountButton(info: AccountInfo?, busy: Boolean, onClick: () -> Unit
             content = content,
         )
     }
+}
+
+private const val PRIVACY_POLICY_URL = "https://kal9941.github.io/salve-o-boneco/privacidade/"
+
+/** Hands the public privacy policy to [open] (false = no app can show it) and reports the failure. */
+internal fun openPrivacyPolicy(open: (String) -> Boolean, onError: () -> Unit) {
+    val opened = open(PRIVACY_POLICY_URL)
+    ForcaLog.event("settings", "privacy", if (opened) "opened" else "no_browser")
+    if (!opened) onError()
 }
 
 /** The "Avisar da palavra do dia" switch shows on only when the setting is on and Android lets the app notify. */

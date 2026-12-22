@@ -9,6 +9,7 @@
 | `notice_account_deleted` / `notice_data_deleted` | Conta apagada. / Dados apagados. | success | deletion done, signed in / guest (Settings → Home as a new guest, R6-03) |
 | `error_delete_account` / `error_delete_data` | Não deu pra apagar a conta: tente de novo. / Não deu pra apagar os dados: tente de novo. | error | `delete_my_account` failure (not offline); nothing was deleted |
 | `error_store` | Não deu pra abrir a Play Store: procure por Salve o Boneco na loja. | error | "Atualizar" on the forced-update screen with no store app or browser (R6-06) |
+| `error_privacy` | Não deu pra abrir a política: nenhum navegador encontrado. | error | "Política de privacidade" in Settings with no app to open the page (R6-03) |
 | `error_session` | Não deu pra entrar: tente de novo. | error | guest sign-in failure (not offline) |
 | `notice_account_linked` | Conta conectada. | success | Google link or switch done (Home, or Settings → fresh Home); email sign-in or new password saved (R5-03 → fresh Home) |
 | `notice_account_created` | Conta criada. | success | email code confirmed: the guest became an email account (R5-03 → fresh Home) |

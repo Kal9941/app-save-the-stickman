@@ -57,6 +57,9 @@ import kotlinx.coroutines.launch
 import com.kal9941.forca.ui.screens.settings.NotifyTap
 import com.kal9941.forca.ui.screens.settings.notifyRowChecked
 import com.kal9941.forca.ui.screens.settings.notifyTap
+import com.kal9941.forca.ui.screens.settings.openPrivacyPolicy
+import com.kal9941.forca.ui.components.openUrl
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -295,6 +298,8 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     }
                 }
             }
+            val context = LocalContext.current
+            val privacyError = stringResource(R.string.error_privacy)
             SettingsScreen(
                 darkMode = dark,
                 onDarkMode = vm::setDarkMode,
@@ -318,6 +323,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onEmail = { nav.navigate(EmailRoute()) { launchSingleTop = true } }.takeIf { BuildConfig.EMAIL_LOGIN_ENABLED },
                 deleting = deleting,
                 onDelete = vm::deleteAccount,
+                onPrivacy = { openPrivacyPolicy(open = { openUrl(context, it) }, onError = { notices.error(privacyError) }) },
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
             NicknameDialogHost(vm.nickname, notices)

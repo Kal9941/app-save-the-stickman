@@ -2,6 +2,12 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.9.1.4 · 2026-12-22 · code 29
+- R6-03: "Política de privacidade" link at the bottom of Settings, above the version, for guests and accounts; opens the public page in the browser.
+
+## 0.9.1.3 · 2026-12-22 · code 28
+- New build number for the Play Console upload (code 27 was already used there); no app change.
+
 ## 0.9.1.2 · 2026-12-21 · code 27
 - R6-02 release build: R8 code and resource shrinking (APK 23.6 MB → 4.1 MB) and signing with the upload key from `secrets.properties`. The debug build does not change.
 

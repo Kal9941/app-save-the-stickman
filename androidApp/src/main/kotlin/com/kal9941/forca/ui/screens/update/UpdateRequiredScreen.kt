@@ -1,8 +1,6 @@
 package com.kal9941.forca.ui.screens.update
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +18,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.kal9941.forca.BuildConfig
 import com.kal9941.forca.R
 import com.kal9941.forca.shared.core.ForcaLog
@@ -28,6 +25,7 @@ import com.kal9941.forca.ui.components.HangmanFigure
 import com.kal9941.forca.ui.components.NoticeState
 import com.kal9941.forca.ui.components.PrimaryButton
 import com.kal9941.forca.ui.components.RuledPaper
+import com.kal9941.forca.ui.components.openUrl
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
 
@@ -93,11 +91,4 @@ internal fun storeLinks(appId: String): List<StoreLink> = listOf(
 )
 
 /** False when no installed app can open any of the links. */
-private fun openStore(context: Context): Boolean = storeLinks(BuildConfig.APPLICATION_ID).any { link ->
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, link.url.toUri()).setPackage(link.appPackage))
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    }
-}
+private fun openStore(context: Context): Boolean = storeLinks(BuildConfig.APPLICATION_ID).any { openUrl(context, it.url, it.appPackage) }
