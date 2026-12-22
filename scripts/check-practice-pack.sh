@@ -3,7 +3,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 pack="$root/androidApp/src/main/assets/practice/words.json"
-online="${1:-$root/../bd-jogo-forca/supabase/words/r1-words.json}"
+online="${1:-$root/../db-save-the-stickman/supabase/words/r1-words.json}"
 [ -f "$online" ] || { echo "online word file not found: $online" >&2; exit 2; }
 node -e '
 const fs = require("fs");

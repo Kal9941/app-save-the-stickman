@@ -1,4 +1,4 @@
-# ROADMAP.md — Status, Release Plan, Backlog and Queues · app-jogo-forca
+# ROADMAP.md — Status, Release Plan, Backlog and Queues · app-save-the-stickman
 
 > **Updated:** 2026-12-22 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
@@ -10,7 +10,7 @@
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
   - `T-NNN` (suite §6): none open
-- **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
+- **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
 
@@ -86,14 +86,14 @@
 - [x] Minimum app version (`R6-06`, D-37/D-48/D-57) — 2026-12-21: 0.8.0.1 (`e4a67d0`), suite `T-030` passed
 - [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Paid nickname change (`R6-07`, D-44/D-51)
 
-## 6. Queue of requests from the database (`bd-jogo-forca`) — prefix `B-NNN`
+## 6. Queue of requests from the database (`db-save-the-stickman`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
 
 ### Requests
 
 (none open)
 
-## 7. Queue of requests from the Appium suite (`appium-jogo-forca`) — prefix `Q-NNN`
+## 7. Queue of requests from the Appium suite (`appium-save-the-stickman`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
@@ -110,9 +110,9 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-02 Language **Kotlin**; UI **Jetpack Compose**, Material 3, light/dark (D-21 may refine the look); **min SDK 26** (Android 8.0).
 - D-03 **No own backend** (cost): the app talks to **Supabase** directly.
 - D-08 **Game runs in the database**: Postgres `security definer` RPCs pick the word, receive each letter, compute score and level; the client never receives the word before the game ends. Accepted: ranked play needs internet, ~100–300 ms per letter.
-- D-09 QA from day one: E2E via **Appium** in `appium-jogo-forca`; this repo owns testability (`AGENTS.md` `[R-SELECTOR]`).
+- D-09 QA from day one: E2E via **Appium** in `appium-save-the-stickman`; this repo owns testability (`AGENTS.md` `[R-SELECTOR]`).
 - D-10 Agent governance with **ACF**, DEV profile.
-- D-11 Database modeled in Supabase from R1 (operator's words); schema via **Supabase CLI migrations** and words via **versioned seed** in the repo (`supabase/migrations`, `supabase/seed.sql`, in `bd-jogo-forca` since D-30); new words = new migration; same content in `dev` and `prod`.
+- D-11 Database modeled in Supabase from R1 (operator's words); schema via **Supabase CLI migrations** and words via **versioned seed** in the repo (`supabase/migrations`, `supabase/seed.sql`, in `db-save-the-stickman` since D-30); new words = new migration; same content in `dev` and `prod`.
 - D-12 **No monetization** in R1–R4 and **no ads at launch** (operator 2026-12-14, R4-01); revisit after launch with real players. R6-03 Data safety stays ad-free.
 
 **Game rules**
@@ -140,9 +140,9 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 **Process and architecture (adopted from `prime-visita-3`, 2026-12-11)**
 - D-26 **Two modules like prime-visita-3**: `shared` (Kotlin Multiplatform, Android target only for now; models, Supabase, game logic, tests) + `androidApp` (Compose UI only).
 - D-27 Operating rules of `prime-visita-3` adopted (`[R-ASK]`, `[R-SELECTOR]`, `[R-UISTD]`, `[R-REALAPI]`, `[R-CHECKLIST]`, `[R-README]` status, editing rules), but **docs, comments and commits stay in English** without AI attribution (operator's choice); UI text in pt-BR.
-- D-28 **Git:** only `master`; commit only when the operator asks, with `git push origin master` in the same turn (`[R-PUSH]`); no branches or PRs.
-- D-30 **Database in its own repository** `bd-jogo-forca` (operator, 2026-12-11): Supabase CLI migrations + pgTAP tests; queues `F-NNN` (app → db, db §5) and `B-NNN` (db → app, §6 here), like prime-visita-3's backend pair. Suite `appium-jogo-forca`: WebdriverIO + Cucumber; asks test data directly from the db with `S-NNN` (db §6). All three repos: English, `master` + push, ACF 2.1.0.
-- D-31 **P-05 accepted** (operator, 2026-12-11, recorded in `bd-jogo-forca`): two Supabase projects, `dev` (development + Appium) and `prod`.
+- D-28 **Git** (revised by the operator, 2026-12-22): `main` changes only through a PR, squash merge when CI is green; commit only when the operator asks (`AGENTS.md` §6.3).
+- D-30 **Database in its own repository** `db-save-the-stickman` (operator, 2026-12-11): Supabase CLI migrations + pgTAP tests; queues `F-NNN` (app → db, db §5) and `B-NNN` (db → app, §6 here), like prime-visita-3's backend pair. Suite `appium-save-the-stickman`: WebdriverIO + Cucumber; asks test data directly from the db with `S-NNN` (db §6). All three repos: English, `main` + push, ACF 2.1.0.
+- D-31 **P-05 accepted** (operator, 2026-12-11, recorded in `db-save-the-stickman`): two Supabase projects, `dev` (development + Appium) and `prod`.
 - D-29 **Appium queues like prime-visita-3:** `Q-NNN` (suite → app, §7 here), `T-NNN` (app → suite, its §6), APK published by script into the suite's `docs/apk/`, local skill `monitor-pedidos` (superseded in part by D-30: `B`/`F` queues now exist with the db repo).
 - D-32 **Name and id** (operator, 2026-12-11, closes Q-03): app name **"Salve o Boneco"** (pt-BR, store and launcher), English name **"Save the Stickman"** (README/docs and an en-US store listing name; UI stays pt-BR); store title may add "– Jogo da Forca"; `applicationId` and Kotlin root package **`com.kal9941.forca`** (permanent once on Play).
 - D-33 **No Play publication until the very last stage** (operator, 2026-12-13): everything runs on `dev`; `R1-08` (signed AAB, internal track) leaves R1; Play publication becomes R5, the last release, after R4 (operator: "the last of the last stage"). Keystore and Play Console account are created then (operator), not before.
@@ -235,7 +235,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-37: the first production build already carries a forced-update gate; added later it would not reach the versions already installed.
 - Mechanism (D-48): a minimum `versionCode` in the db, read at app start (needs an `F-NNN`, `[R-DBREQ]`); below it a blocking screen "Atualize o app" with the Play link. No Play In-App Updates.
 - 2026-12-21: built in 0.8.0.1 (code 24): `VersionGate` (`shared/config`), `UpdateRequiredScreen`, `dev` extra `qa_min_version`; 410 tests, lint green. Checked on the POCO (light theme): real value read, blocked cold and warm, back from the store still blocked, minimum = installed opens, button opens the Play Store. Not checked on a device: dark theme, offline. **Done** 2026-12-21: `T-030` passed (offline start and dark theme included).
-- db `F-014` done 2026-12-20 (acked): `game_rules.min_version_code` (integer, default 1); on `dev` and, since 2026-12-21, `prod`. Contract: `bd-jogo-forca/.agents/PROJECT_CONTEXT.md` §8.
+- db `F-014` done 2026-12-20 (acked): `game_rules.min_version_code` (integer, default 1); on `dev` and, since 2026-12-21, `prod`. Contract: `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §8.
 - Pairs with D-38: the gate is the exit when a `prod` contract change cannot stay backward compatible.
 
 #### R6-07 Paid nickname change
