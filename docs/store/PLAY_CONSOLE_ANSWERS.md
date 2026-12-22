@@ -11,11 +11,11 @@
 | Público-alvo | 13–15, 16–17 e 18+; não atrai crianças de propósito |
 | App governamental, recursos financeiros, saúde, notícias | Não |
 
-**Acesso ao app:** parte das funções exige login. Instruções para o revisor:
+**Acesso ao app:** parte das funções exige login. O console pede uma conta de teste (o revisor não usa a própria) e instruções em inglês. Use uma conta Google criada só para isso, sem verificação em duas etapas; o e-mail e a senha são digitados pelo operador no console e **nunca** ficam neste arquivo.
 
-> O jogo abre direto como convidado, sem login: toque em "Jogar". A palavra do dia e o ranking pedem uma conta: toque em "Entrar" e em "Entrar com Google" e use qualquer conta Google. Não há senha própria do app.
+> The game opens as a guest, no sign-in needed: tap "Jogar" to play. The word of the day and the ranking need an account: on the home screen tap "Entrar", then "Entrar com Google", and choose the Google test account provided here. The app has no password of its own.
 
-O login do revisor só funciona com a tela de consentimento do Google Cloud **em produção** (em "Teste", ele é barrado).
+A tela de consentimento do Google Cloud está em produção desde 2026-12-22.
 
 ## 2. Segurança dos dados
 **Perguntas gerais**
@@ -25,7 +25,7 @@ O login do revisor só funciona com a tela de consentimento do Google Cloud **em
 | Todos os dados são criptografados em trânsito? | Sim |
 | Como o usuário cria a conta? | Login por outro serviço (OAuth: Google) |
 | URL para excluir a conta | `https://kal9941.github.io/salve-o-boneco/excluir-conta/` |
-| O usuário pode pedir a exclusão dos dados? | Sim |
+| Dá para apagar dados sem excluir a conta? | Não (com conta, só a exclusão completa; o convidado apaga tudo em "Apagar meus dados") |
 
 **Tipos de dados.** Em todos: **Coletado = sim · Compartilhado = não · Processado de forma temporária (efêmera) = não.**
 
@@ -52,7 +52,9 @@ Categoria: **Jogo**. E-mail de contato: o do jogo. Responda por tema:
 
 | Tema | Resposta |
 |---|---|
-| Violência | Ler a nota abaixo antes de responder |
+| Contém inferências, referências ou representações de violência? | **Sim** (forca) |
+| Violência ou violência implícita contra seres humanos? | **Sim** (boneco de palitos de forma humana) |
+| Personagens inocentes ou indefesas que podem sofrer lesões graves ou fatais? | **Não** (o boneco é apagado como lápis; nenhuma lesão ou morte aparece) |
 | Sangue, ferimentos, terror | Não |
 | Sexo, nudez, linguagem imprópria, drogas, álcool, tabaco | Não |
 | Apostas, simuladas ou reais | Não |
@@ -60,7 +62,19 @@ Categoria: **Jogo**. E-mail de contato: o do jogo. Responda por tema:
 | Compartilha a localização do usuário | Não |
 | Compras digitais | Não (muda com a R6-07) |
 
-**Violência:** o desenho **tem uma forca**, em traço de lápis, com um boneco de palitos inteiro que perde partes a cada erro, como se fossem apagadas. Não há sangue, dor nem morte encenada. Se a pergunta for sobre violência realista ou contra pessoas, a resposta é "não"; se perguntar por violência de desenho animado, fantasia ou referência a enforcamento ou suicídio, **não responda "não" direto**: mande a pergunta exata para o agente.
+Perguntas que se abrem depois do "sim":
+
+| Pergunta | Resposta |
+|---|---|
+| Ambiente da violência | Fantástico |
+| Estilo pixelizado ou infantil? | Não (desenho a lápis simples, não dirigido a crianças pequenas) |
+| Reações à violência | Irrealista |
+| Forma como é apresentada | Implícito, mas não visualizado |
+| Nível de sangue | Nenhum |
+| Cenário de guerra realista ou histórico? | Não |
+| Sons violentos, personagens sinistras ou tom macabro? | Não |
+
+**Por que "sim" para violência:** a pergunta inclui inferências e referências, e o desenho tem uma forca com um boneco pendurado. A cada erro uma parte dele é apagada; na derrota o texto é "O boneco sumiu". Não há sangue, dor nem morte encenada. A terceira resposta é a única de julgamento; a alternativa mais cautelosa é "Sim, com penalizações", porque a derrota encerra a partida.
 
 Se perguntarem sobre moderação: os apelidos passam por um filtro de termos proibidos. O app **não tem** botão de denunciar apelido: responda "não" se a pergunta aparecer.
 
