@@ -10,6 +10,8 @@
 
 > **422 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
 
+> **Public pages (pt-BR):** [Privacy policy](https://kal9941.github.io/salve-o-boneco/privacidade/) · [Account and data deletion](https://kal9941.github.io/salve-o-boneco/excluir-conta/)
+
 > **Language Note:** code, docs and commits are in English; the app's UI text is pt-BR ("Salve o Boneco").
 
 ## ⚡ Executive Summary
@@ -96,7 +98,7 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `request-monitor
 * [x] **R4 — Engagement:** streak, weekly ranking, ads decision.
   * [x] Plan 1 — streak on the daily card and Result, weekly ranking tab; no ads at launch (version 0.5.0.1)
 * [ ] **R5 — Improvements:** stronger nickname filter, 9:00 reminder for the word of the day (Settings toggle), email + password login with a 6-digit email code. *Email login hidden since 0.7.7.3 (D-56): the Gmail account used as Auth SMTP was cancelled; linking is Google only.*
-* [ ] **R6 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks, minimum app version (forced update). *Started in parallel with R5 (D-55); waits for the operator's Play Console app, upload key and `prod` keys.*
+* [ ] **R6 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks, minimum app version (forced update). *Started in parallel with R5 (D-55); Play Console app created, privacy and deletion pages live; waits for the operator's upload key.*
 
 ---
 

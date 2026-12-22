@@ -4,12 +4,12 @@
 
 ## 1. Status
 - **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), reduced build passed on the suite (`T-035` 12/12, `T-036` Google sign-in 3/3); left: the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` left: policy and deletion pages, on hold (D-49). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), reduced build passed on the suite (`T-035` 12/12, `T-036` Google sign-in 3/3); left: the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` policy and deletion pages live; left: policy link in the app, Data safety, content rating. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-004` blocked on items 3–4 (Google link, D-34: manual)
+  - `T-NNN` (suite §6): none open
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -197,6 +197,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - App: Home and Points show the month's points for the level bar ("N pts este mês") and the lifetime total as a statistic; scoring help Níveis copy ("O nível recomeça todo dia 1º…"); the monthly turn card adds "Seu nível voltou para o 1. Bora subir de novo!". Copy shown to the operator before code.
 
 #### R6-01 Production environment
+- Not covered by the suite (`T-004` closed 2026-12-21): Google link of a guest **with points** and the discard dialog (D-34); check by hand together with the Google sign-in on `prod`.
 - Last release (D-33); starts in parallel with R5 (D-55, 2026-12-20; Play Console account approved). Db side done: `prod` created (sa-east-1) with migrations, word seed, anonymous sign-ins and `enable_manual_linking` (`B-009`, 2026-12-17).
 - The same `F-NNN` carries D-38 (additive-only `prod` contract) so the db records it as its own rule for `prod` migrations.
 - Google OAuth client for the **Play app signing** certificate SHA-1 (not only the upload key); `forca.prod.*` values in git-ignored properties (operator); smoke run of the `prod` flavor on the phone.
@@ -214,13 +215,13 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - db `F-015` done 2026-12-20 (acked): `delete_my_account()` → `boolean` (`false` = already gone), `JF001`; everything cascades from `auth.users`; manual web/email procedure for `prod` in db `PROJECT_CONTEXT.md` §9. On `dev`; app must check the session after the delete.
 - 2026-12-21: in-app deletion built in 0.9.0.1 (code 25). Checked on the POCO as a guest: dialog, "Manter", real deletion (15 pts → new guest with 0 pts, kept after a restart), font 100% and 130%. Not checked on a device: signed-in account, offline, dark theme.
 - In-app deletion validated by the suite 2026-12-21 (`T-031`: guest, disposable signed-in account, offline, dark theme). A Google-linked account was not deleted in a test.
-- Still open here: web page for deletion requests, privacy policy, Data safety, content rating.
-- 2026-12-21: privacy policy and deletion page drafted in `../salve-o-boneco` (local folder, not a repo yet; 13+, controller "Salve o Boneco", deletion by email within 15 days). **On hold (operator):** waits for Google to restore the game's Gmail (D-49). Then: replace `EMAIL_DO_JOGO`, operator approves the texts, create the public repo and turn on Pages.
+- Still open here: policy link in the app, Data safety, content rating.
+- 2026-12-21: privacy policy and deletion page drafted in `../salve-o-boneco` (local folder, not a repo yet; 13+, controller "Salve o Boneco", deletion by email within 15 days). Google restored the game's Gmail the same day and the address is in the drafts. Texts approved and published 2026-12-21: public repo `Kal9941/salve-o-boneco` (branch `main`, GitHub Pages) → `https://kal9941.github.io/salve-o-boneco/privacidade/` and `https://kal9941.github.io/salve-o-boneco/excluir-conta/`. The paid nickname change (`R6-07`) will need a purchase paragraph in the policy.
 - Play also requires the policy linked inside the app: link in Settings near the version, mockup first, after the page has its URL.
 - Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; crash logs and diagnostics via Crashlytics, incl. non-fatal call failures since 0.7.7.2; no ads, D-12); content rating questionnaire; target API level at the Play minimum of the upload date.
 
 #### R6-04 Store listing
-- Title "Salve o Boneco – Jogo da Forca" (D-32), short and full description in pt-BR only (Brazil only, D-51; the en-US listing was dropped); 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
+- App created in the Play Console by the operator 2026-12-21 with the title "Salve o Boneco" (without "– Jogo da Forca", optional in D-32; editable in the listing). Short and full description in pt-BR only (Brazil only, D-51; the en-US listing was dropped); 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
 
 #### R6-05 Release tracks
 - Internal testing (operator + agent devices) → closed testing → production. A new personal developer account (D-47) must run a closed test with 12+ testers for 14 days before production access (Play rule on 2026-12-18; re-check in the Play Console when starting): friends and family, invitation written by the agent.

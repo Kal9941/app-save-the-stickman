@@ -10,7 +10,7 @@
 ## A — before the code
 1. **Play Console account (personal, D-47).** play.google.com/console/signup with the Google account that will own the app → "Yourself" → developer name shown on the store (e.g. "Salve o Boneco") → contact email = the game's Gmail (D-49) → pay the one-time US$ 25 → identity verification (document photo) → phone verification → install the Play Console app on an Android phone and verify the device when asked. Approval can take a few days.
 2. **Payments profile.** Play Console → Settings → Payments profile → create (CPF, address, bank account in Brazil). Needed to sell the nickname change (R6-07).
-3. **Create the app.** Play Console → Create app: name "Salve o Boneco – Jogo da Forca", default language Portuguese (Brazil) – pt-BR, App, Free, accept the declarations.
+3. **Create the app.** Play Console → Create app: name "Salve o Boneco", default language Portuguese (Brazil) – pt-BR, **Game** (not App), Free, package `com.kal9941.forca` if asked (permanent), accept the declarations.
 4. **Upload keystore** (on the PC, outside the repo):
    `keytool -genkeypair -v -keystore C:\Users\<you>\keys\forca-upload.jks -alias forca-upload -keyalg RSA -keysize 2048 -validity 10000`
    Use a strong password (keep it in a password manager); back up the `.jks` in two places (e.g. a USB stick and an encrypted cloud folder). Losing it means asking Google for an upload key reset.
@@ -23,7 +23,7 @@
    - APIs & Services → Library → enable **Google Play Android Developer API**.
    - IAM & Admin → Service accounts → create `play-purchases` (no project role) → Keys → Add key → JSON → keep the file outside the repo.
 8. **Link the service account to Play.** Play Console → Users and permissions → Invite new users → the service account email → account permissions: "View app information", "View financial data", "Manage orders and subscriptions" → invite.
-9. **GitHub Pages (D-49).** Create a public repository `salve-o-boneco` (only the public pages go there) → Settings → Pages → Source: deploy from branch `main`, folder `/ (root)`. Tell the agent the repo name: it writes `privacidade/` and `excluir-conta/` there in block A of the code (the agent asks before pushing).
+9. **GitHub Pages (D-49).** Done 2026-12-21: `Kal9941/salve-o-boneco`, URLs in `ROADMAP.md` `R6-03`.
 10. **Production database sync.** Tell the agent "pode aplicar o R5 no prod": the agent opens the db request to apply `F-011`, `F-012`, the word batch 2 and the R6 migrations to `jogo-forca-prod` (db rule: `prod` only with the operator's word).
 11. **Supabase Edge Function secret** (after the agent's db request creates the function): Supabase `prod` dashboard → Edge Functions → Secrets → `PLAY_SERVICE_ACCOUNT_JSON` = the whole JSON of step 7 (also on `dev` for the internal test).
 12. **Testers (D-47).** Collect 12+ Google account emails (friends and family) willing to install from a link and keep the app for 14 days.
