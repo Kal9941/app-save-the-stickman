@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Master Architecture and Domain Context · app-save-the-stickman
 
-> **Updated:** 2026-12-21 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-22 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -22,8 +22,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 | Area | Qty | Scope | Notes |
 |---|---|---|---|
 | Screens | 11 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required (R6) |
-| Unit tests (`@Test`) | 422 | `shared/src/commonTest` 332 · `androidApp/src/test` 90 | static count (`[R-COUNT]`) |
-| **Total tests** | **422** | | E2E lives in `appium-save-the-stickman` |
+| Unit tests (`@Test`) | 424 | `shared/src/commonTest` 332 · `androidApp/src/test` 92 | static count (`[R-COUNT]`) |
+| **Total tests** | **424** | | E2E lives in `appium-save-the-stickman` |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -98,7 +98,7 @@ app-save-the-stickman/
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account, logout and delete dialogs (§10.8) | `account_`, `logout_`, `delete_` | 5 + 5 + 6 | R2, R6 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`), `delete_my_account` |
-| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 27 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
+| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 28 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
 | Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 15 | R2, R5 | `set_nickname`, `profiles.nickname_changes_left` |
 | Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_`, `history_` | 26 + 3 per row + 1 per history row | R2, R4, R5 | `get_ranking`, `ranking_unseen_turns`, `mark_turns_seen`, `ranking_history` |
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
@@ -271,6 +271,7 @@ app-save-the-stickman/
 | `settings_button_nickname` / `settings_text_nickname` | button / text | signed in only (hidden when the profile cannot be read): row "Apelido" with the nickname, or "Escolha seu apelido" when none → `nickname_dialog` ("Trocar apelido", pre-filled); saved → the row shows it |
 | `settings_button_logout` | button | signed in only: "Sair da conta" (`settings_button_logout_loading` while signing out) → `logout_dialog` |
 | `settings_button_delete` | button | last in the account section: "Apagar conta" (signed in) or "Apagar meus dados" (guest), `settings_button_delete_loading` while it runs → `delete_dialog` (R6-03, mockups 51–54) |
+| `settings_button_privacy` | button | fixed footer above the version, guest and signed in: "Política de privacidade" + icon ("abre no navegador"); opens the public policy page in the browser, no browser → notice `error_privacy` (R6-03, artboards 61–63) |
 | `settings_text_version` | text | "Salve o Boneco · versão 0.3.0.1" (`versionName`, 4 parts, from `version.properties`) |
 
 ### 10.10 Nickname dialog (`StandardDialog` + `TextInput`, R2 artboard 19; from Settings, Home footer and Ranking)
