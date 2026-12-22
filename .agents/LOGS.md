@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.7.0: `ask-destructive.js` no longer asks when nothing is lost (temporary folders, build output, local database reset, text); `[R-DESTRUCT]` and `[R-QUEUE]` adjusted; docs lint green.
 - 2026-12-22 · R6-02 first signed AAB (`d833f08`) · upload key created by the operator outside the repo; 0.9.1.2 (code 27) signed, certificate checked against the key, mapping sent to Crashlytics; accepted by the Play Console (Internal testing) with two non-blocking warnings. Not installed on a phone yet.
 - 2026-12-22 · R6-04 store images (`32438c3`) · icon, feature graphic and 4 screenshots in `docs/store/`, artboards 55–60 of the design canvas; ranking screenshot redrawn with invented nicknames. Upload in the Play Console is the operator's.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
