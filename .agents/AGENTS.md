@@ -393,7 +393,7 @@ The README `🔮 Roadmap` section lists every release as a checkbox (`* [x]`/`* 
 | Screen size and orientation (D-53, D-54) | Portrait only. `ui/theme/UiScale.kt` fits the whole UI to the screen (base 1220×2712 px at 520 dpi = operator's Xiaomi); write layouts in plain dp for that screen, never per-device sizes. Check new screens with `adb shell wm size` / `wm density` (e.g. 720x1520@320, 1080x1920@420) and reset both after; long screens may scroll. |
 | Colors and text | Theme tokens only (`MaterialTheme.colorScheme`, brand colors in `ui/theme/Color.kt`) and `MaterialTheme.typography`; no `Color(0x…)`, `fontSize` or `FontWeight` loose in screens. Destructive = brand red. Text never in a color under 4.5:1 contrast on its background. |
 | Errors (server, network or app) | Every error **becomes a notice** (`Notices.error`) and is logged (Logcat `Forca`, never token/word). No exception closes the app. |
-| Light and dark theme | Follows the system; every new element is checked in both themes (P0-02 palette). |
+| Light and dark theme | Follows the app's "Modo escuro" setting, never the phone's, status bar icons included (`applySystemBars`, 0.9.2.1); every new element is checked in both themes (P0-02 palette). |
 | Touch target | Every clickable ≥ 48 dp, keyboard keys included; a repeated button in a list carries the item name in its `contentDescription`. |
 | Automation id | `[R-SELECTOR]` (§8). |
 | Word of the day (R2 plan 3) | `DailyBadge(tag)` (`ui/components/DailyBadge.kt`): the "Palavra do dia · ×2" pill on the daily Game and Result; Home card in `ui/screens/home/DailyCard.kt` (one clickable `Surface` per state, dashed + lock for guests); warm tint only via `ForcaThemeExt.colors.dailyContainer` (text on it: `points`). |

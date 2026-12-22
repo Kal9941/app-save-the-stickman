@@ -2,6 +2,9 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.9.2.1 · 2026-12-22 · code 30
+- Fix: the status bar icons (time, battery, signal) follow the app's dark mode, not the phone's; they were almost invisible with the phone dark and the app light, or the other way round.
+
 ## 0.9.1.4 · 2026-12-22 · code 29
 - R6-03: "Política de privacidade" link at the bottom of Settings, above the version, for guests and accounts; opens the public page in the browser.
 
