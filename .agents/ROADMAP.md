@@ -4,7 +4,7 @@
 
 ## 1. Status
 - **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** signed AAB 0.9.1.3 (code 28; 27 was already used there) uploaded by the operator to Internal testing; waiting for the operator to publish it, add testers, install from the Play Store and say on which phone. Then `R6-01`: read the Play signing SHA-1 from the installed app and give the operator the Google Cloud values. `R6-04` images ready. `R6-03` policy and deletion pages live; policy link in the app built in 0.9.1.4; left: Data safety, content rating. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** signed AAB 0.9.1.3 (code 28; 27 was already used there) uploaded by the operator to Internal testing; installed from the Play Store on the POCO 2026-12-22, which shows 0.9.1.2 (27), not 28. `R6-01`: Google sign-in on `prod` works there, points kept, discard dialog ok; left: consent screen out of Testing, Android 16 sign-in. `R6-04` images ready. `R6-03` policy and deletion pages live; policy link in the app built in 0.9.1.4; left: Data safety, content rating. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 424 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
@@ -24,7 +24,7 @@
 | R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, daily and weekly turn card passed in `T-034`; left: monthly card, from 2027-01-01 | §8 |
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
-| R6-02 | Release build and signing | Signed AAB 0.9.1.3 (28) uploaded to Internal testing; left: install from Play, key backup | §8 |
+| R6-02 | Release build and signing | 0.9.1.2 (27) installed from Play; signed AAB 0.9.1.4 (29) ready to upload; left: upload it, key backup | §8 |
 | R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
@@ -198,12 +198,14 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - App: Home and Points show the month's points for the level bar ("N pts este mês") and the lifetime total as a statistic; scoring help Níveis copy ("O nível recomeça todo dia 1º…"); the monthly turn card adds "Seu nível voltou para o 1. Bora subir de novo!". Copy shown to the operator before code.
 
 #### R6-01 Production environment
-- Not covered by the suite (`T-004` closed 2026-12-21): Google link of a guest **with points** and the discard dialog (D-34); check by hand together with the Google sign-in on `prod`.
 - Last release (D-33); starts in parallel with R5 (D-55, 2026-12-20; Play Console account approved). Db side done: `prod` created (sa-east-1) with migrations, word seed, anonymous sign-ins and `enable_manual_linking` (`B-009`, 2026-12-17).
 - The same `F-NNN` carries D-38 (additive-only `prod` contract) so the db records it as its own rule for `prod` migrations.
 - Google OAuth client for the **Play app signing** certificate SHA-1 (not only the upload key); `forca.prod.*` values in git-ignored properties (operator); smoke run of the `prod` flavor on the phone.
 - 2026-12-21: `prod` smoke green as a guest (`prodDebug` 0.9.0.1 on the POCO; `B-009` in `LOGS.md`). **Left:** Google sign-in on `prod`: Android OAuth client for `com.kal9941.forca` with the Play app signing SHA-1.
 - 2026-12-22: the OAuth clients live in a Google Cloud project **different** from the Firebase one (`salve-o-boneco`): a SHA-1 added in Firebase (or by its MCP) does nothing for the sign-in. The client is created by hand in the Google Cloud console; the SHA-1 can be read from the Play-installed APK (`adb pull` + `apksigner verify --print-certs`).
+- 2026-12-22: the Play-installed APK (POCO, Android 17) carries 3 app signing certificates: classical (v3.0, up to Android 16) and the hybrid pair of v3.2 (new classical + post-quantum, Android 17+). Each SHA-1 needs its own Android OAuth client for `com.kal9941.forca`. Read them with `apksigner verify --print-certs`; the "Source Stamp" one is not used.
+- 2026-12-22: OAuth clients created by the operator; on the Play-installed 0.9.1.2 (POCO, Android 17) `linkGoogle` -> 200, "Conta conectada.", `prod` Home loads. Then the Google account was deleted in the app (`delete done`, new guest), the new guest won a word and linked the same account: 9 pts kept.
+- 2026-12-22: discard dialog (D-34) on the same app: shown for an account with progress (`NeedsConfirm`), "Cancelar" keeps the guest and the points (operator); "Entrar e descartar" goes back to the account (`confirm_switch Switched`). **Left:** sign-in on Android 16 or lower (other certificate), consent screen still in "Testing" (only test users can sign in).
 
 #### R6-02 Release build and signing
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
@@ -213,6 +215,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-22: upload key created by the operator (outside the repo, `forca.release.*` filled); first signed AAB built: 0.9.1.2 (code 27), 9 MB, signature verified, mapping sent to Crashlytics. Copy in `docs/apk/` (git-ignored).
 - 2026-12-22: the Play Console accepted the AAB with two non-blocking warnings: no testers yet, and no native debug symbols (native code should come from libraries, not checked; including the symbols in a later build is optional).
 - 2026-12-22: the AAB uploaded to Internal testing is 0.9.1.3 (code 28, confirmed by the operator); only the build number changed from 27.
+- 2026-12-22: signed AAB 0.9.1.4 (code 29, with the policy link) built from `44a36df` code, same upload certificate as 28; copy in `docs/apk/` (git-ignored), not uploaded yet.
 - **Left:** backup of the key (operator); publish to Internal testing and add testers (`docs/R6_OPERATOR_SETUP.md` B1); install from the Play Store (the `prod` release was not run on a phone yet).
 
 #### R6-03 Play policy compliance
