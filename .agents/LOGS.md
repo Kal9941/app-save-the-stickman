@@ -8,6 +8,8 @@
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
 - 2026-12-21 · `Q-007` (suite `A-006`) · done, acked 2026-12-21: a late 401 dropped the session that replaced it; ignored since 0.9.1.1 (`1fdd017`). Suite `T-032` passed: 8.9 and 6.1 3/3, 2.8 green, no `session invalidated`; no `stale_rejection` line reported.
+- 2026-12-21 · `T-034` (R5-06 daily and weekly turn card) · passed, acked 2026-12-21: new 6.6–6.9 green 2x each on the A25 (`T-034_20261221-2219.apk`), with the db helper `qa_seed_turns` (`S-008`). Not covered: outside tap, week-first order, monthly card (from 2027-01-01).
+- 2026-12-21 · `Q-008` (suite `A-007`) · done, acked 2026-12-21: `ranking_turn_text_position` is decorative and stays out of the dump on purpose; inventory §10.11 fixed, app unchanged; the suite asserts by `ranking_turn_text_place`.
 - 2026-12-21 · `T-035` (R6-02, `devRelease` reduced by R8) · passed, acked 2026-12-21: 1.1, 2.1, 7.3–7.7, 8.1, 8.7–8.10 once each on the A25; five re-run after the USB link dropped (environment). Not run on it: 5.x, Google sign-in.
 - 2026-12-21 · `scripts/publish-apk.sh` · operator request · new `--release` option (`devRelease` reduced by R8, debug key), first used for `T-035`; app unchanged.
 - 2026-12-21 · `T-033` (R6-02, 0.9.1.2) · passed, acked 2026-12-21: light smoke 1.1, 2.1, 8.1 once each on the A25 over USB, `devDebug` APK; the minified release build was not tested by the suite.

@@ -4,12 +4,12 @@
 
 ## 1. Status
 - **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), reduced build passed on the suite (`T-035`, 12/12); left: Google sign-in on the reduced build (`T-036`), the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` left: policy and deletion pages, on hold (D-49). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Resume here:** `R6-02` app side built in 0.9.1.2 (`c591075`), reduced build passed on the suite (`T-035`, 12/12); left: Google sign-in on the reduced build (`T-036`, blocked: needs a Google account on the A25), the operator's upload keystore, then the first real AAB. `R6-01` left: Google sign-in on `prod`. `R6-03` left: policy and deletion pages, on hold (D-49). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 422 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none.
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
   - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`)
-  - `T-NNN` (suite §6): `T-036` open (Google sign-in on the reduced build, R6-02) · `T-034` in triage (daily and weekly turn card, R5-06) · `T-004` blocked on items 3–4 (Google link, D-34: manual)
+  - `T-NNN` (suite §6): `T-036` blocked (Google sign-in on the reduced build, R6-02: the A25 has no Google account, operator) · `T-004` blocked on items 3–4 (Google link, D-34: manual)
 - **Repository:** branch `master`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -21,7 +21,7 @@
 |---|---|---|---|
 | P0-01 | Requirements record | All product and process decisions D-xx | §8 |
 | R5-03 | Email + password | Built, **hidden since 0.7.7.3** (D-56: Auth SMTP gone); returns with an own-domain sender | §8 |
-| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, left: (3) turn card → `T-034`; monthly card from 2027-01-01 | §8 |
+| R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, daily and weekly turn card passed in `T-034`; left: monthly card, from 2027-01-01 | §8 |
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | Upload keystore, Play App Signing, R8, versioning, signed AAB | §8 |
@@ -97,8 +97,6 @@
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
-  - App side (operator, 2026-12-20): 0.7.7.1 maps `unexpected_failure` on create/resend/reset to `EmailError.SendFailed` → notice `error_email_unsent` "Não deu pra enviar o código agora: tente de novo mais tarde." (gates green, 393 `@Test`); `T-NNN` + APK after the commit. Closes when `F-016` fixes the SMTP.
-
 (none open)
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
@@ -208,7 +206,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Operator: Play Console developer account (one-time fee, identity verification) and an upload keystore made with `keytool`, kept outside the repo with a backup. Play App Signing enrolled (Google holds the app signing key).
 - App: `signingConfigs.release` from git-ignored properties (path, passwords, alias; never committed, `[R-IGNORE]`); release build type with R8 + keep rules for supabase-kt/serialization/Ktor, checked by a full game on the phone; `versionCode` bumped on every upload; `bundleProdRelease` AAB (was `R1-08`).
 - 2026-12-21: app side built in 0.9.1.2 (code 27): R8 + resource shrinking (`androidApp/proguard-rules.pro`: only class names kept, libraries bring their rules), `signingConfigs.release` from `forca.release.*` (unsigned without it). `devRelease` signed with the debug key on the POCO: full game with hint, Points, scoring help, Ranking, Settings, 9:00 reminder, no crash; 23.6 MB → 4.1 MB. `bundleProdRelease` signed with a throwaway key (deleted). Not checked on the reduced build: Google sign-in, offline practice, account deletion.
-- 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build). `T-035` passed on the reduced build (`devRelease`): 7.3–7.7, 8.7–8.10 and the smoke, 12/12 once each; 5.x not run on it; Google sign-in on it asked in `T-036` (4.9, 4.11, 8.3).
+- 2026-12-21: suite `T-033` passed (1.1, 2.1, 8.1 once each on the A25, `devDebug` APK, not the reduced build). `T-035` passed on the reduced build (`devRelease`): 7.3–7.7, 8.7–8.10 and the smoke, 12/12 once each; 5.x not run on it; Google sign-in on it asked in `T-036` (4.9, 4.11, 8.3): blocked, the A25 has no Google account; the Google flow opened, nothing points to R8.
 - **Left:** operator's upload keystore + `forca.release.*` (`docs/R6_OPERATOR_SETUP.md` A4–A6), then the first real AAB. A release build uploads its mapping to Crashlytics; for a local test add `-x :androidApp:uploadCrashlyticsMappingFile<Variant>`.
 
 #### R6-03 Play policy compliance
