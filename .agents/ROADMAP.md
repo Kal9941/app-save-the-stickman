@@ -3,8 +3,8 @@
 > **Updated:** 2026-12-23 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R6 Play Store launch — **1 of 7** (`R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** signed AAB 0.9.1.3 (code 28; 27 was already used there) uploaded by the operator to Internal testing; installed from the Play Store on the POCO 2026-12-22, now 0.9.2.1 (30). `R6-01`: Google sign-in on `prod` works there, points kept, discard dialog ok; consent screen in production; left: Android 16 sign-in. `R6-04` images ready. `R6-03` policy and deletion pages live; policy link in the app built in 0.9.1.4; left: Data safety, content rating. Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
+- **Current release:** R6 Play Store launch — **2 of 7** (`R6-03`, `R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
+- **Resume here:** signed AAB 0.9.1.3 (code 28; 27 was already used there) uploaded by the operator to Internal testing; installed from the Play Store on the POCO 2026-12-22, now 0.9.2.1 (30). `R6-01`: Google sign-in on `prod` works there, points kept, discard dialog ok; consent screen in production; left: Android 16 sign-in. `R6-04` images ready. `R6-03` closed 2026-12-23 (content rating "Livre", Data safety approved). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **11 screens · 425 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
@@ -25,7 +25,6 @@
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | 0.9.2.1 (30) in Internal testing, installed from Play; left: key backup | §8 |
-| R6-03 | Play policy compliance | Account deletion (app + web), privacy policy, Data safety, content rating, target API | §8 |
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
@@ -83,8 +82,9 @@
 - [ ] Scoring help (`R5-04`, D-43) · Nickname limit (`R5-05`, D-44) · Monthly ranking (`R5-06`, D-45/D-46) — spec `docs/superpowers/specs/2026-12-18-r5b-points-nickname-ranking-design.md`; mockups 41–48 approved 2026-12-18; R5-04 done (0.7.1.1, `T-019` passed) · R5-05 done (0.7.2.1, `T-020` passed)
 
 ### R6 — Play Store launch (last release, D-33)
+- [x] Play policy compliance (`R6-03`, D-50/D-59) — 2026-12-23: content rating "Livre" (Brazil) and Data safety approved (operator); see `LOGS.md` §2
 - [x] Minimum app version (`R6-06`, D-37/D-48/D-57) — 2026-12-21: 0.8.0.1 (`e4a67d0`), suite `T-030` passed
-- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Play policy compliance (`R6-03`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Paid nickname change (`R6-07`, D-44/D-51)
+- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Paid nickname change (`R6-07`, D-44/D-51)
 
 ## 6. Queue of requests from the database (`db-save-the-stickman`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
@@ -220,18 +220,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - 2026-12-22: signed AAB 0.9.2.1 (code 30) built from `1900633`, uploaded by the operator and installed from Play on the POCO: status bar icons follow the app in light and dark, session and 9 pts kept. Candidate for the closed test.
 - **Left:** backup of the key (operator); publish to Internal testing and add testers (`docs/R6_OPERATOR_SETUP.md` B1); install from the Play Store (the `prod` release was not run on a phone yet).
 
-#### R6-03 Play policy compliance
-- In-app account deletion (Settings) plus a public web URL for deletion requests (Play policy for apps with accounts; RPC in the db via `F-NNN`). D-50: deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest.
-- db `F-015` done 2026-12-20 (acked): `delete_my_account()` → `boolean` (`false` = already gone), `JF001`; everything cascades from `auth.users`; manual web/email procedure for `prod` in db `PROJECT_CONTEXT.md` §9. On `dev`; app must check the session after the delete.
-- 2026-12-21: in-app deletion built in 0.9.0.1 (code 25). Checked on the POCO as a guest: dialog, "Manter", real deletion (15 pts → new guest with 0 pts, kept after a restart), font 100% and 130%. Not checked on a device: signed-in account, offline, dark theme.
-- In-app deletion validated by the suite 2026-12-21 (`T-031`: guest, disposable signed-in account, offline, dark theme). A Google-linked account was not deleted in a test.
-- Still open here: Data safety, content rating.
-- 2026-12-22: answers for Data safety, content rating, app access, listing texts and the tester invitation written in `docs/store/PLAY_CONSOLE_ANSWERS.md`; left: the operator fills the console. The drawing has a gallows: violence is declared as "yes". Data safety and listing texts filled in the console 2026-12-22 (drafts, not sent for review). Data safety is needed from the closed test on, not for Internal testing.
-- 2026-12-22: policy link built in 0.9.1.4 (code 29, D-59), `settings_button_privacy`; `T-037` passed 2026-12-22 (the "no browser" notice not tested). Checked on the Play-installed 0.9.1.4 (POCO, signed in): light and dark, the page opens in the browser, Back returns to Settings.
-- 2026-12-21: privacy policy and deletion page drafted in `../salve-o-boneco` (local folder, not a repo yet; 13+, controller "Salve o Boneco", deletion by email within 15 days). Google restored the game's Gmail the same day and the address is in the drafts. Texts approved and published 2026-12-21: public repo `Kal9941/salve-o-boneco` (branch `main`, GitHub Pages) → `https://kal9941.github.io/salve-o-boneco/privacidade/` and `https://kal9941.github.io/salve-o-boneco/excluir-conta/`. The paid nickname change (`R6-07`) will need a purchase paragraph in the policy.
-- Play also requires the policy linked inside the app: link in Settings near the version, mockup first, after the page has its URL.
-- Privacy policy at a public URL; Data safety form (Supabase auth id, Google account email, game data; crash logs and diagnostics via Crashlytics, incl. non-fatal call failures since 0.7.7.2; no ads, D-12); content rating questionnaire; target API level at the Play minimum of the upload date.
-
 #### R6-04 Store listing
 - App created in the Play Console by the operator 2026-12-21 with the title "Salve o Boneco" (without "– Jogo da Forca", optional in D-32; editable in the listing). Short and full description in pt-BR only (Brazil only, D-51; the en-US listing was dropped); 512 px icon, 1024×500 feature graphic, phone screenshots from the `dev` build with no real personal data.
 - 2026-12-22: images ready in `docs/store/` (icon 512×512, feature graphic 1024×500, 4 phone screenshots 1080×1920; RGB PNG, no alpha), drawn on the design canvas page "R6 · loja" (artboards 55–60). Screenshots 1–3 are real screens of 0.9.1.2 (`dev`, guest); 4 (ranking) is redrawn from the app's measures with invented nicknames, because the real list shows players. Still open: upload in the Play Console (operator).
@@ -248,4 +236,5 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Pairs with D-38: the gate is the exit when a `prod` contract change cannot stay backward compatible.
 
 #### R6-07 Paid nickname change
+- Policy work it brings (from R6-03): purchase paragraph in the privacy policy, Data safety "Histórico de compras", content rating questionnaire again with digital purchases = yes (`docs/store/PLAY_CONSOLE_ANSWERS.md` §6).
 - D-44. Play Billing one-time consumable (price R$ 4,99 set by the operator in Play Console; never shown by the app); Supabase Edge Function verifies the purchase with the Play Developer API and credits one change (db function from R5-05); tested on the internal track.
