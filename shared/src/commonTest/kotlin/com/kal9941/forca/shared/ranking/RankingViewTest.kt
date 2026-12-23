@@ -62,4 +62,59 @@ class RankingViewTest {
         val view = rankingView(RankingKind.Daily, Ranking(listOf(row(1, 10), RankingEntry(null, "x", totalPoints = 5)), RankingEntry(null, null)))
         assertEquals(1, view.rows.size)
     }
+
+    private val me = RankingEntry(12, "kal_9", totalPoints = 64)
+    private fun state(pos: Int, status: String, nickname: String? = null) =
+        RankingEntry(pos, nickname, totalPoints = 100 - pos, ref = "r$pos", status = status)
+
+    @Test // R6-08: the row stays, without the nickname
+    fun hiddenRowsKeepPositionAndPoints() {
+        val rows = rankingView(RankingKind.Daily, Ranking(listOf(state(1, "hidden"), state(2, "hidden")), me)).rows
+        assertEquals(
+            listOf(
+                RowView(1, null, 1, 99, RowStatus.Hidden, "r1"),
+                RowView(2, null, 2, 98, RowStatus.Hidden, "r2"),
+            ),
+            rows,
+        )
+    }
+
+    @Test
+    fun visibleRowKeepsItsRef() {
+        val rows = rankingView(RankingKind.Daily, Ranking(listOf(state(3, "visible", "ana_b")), me)).rows
+        assertEquals(listOf(RowView(3, "ana_b", 3, 97, RowStatus.Visible, "r3")), rows)
+    }
+
+    @Test
+    fun reviewRowHasNoActions() {
+        val row = rankingView(RankingKind.Daily, Ranking(listOf(state(5, "review")), me)).rows.single()
+        assertEquals(RowView(5, null, null, 95, RowStatus.Review, null), row)
+    }
+
+    @Test
+    fun ownRowHasNoActions() {
+        val row = rankingView(RankingKind.Daily, Ranking(listOf(state(12, "visible", "kal_9")), me)).rows.single()
+        assertNull(row.ref)
+        assertEquals("kal_9", row.nickname)
+    }
+
+    @Test // a db without F-017
+    fun oldServerRowsAreVisibleWithoutActions() {
+        val old = listOf(row(1, 64), RankingEntry(2, null, totalPoints = 50))
+        val rows = rankingView(RankingKind.Daily, Ranking(old, me)).rows
+        assertEquals(listOf(RowView(1, "p1", 1, 64, RowStatus.Visible, null)), rows)
+    }
+
+    @Test
+    fun unknownStatusWithoutNicknameIsDropped() {
+        assertEquals(emptyList(), rankingView(RankingKind.Daily, Ranking(listOf(state(1, "other")), me)).rows)
+    }
+
+    @Test
+    fun removedNicknameIsReported() {
+        val view = rankingView(RankingKind.Daily, Ranking(emptyList(), RankingEntry(null, null, nicknameRemoved = true)))
+        assertEquals(true, view.nicknameRemoved)
+        assertEquals(MeView.NeedsNickname, view.me)
+        assertEquals(false, rankingView(RankingKind.Daily, Ranking(emptyList(), me)).nicknameRemoved)
+    }
 }

@@ -16,6 +16,7 @@ class ContrastTest {
         assertAA(Ink, Paper)
         assertAA(Muted, Paper)
         assertAA(Points, Surface)
+        assertAA(SecondaryText, Surface) // ranking row without a nickname (R6-08)
         assertAA(Color.White, Primary)
     }
 
@@ -23,6 +24,7 @@ class ContrastTest {
     fun darkTextPairsPassAA() {
         assertAA(InkDark, PaperDark)
         assertAA(MutedDark, PaperDark)
+        assertAA(MutedDark, SurfaceDark)
         assertAA(PointsTextDark, PointsContainerDark)
         assertAA(PaperDark, PrimaryDark)
         assertAA(PaperDark, ErrorDark)

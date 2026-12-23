@@ -5,10 +5,10 @@
 ## 1. Status
 - **Current release:** R6 Play Store launch — **2 of 8** (`R6-03`, `R6-06` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** signed AAB 0.9.1.3 (code 28; 27 was already used there) uploaded by the operator to Internal testing; installed from the Play Store on the POCO 2026-12-22, now 0.9.2.1 (30). `R6-01`: Google sign-in on `prod` works there, points kept, discard dialog ok; consent screen in production; left: Android 16 sign-in. `R6-04` images ready. `R6-03` closed 2026-12-23 (content rating "Livre", Data safety approved). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **11 screens · 425 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
+- **11 screens · 457 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
-  - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`) · `F-017` open (R6-08, report and hide nicknames)
+  - `B-NNN` (§6): `B-015` in progress (R6-08) · `Q-NNN` (§7): none open
+  - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`) · `F-017` done 2026-12-23 (on `dev` and `prod`), adopted through `B-015`
   - `T-NNN` (suite §6): none open
 - **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
@@ -28,7 +28,7 @@
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
-| R6-08 | Report and hide nicknames | "⋮" on ranking rows, review after 3 reports, Terms of use (D-60); design approved, waits for db `F-017` | §8 |
+| R6-08 | Report and hide nicknames | "⋮" on ranking rows, review after 3 reports, Terms of use (D-60); built 0.10.0.1 on db `F-017`, checked on the A25; left: suite validation, review state (3 reports) and removed-nickname dialog live | §8 |
 
 ---
 
@@ -92,7 +92,15 @@
 
 ### Requests
 
-(none open)
+#### B-015 Report and hide nicknames: contract ready
+- **ID:** `B-015`
+- **Date / origin:** 2026-12-23 · db `F-017` (app `R6-08`, D-60) · migration `20261223212349_f017_nickname_reports.sql` on `dev` and `prod`.
+- **Type:** new RPCs + additive change to `get_ranking`. Contract: `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §8 rows `get_ranking`, `report_nickname`, `hide_player` / `show_player`.
+- **Request:**
+  - Rows gain `ref` and `status` (`visible` / `hidden` / `review`), `nickname` null unless `visible`; `me` gains `nicknameRemoved` and has no `ref` or `status`. The own row carries its `ref`, always `visible`.
+  - Call `report_nickname(p_ref, p_nickname)`, `hide_player(p_ref)`, `show_player(p_ref)`: no result, reload the list. Map `JF022` (nickname changed or player gone, also on hide/show), `JF023` (own row), `JF024` (20 new reports today; nothing is hidden by that call).
+  - The operator reviews in the SQL editor: steps in the db's `PROJECT_CONTEXT.md` §9.
+- **Status:** in progress (2026-12-23: plan `docs/superpowers/plans/2026-12-23-r6-nickname-reports.md`)
 
 ## 7. Queue of requests from the Appium suite (`appium-save-the-stickman`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).

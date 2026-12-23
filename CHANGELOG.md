@@ -2,6 +2,12 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.10.0.1 · 2026-12-23 · code 31
+- R6-08 report and hide nicknames (D-60, db `F-017`): "⋮" on the other players' ranking rows opens "Denunciar apelido" and "Ocultar jogador" ("Mostrar jogador" on a hidden one). A hidden player stays in the list as "Jogador oculto"; after 3 different reports everyone sees "Apelido em análise" until it is decided.
+- A refused nickname: the ranking says "Seu apelido foi removido" and asks for another one, free, with the points kept.
+- Terms of use: line and link in the nickname dialog.
+- Dialogs: with the keyboard open or a large font the text scrolls and the buttons stay visible.
+
 ## 0.9.2.1 · 2026-12-22 · code 30
 - Fix: the status bar icons (time, battery, signal) follow the app's dark mode, not the phone's; they were almost invisible with the phone dark and the app light, or the other way round.
 

@@ -23,8 +23,8 @@ Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotl
 
 | Test type | Qty | Scope | Notes |
 |---|---|---|---|
-| unit | 425 | `shared/src/commonTest` 332 · `androidApp/src/test` 93 | static `@Test` count (`[R-COUNT]`) |
-| **Total tests** | **425** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
+| unit | 457 | `shared/src/commonTest` 353 · `androidApp/src/test` 104 | static `@Test` count (`[R-COUNT]`) |
+| **Total tests** | **457** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -80,6 +80,7 @@ app-save-the-stickman/
 | `select min_version_code from game_rules` (any role, never cached) | `ConfigRepository.minVersionCode()` → `shared/config/VersionGate` (every resume; failure = app opens) | db §8 · `F-014` · D-37/D-48 |
 | `delete_my_account` (guest or account) | `ProfileRepository.deleteAccount()` → `AccountSession.deleteAccount()` (then local sign-out + new guest) | db §8 · `F-015` · D-50 |
 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`) | db §8 · `F-001` done · `B-002` |
+| `report_nickname(p_ref, p_nickname)`, `hide_player(p_ref)`, `show_player(p_ref)` (non-anonymous; `JF022` nickname changed or player gone, `JF023` own row, `JF024` daily limit) and `get_ranking` rows `ref`/`status`, `me.nicknameRemoved` | `RankingRepository` (`ModerationSource`) → `shared/ranking/Moderator` → `PlayerActions` (`RankingViewModel.player`) | db §8 · `F-017` · `B-015` · D-60 |
 | `start_daily`, `daily_status` (non-anonymous; `JF011` day turn, `JF015` guest) | `shared/daily/DailyRepository`; `DailyGameSource` (daily start, same moves through `GameController`), `HomeLoader` (card), `DailyResultViewModel` (position) | db §8 · `F-006` · `B-006` |
 
 ## 9. Supabase environments
@@ -100,8 +101,8 @@ app-save-the-stickman/
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account, logout and delete dialogs (§10.8) | `account_`, `logout_`, `delete_` | 5 + 5 + 6 | R2, R6 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`), `delete_my_account` |
 | Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 28 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
-| Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 15 | R2, R5 | `set_nickname`, `profiles.nickname_changes_left` |
-| Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_`, `history_` | 26 + 3 per row + 1 per history row | R2, R4, R5 | `get_ranking`, `ranking_unseen_turns`, `mark_turns_seen`, `ranking_history` |
+| Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 17 | R2, R5, R6 | `set_nickname`, `profiles.nickname_changes_left` |
+| Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_`, `history_`, `player_`, `report_` | 38 + 4 per row + 1 per history row | R2, R4, R5, R6 | `get_ranking`, `ranking_unseen_turns`, `mark_turns_seen`, `ranking_history`, `report_nickname`, `hide_player`, `show_player` |
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
 | Email · `ui/screens/email/EmailScreen.kt` (§10.13) | `email_` | 34 | R5 | Supabase Auth (`updateUser` email/password, `verifyEmailOtp` email_change/recovery, `resendEmail`, `resetPasswordForEmail`, `signInWith(Email)`) |
 | Scoring help · `ui/screens/points/ScoringHelpScreen.kt` (§10.14) | `help_` | 10 + 3 per section (9) | R5 | config tables + `streak_milestones` (cached `ConfigRepository`) |
@@ -279,7 +280,8 @@ app-save-the-stickman/
 | Tag | Type | What it is / state exposed |
 |---|---|---|
 | `nickname_dialog` | dialog | opened by `settings_button_nickname`, `home_button_nickname` or Ranking |
-| `nickname_text_title` / `nickname_text_body` | text | "Escolha seu apelido" (no nickname yet) or "Trocar apelido" (pre-filled) / "É assim que você aparece no ranking. Seu nome do Google nunca aparece." |
+| `nickname_text_title` / `nickname_text_body` | text | "Escolha seu apelido" (no nickname yet) or "Trocar apelido" (pre-filled) / "É assim que você aparece no ranking. Seu nome do Google nunca aparece."; R6-08 (mockup 71), opened by Ranking once per visit when `me.nicknameRemoved`: "Seu apelido foi removido" / "Ele foi denunciado e não segue os Termos de uso. Escolha outro para voltar ao ranking: é grátis e seus pontos continuam." |
+| `nickname_text_terms` / `nickname_button_terms` | text / button | R6-08 (D-60), under the field in every mode except paid: "Ao salvar, você aceita os Termos de uso. Apelidos ofensivos são removidos." / "Termos de uso" → the public page in the browser (`openTerms`; no browser: error notice) |
 | `nickname_field_name` | field | "Apelido"; keyboard Done = save |
 | `nickname_text_support` | text | "3 a 16 caracteres: letras, números, ponto ou _" (hidden while an error shows) |
 | `nickname_text_error` | text | under the field, dialog stays open: invalid (local check, or `JF012`) "Use 3 a 16 caracteres: letras, números, ponto ou _." · `JF013` "Esse apelido já está em uso." · `JF014` "Esse apelido não é permitido. Escolha outro."; cleared when the field changes |
@@ -294,7 +296,11 @@ app-save-the-stickman/
 | `ranking_tab_daily` / `ranking_tab_weekly` / `ranking_tab_monthly` | tab | "Diário" / "Semanal" / "Mensal" (`selected` = current tab); every tab is points (`get_ranking`, `B-011`); switching shows the tab's last list at once while it reloads |
 | `ranking_text_caption` | text | daily "Pontos de todas as palavras de hoje, palavra do dia (×2) incluída. Zera à meia-noite, horário de Brasília (UTC−3)." · weekly "Pontos ganhos nesta semana, palavra do dia e bônus de sequência incluídos. Zera na segunda às 00:00, horário de Brasília (UTC−3)." · monthly "Pontos ganhos em <mês>, palavra do dia e bônus de sequência incluídos. Zera no dia 1º às 00:00, horário de Brasília (UTC−3)." |
 | `ranking_list` | list | up to 50 rows (players with a nickname only; ties → who reached the total first, db) |
-| `ranking_row_N` / `ranking_text_name_N` / `ranking_text_detail_N` | row / text | position N (1–3 accented badge) / nickname / "N pts" (pt-BR thousands "1.240 pts") |
+| `ranking_row_N` / `ranking_text_name_N` / `ranking_text_detail_N` | row / text | position N (1–3 accented badge) / nickname / "N pts" (pt-BR thousands "1.240 pts"); R6-08: a row hidden by the player reads "Jogador oculto", one under review (3 different reports) "Apelido em análise", both muted, with position and points kept |
+| `ranking_button_more_N` | button | R6-08 (mockups 65–69): "⋮" of row N (`content-desc` "Opções de <apelido>" / "Opções do jogador oculto") → `player_sheet`; absent on the own row and on a row under review |
+| `player_sheet` / `player_text_title` / `player_text_position` / `player_button_close` | sheet / text / button | the player's options / nickname or "Jogador oculto" / "3º no ranking de hoje" (· da semana · do mês) / close |
+| `player_button_report` / `player_button_hide` / `player_button_show` | button | "Denunciar apelido" → `report_dialog` / "Ocultar jogador" (`player_button_hide_loading` while sending) → notice "Jogador ocultado." / hidden row only: "Mostrar jogador" → notice "O jogador voltou a aparecer."; the tab reloads in place |
+| `report_dialog` / `report_text_title` / `report_text_body` / `report_button_confirm` / `report_button_cancel` | dialog / text / button | "Denunciar este apelido?" / "<apelido> vai para análise e fica oculto para você. O jogador não sabe quem denunciou." / "Denunciar" (`report_button_confirm_loading` while sending) → notice "Denúncia enviada. O jogador foi ocultado para você." / "Cancelar"; other outcomes in `docs/USER_MESSAGES.md` |
 | `ranking_text_empty` | text | daily "Ninguém pontuou hoje ainda." · weekly "Ninguém pontuou nesta semana ainda." · monthly "Ninguém pontuou neste mês ainda." |
 | `ranking_loading` / `ranking_button_retry` | progress / button | first load of a tab / "Tentar de novo" after a failure (offline: notice "Sem conexão. Tente de novo."; other: error notice; `JF015` guest: back to Home, no notice) |
 | `ranking_row_me` | row | pinned below the list, always visible: ranked → `ranking_text_me_position`, `ranking_text_me_name` "<apelido> (você)", `ranking_text_me_detail` "N pts"; else only `ranking_text_me_detail` |

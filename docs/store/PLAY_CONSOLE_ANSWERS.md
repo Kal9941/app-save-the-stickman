@@ -76,7 +76,7 @@ Perguntas que se abrem depois do "sim":
 
 **Por que "sim" para violência:** a pergunta inclui inferências e referências, e o desenho tem uma forca com um boneco pendurado. A cada erro uma parte dele é apagada; na derrota o texto é "O boneco sumiu". Não há sangue, dor nem morte encenada. A terceira resposta é a única de julgamento; a alternativa mais cautelosa é "Sim, com penalizações", porque a derrota encerra a partida.
 
-Se perguntarem sobre moderação: os apelidos passam por um filtro de termos proibidos. O app **não tem** botão de denunciar apelido: responda "não" se a pergunta aparecer.
+Se perguntarem sobre moderação: os apelidos passam por um filtro de termos proibidos. A partir da versão 0.10.0.1 o app **tem** denúncia de apelido e opção de ocultar jogador no ranking: responda "sim" se a pergunta aparecer para essa versão ou posterior (até a 0.9.2.1, "não"). Um apelido denunciado por 3 pessoas some para todos até a análise.
 
 ## 4. Página da loja (pt-BR)
 **Nome (30):** Salve o Boneco

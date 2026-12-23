@@ -33,17 +33,26 @@ class RankingLoader(private val source: RankingSource, private val session: susp
     /** Drops every cached tab (a nickname was saved: the lists changed). */
     fun forget() = cache.clear()
 
+    /** After a report/hide/show: the list on screen stays while [kind] reloads; no older list is shown again. */
+    suspend fun refresh(kind: RankingKind) {
+        val shown = (_state.value as? RankingState.Ready)?.takeIf { it.view.kind == kind }
+        cache.clear()
+        load(kind, shown)
+    }
+
     /** Only the latest [load] may publish: a slower older one (other tab) is dropped, result and event. */
     private var generation = 0
 
-    suspend fun load(kind: RankingKind) {
+    suspend fun load(kind: RankingKind) = load(kind, cache[kind])
+
+    private suspend fun load(kind: RankingKind, shown: RankingState.Ready?) {
         val mine = ++generation
-        _state.value = cache[kind] ?: RankingState.Loading
+        _state.value = shown ?: RankingState.Loading
         val next = try {
             session()
             val view = rankingView(kind, source.ranking(kind))
             ForcaLog.event("ranking", kind.arg, "rows=${view.rows.size} me=${meName(view.me)}")
-            RankingState.Ready(view).also { cache[kind] = it }
+            RankingState.Ready(view).also { if (mine == generation) cache[kind] = it }
         } catch (t: Throwable) {
             val error = classify(t) // rethrows cancellation
             if (mine == generation) _events.trySend(error.toEvent())

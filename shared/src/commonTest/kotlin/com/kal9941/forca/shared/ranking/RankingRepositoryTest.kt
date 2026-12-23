@@ -107,4 +107,41 @@ class RankingRepositoryTest {
         val r = repo { respond("""{"code":"JF015","message":"login required","details":null,"hint":null}""", HttpStatusCode.BadRequest, json) }
         assertEquals("JF015", assertFailsWith<AppError.Contract> { r.ranking(RankingKind.Daily) }.code)
     }
+
+    @Test // F-017 / B-015
+    fun decodesRowStates() = runTest {
+        val r = repo {
+            respond(
+                """{"rows":[{"position":1,"nickname":"ana_b","totalPoints":64,"ref":"3f0c","status":"visible"},
+                   {"position":2,"nickname":null,"totalPoints":50,"ref":"9a1d","status":"hidden"}],
+                   "me":{"position":null,"nickname":null,"totalPoints":0,"nicknameRemoved":true}}""",
+                HttpStatusCode.OK, json,
+            )
+        }
+        val ranking = r.ranking(RankingKind.Daily)
+        assertEquals(RankingEntry(1, "ana_b", 64, ref = "3f0c", status = "visible"), ranking.rows[0])
+        assertEquals(RankingEntry(2, null, 50, ref = "9a1d", status = "hidden"), ranking.rows[1])
+        assertTrue(ranking.me.nicknameRemoved)
+    }
+
+    @Test
+    fun moderationRequests() = runTest {
+        val seen = mutableListOf<Pair<String, String>>()
+        val r = repo { req ->
+            seen += req.url.encodedPath.substringAfterLast('/') to
+                (req.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            respond("", HttpStatusCode.NoContent, json)
+        }
+        r.report("3f0c", "ana_b")
+        r.hide("3f0c")
+        r.show("3f0c")
+        assertEquals(
+            listOf(
+                "report_nickname" to """{"p_ref":"3f0c","p_nickname":"ana_b"}""",
+                "hide_player" to """{"p_ref":"3f0c"}""",
+                "show_player" to """{"p_ref":"3f0c"}""",
+            ),
+            seen,
+        )
+    }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,6 +17,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -24,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -35,6 +41,7 @@ import com.kal9941.forca.R
 import com.kal9941.forca.shared.ranking.MeView
 import com.kal9941.forca.shared.ranking.RankingKind
 import com.kal9941.forca.shared.ranking.RankingState
+import com.kal9941.forca.shared.ranking.RowStatus
 import com.kal9941.forca.shared.ranking.RowView
 import com.kal9941.forca.ui.components.LoadingSection
 import com.kal9941.forca.ui.components.ScreenHeader
@@ -56,6 +63,7 @@ fun RankingScreen(
     onRetry: () -> Unit,
     onChooseNickname: () -> Unit,
     onHistory: () -> Unit,
+    onPlayer: (RowView) -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
@@ -114,8 +122,12 @@ fun RankingScreen(
                         Modifier.fillMaxSize().testTag("ranking_list"),
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
-                        items(ready.rows, key = { it.position.toString() + it.nickname }) { row ->
-                            RankRow(row, "ranking_row_${row.position}", "ranking_text_name_${row.position}", "ranking_text_detail_${row.position}")
+                        // hidden rows have no nickname: the position is the only stable key
+                        items(ready.rows, key = { it.position }) { row ->
+                            RankRow(
+                                row, "ranking_row_${row.position}", "ranking_text_name_${row.position}", "ranking_text_detail_${row.position}",
+                                menu = ready.rows.any { it.ref != null }, onPlayer = onPlayer,
+                            )
                         }
                     }
                     state is RankingState.Failed -> TextButtonStd(stringResource(R.string.retry), onRetry, "ranking_button_retry", Modifier.fillMaxWidth())
@@ -128,9 +140,24 @@ fun RankingScreen(
 }
 
 @Composable
-private fun RankRow(row: RowView, tag: String, nameTag: String, detailTag: String, me: Boolean = false) {
+private fun RankRow(
+    row: RowView,
+    tag: String,
+    nameTag: String,
+    detailTag: String,
+    me: Boolean = false,
+    /** The list has "⋮" buttons: a row without one keeps its space, so the points stay aligned. */
+    menu: Boolean = false,
+    onPlayer: (RowView) -> Unit = {},
+) {
     val text = stringResource(R.string.history_row_points, points(row.points ?: 0))
-    val name = if (me) stringResource(R.string.ranking_me_name, row.nickname) else row.nickname
+    val nickname = when (row.status) {
+        RowStatus.Visible -> row.nickname.orEmpty()
+        RowStatus.Hidden -> stringResource(R.string.ranking_row_hidden)
+        RowStatus.Review -> stringResource(R.string.ranking_row_review)
+    }
+    val name = if (me) stringResource(R.string.ranking_me_name, nickname) else nickname
+    val muted = row.status != RowStatus.Visible
     Surface(
         shape = RoundedCornerShape(Buttons.cardRadius),
         color = if (me) ForcaThemeExt.colors.currentTint else MaterialTheme.colorScheme.surface,
@@ -142,7 +169,7 @@ private fun RankRow(row: RowView, tag: String, nameTag: String, detailTag: Strin
             .testTag(tag),
     ) {
         Row(
-            Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            if (menu) Modifier.padding(start = Spacing.md) else Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
@@ -164,6 +191,7 @@ private fun RankRow(row: RowView, tag: String, nameTag: String, detailTag: Strin
             Text(
                 name,
                 style = MaterialTheme.typography.titleMedium,
+                color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).testTag(nameTag),
@@ -175,6 +203,17 @@ private fun RankRow(row: RowView, tag: String, nameTag: String, detailTag: Strin
                 textAlign = TextAlign.End,
                 modifier = Modifier.testTag(detailTag),
             )
+            if (row.ref != null) {
+                IconButton(onClick = { onPlayer(row) }, modifier = Modifier.size(Buttons.compact).testTag("ranking_button_more_${row.position}")) {
+                    Icon(
+                        Icons.Filled.MoreVert,
+                        contentDescription = if (muted) stringResource(R.string.ranking_row_more_hidden) else stringResource(R.string.ranking_row_more, nickname),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else if (menu) {
+                Spacer(Modifier.size(Buttons.compact))
+            }
         }
     }
 }

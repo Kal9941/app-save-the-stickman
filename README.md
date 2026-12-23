@@ -8,7 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/app-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/app-save-the-stickman/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **425 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device. <!-- R-COUNT -->
+> **457 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device. <!-- R-COUNT -->
 
 > **Public pages (pt-BR):** [Privacy policy](https://kal9941.github.io/salve-o-boneco/privacidade/) · [Account and data deletion](https://kal9941.github.io/salve-o-boneco/excluir-conta/)
 
@@ -49,17 +49,17 @@
 | `shared` — points (rows, loader) | 7 |
 | `shared` — platform | 1 |
 | `shared` — settings (dark mode) | 4 |
-| `shared` — ranking (repository, view, loader, periods) | 27 |
+| `shared` — ranking (repository, view, loader, periods, reports) | 48 |
 | `shared` — game (parsing, repository, controller, keys, keyboard rows, result) | 59 |
 | `shared` — offline practice (engine, deck, source) | 18 |
 | `shared` — word of the day (card, repository) | 24 |
 | `shared` — daily reminder | 15 |
 | `androidApp` — theme (contrast, font files, system bars) | 8 |
 | `androidApp` — selector inventory contract | 6 |
-| `androidApp` — screen state and text (email form, code input, reminder time, notification row, nickname flow and messages, ranking text, scoring help, hint reveal, UI scale) | 53 |
-| `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, store links, privacy link, email login hidden) | 15 |
+| `androidApp` — screen state and text (email form, code input, reminder time, notification row, nickname flow and messages, ranking text, player reports, scoring help, hint reveal, UI scale) | 62 |
+| `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, store links, privacy link, terms link, email login hidden) | 17 |
 | `androidApp` — diagnostics and build (call failure, credential log, log history, crash line, Google nonce, version file, practice pack) | 11 |
-| **Total** | **425** <!-- R-COUNT --> |
+| **Total** | **457** <!-- R-COUNT --> |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.

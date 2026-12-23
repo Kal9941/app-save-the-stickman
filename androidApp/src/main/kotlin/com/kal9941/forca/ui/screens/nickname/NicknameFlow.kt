@@ -58,6 +58,11 @@ class NicknameFlow(
         }
     }
 
+    /** The operator refused the nickname (R6-08, mockup 71): choosing another one is free. */
+    fun openRemoved() {
+        if (!_ui.value.open) _ui.value = NicknameUi(open = true, removed = true)
+    }
+
     /** "Ver na loja": the Play purchase ships with R6-07; until then a notice says so. */
     fun openStore() {
         if (!_ui.value.paid) return
@@ -111,4 +116,6 @@ data class NicknameUi(
     val freeChangeNote: Boolean = false,
     /** "Trocar de apelido é pago" instead of the field (mockup 43). */
     val paid: Boolean = false,
+    /** "Seu apelido foi removido" as title and body (mockup 71). */
+    val removed: Boolean = false,
 )
