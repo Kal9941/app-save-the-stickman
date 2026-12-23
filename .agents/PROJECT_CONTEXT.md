@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Master Architecture and Domain Context · app-save-the-stickman
 
-> **Updated:** 2026-12-22 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-23 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -19,11 +19,12 @@
 ## 1. Overview and Canonical Count
 Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §8 `P0-01` D-08). Phase: R1–R4 closed (R1 2026-12-13, R2 2026-12-14, R3 and R4 2026-12-15); now R6, the Play Store launch (last release, D-33), in parallel with the end of R5 improvements (D-39, D-55). Releases: `ROADMAP.md` §2.
 
-| Area | Qty | Scope | Notes |
+**Screens (11):** Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required (R6).
+
+| Test type | Qty | Scope | Notes |
 |---|---|---|---|
-| Screens | 11 | app UI | Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required (R6) |
-| Unit tests (`@Test`) | 425 | `shared/src/commonTest` 332 · `androidApp/src/test` 93 | static count (`[R-COUNT]`) |
-| **Total tests** | **425** | | E2E lives in `appium-save-the-stickman` |
+| unit | 425 | `shared/src/commonTest` 332 · `androidApp/src/test` 93 | static `@Test` count (`[R-COUNT]`) |
+| **Total tests** | **425** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 

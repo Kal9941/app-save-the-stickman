@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · app-save-the-stickman
 
-> **Updated:** 2026-12-22 · **ACF template:** v2.9.0, DEV profile, with the operating rules adopted from `prime-visita-3` (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-23 · **ACF template:** v2.10.0, DEV profile, with the operating rules adopted from `prime-visita-3` (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and selector inventory → `PROJECT_CONTEXT.md` · status, release plan, backlog, decisions and the `Q-NNN` queue → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 > **DEV profile:** this is the app repository. The Appium suite `appium-save-the-stickman` is who tests the app end to end (`[R-APPIUMREQ]`); this repo owns testability (`[R-SELECTOR]`).
@@ -53,7 +53,8 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 | Operator approves a **commit** ("pode commitar", "comita"…) | `[R-PUSH]`: commit on a branch, push, open the PR and merge by the policy of §6.3 in the same turn, without waiting for a separate "push". Stop only if the request says so, if the policy asks for the operator or if something fails (report, never force). |
 | Creating or touching a file that holds a secret or local config (`secrets.properties`, `.env`, keystore, `local.properties`, logs/dumps) **and** before every `git add`/`git commit` | `[R-IGNORE]` (`[R-PRIVATE]`; operator's rule, adopted 2026-12-12 — leak prevention): confirm it is ignored with `git check-ignore -v <file>` (must print the `.gitignore` line); `git status --short` must not list it; `git diff --cached` must not carry a key (`grep -rnE "service_role\|sb_secret_\|eyJ[A-Za-z0-9_-]{20,}"` on staged files is empty). Not ignored → add the pattern to `.gitignore` **before anything else**, re-check, and report the finding to the operator in the turn summary. Only the `*.example` template is committed; real values are never printed. |
 | Before **every** `git commit` | `[R-README]` (status, §11): re-read the README `🔮 Roadmap` section and check it against `ROADMAP.md` §1–§2 and §7 — every release/plan finished in the block is `[x]`, every new blocker the operator must see is named? |
-| Running or committing tests | `[R-ONLY]`: never commit a temporary `@Ignore`; `[R-COUNT]`: canonical count = static `@Test` functions only |
+| Running or committing tests | `[R-ONLY]`: never commit a temporary `@Ignore`; `[R-COUNT]`: canonical count = static `@Test` functions only, every type included |
+| Writing or changing a test count anywhere | `[R-COUNT]` §1.8: the line ends with `<!-- R-COUNT -->`; after a change, `Grep 'R-COUNT'` and update every anchored line in the same turn |
 | Reporting a test or gate run | `[R-RESULT]`: command + passed / failed / skipped / flaky / not run. Zero tests executed, or fewer than expected, is not a pass |
 | Changing, skipping or deleting an existing test | `[R-TESTGUARD]`: only when the requirement changed or the test itself is proven wrong (`[R-CAUSE]`); name the test and the reason in the summary. Never delete, loosen, skip or special-case one to go green; if test and spec conflict, stop and ask |
 | Before a destructive or irreversible operation (drop, `reset --hard`, force-push, bulk delete, resource destroy) | `[R-DESTRUCT]`: the operator's OK for that exact target, in **any** environment; look at what will be lost first. An OK for one target does not cover the next. No need to ask when nothing is lost: temporary folders, build output, throwaways this session created, a local database rebuilt from migrations and seed |
@@ -133,6 +134,7 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 ### 1.5 Documentation sync `[R-SYNC]`
 - In this repository `[R-SYNC]` = `[R-SELECTOR]` (inventory `PROJECT_CONTEXT.md` §10 in the same commit) + `[R-README]` (status section before every commit, §11) + delivery/validation recorded in `LOGS.md` in the same turn.
 - Created/changed/removed a screen → `PROJECT_CONTEXT.md` §1 (counts) and §10 (selectors); `ROADMAP.md` §1–§2.
+- Added/removed a test → recount; `PROJECT_CONTEXT.md` §1, then every line `Grep 'R-COUNT'` finds (`[R-COUNT]`).
 - Created/changed an RPC contract → `PROJECT_CONTEXT.md` §8 in the same turn.
 - Delivered backlog item → leaves `ROADMAP.md` §3/§8, is `[x]` in §2 and becomes ≤ 3 lines in `LOGS.md` §2.
 - Closed request (`[R-QUEUE]`) → stays in the queue until the requester adds `- **Ack:** YYYY-MM-DD` (its monitor must see the closing status); then it leaves `ROADMAP.md` as 1 line in `LOGS.md` §1 (`<ID> (<origin>) · <status>: <result>`). `ROADMAP.md` §1 lists only open or unacknowledged requests.
@@ -144,7 +146,10 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 
 ### 1.8 Canonical count `[R-COUNT]`
 - Canonical count = static `@Test` functions in `shared` and `androidApp` test source sets. Never parameterized runtime counts.
-- The same number appears in `PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1 and the README; recount by Grep whenever a test is created, changed or removed.
+- **Scope:** every automated test of this repository, with one row per type (today: unit only; E2E is in the suite's repository). What is not a test (screens) stays out of the counts table.
+- **Source:** the Total row of `PROJECT_CONTEXT.md` §1. `ROADMAP.md` §1 and the README state the same number.
+- **Anchors:** every line that states the total, in any `.md`, ends with `<!-- R-COUNT -->` (in a table, inside the last cell); one that states the count of a type, with `<!-- R-COUNT: <type> -->` (`<type>` = the row label in that table). New mention = its anchor in the same edit; the docs lint compares them. Never write the count in a code block or diagram. `LOGS.md` keeps the number of its day, with no anchor.
+- Recount by Grep whenever a test is created, changed or removed (`[R-SYNC]`); the lint does not count the code.
 
 ---
 
@@ -270,8 +275,8 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 
 - **Language:** English. A codebase in another language gets a one-line "Language Note" right after the summary line (here: UI text in pt-BR).
 - **Title:** `# <emoji> <Project name> — <one-line scope>`. No version in the title: versions live in the Roadmap.
-- **Badges** (`style=for-the-badge`, one per line, in this order): (1) live CI status, only when CI runs on hosted runners — never a static badge that looks like a status; (2) main tool with the version from the manifest; (3) language or runtime; (4) at most 2 differentiators; (5) `AI Governance-ACF` last, linking to `#-ai-agent-governance-agents`.
-- **Summary line** under the badges: `> **<N> tests** · <targets> · <one sentence of scope>`. N = canonical count (`PROJECT_CONTEXT.md` §1, `[R-COUNT]`). Never "CI green" in text.
+- **Badges** (`style=for-the-badge`, one per line, in this order): (1) live CI status, only when CI runs on hosted runners — never a static badge that looks like a status; (2) main tool with the version from the manifest; (3) language or runtime; (4) at most 2 differentiators (one with a test count has its `[R-COUNT]` anchor); (5) `AI Governance-ACF` last, linking to `#-ai-agent-governance-agents`.
+- **Summary line** under the badges: `> **<N> tests** · <targets> · <one sentence of scope>`. N = canonical count (`PROJECT_CONTEXT.md` §1, `[R-COUNT]`); this line and the Test Distribution total carry the anchor (§1.8). Never "CI green" in text.
 - **Sections, fixed order** (optional ones may be absent, never reordered): `⚡ Executive Summary` → `🔍 Code Tour` → `🏗️ Architecture` → `🧪 Test Distribution` → `🩺 Failure Diagnostics` (optional) → `⚙️ Getting Started` → `🔄 CI/CD` → `🤖 AI Agent Governance (`.agents/`)` → `🔮 Roadmap` (here: holds the "Project status" of §11) → `👤 Author`.
 - **Executive Summary:** table `| Capability | Implementation | Result |`, 5 to 8 rows. Result = a measured fact whose source is in `.agents/` or in CI.
 - **Tone:** facts over adjectives. Never "production-grade", "enterprise-grade", "state-of-the-art", "world-class", "comprehensive", "zero <x>", "self-healing", "ROI".

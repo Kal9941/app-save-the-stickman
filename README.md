@@ -8,7 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/app-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/app-save-the-stickman/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **425 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device.
+> **425 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device. <!-- R-COUNT -->
 
 > **Public pages (pt-BR):** [Privacy policy](https://kal9941.github.io/salve-o-boneco/privacidade/) · [Account and data deletion](https://kal9941.github.io/salve-o-boneco/excluir-conta/)
 
@@ -18,8 +18,8 @@
 | Capability | Implementation | Result |
 |---|---|---|
 | Untrusted client | Game state and scoring only through `security definer` RPCs ([`db-save-the-stickman`](https://github.com/Kal9941/db-save-the-stickman)); the app reads config and its own profile | no client write to any table |
-| Guest-first session | Supabase anonymous sign-in, restored on relaunch; a rejected session is replaced once; an unreachable stored session never becomes a new guest | 9 unit tests (`GuestSessionTest`) |
-| Error handling | Every Supabase failure mapped to `Offline` / `Unauthorized` / `Contract(code)` / `Unknown`; cancellation never swallowed | 7 unit tests (`ErrorClassifierTest`) |
+| Guest-first session | Supabase anonymous sign-in, restored on relaunch; a rejected session is replaced once; an unreachable stored session never becomes a new guest | 25 unit tests (`GuestSessionTest`) |
+| Error handling | Every Supabase failure mapped to `Offline` / `Unauthorized` / `Contract(code)` / `Unknown`; cancellation never swallowed | 9 unit tests (`ErrorClassifierTest`) |
 | Level progress | Display-only progress from `level_config`; the db's level is authoritative | 7 unit tests (`LevelProgressTest`) |
 | Accessible theme | Notebook palette from the approved mockups, light and dark | WCAG AA asserted in `ContrastTest` |
 | Automatable UI | Every element tagged `<screen>_<type>_<name>`, exposed as `resource-id` | inventory in `.agents/PROJECT_CONTEXT.md` §10 |
@@ -59,7 +59,7 @@
 | `androidApp` — screen state and text (email form, code input, reminder time, notification row, nickname flow and messages, ranking text, scoring help, hint reveal, UI scale) | 53 |
 | `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, store links, privacy link, email login hidden) | 15 |
 | `androidApp` — diagnostics and build (call failure, credential log, log history, crash line, Google nonce, version file, practice pack) | 11 |
-| **Total** | **425** |
+| **Total** | **425** <!-- R-COUNT --> |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.
