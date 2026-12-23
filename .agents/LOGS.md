@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-23 (acf) · `.agents/`, `README.md` · operator request · ACF v2.10.0: `R-COUNT` anchors in every line that states the test count, compared by the docs lint; 425 `@Test` confirmed in the code (`shared` 332, `androidApp` 93); README per-class counts corrected (`GuestSessionTest` 25, `ErrorClassifierTest` 9); no app change.
 - 2026-12-22 · `T-037`, `T-038` (suite) · passed: policy link in Settings (guest, account, dark theme) and status bar icons, on the A25 with `T-038_20261222-1705.apk`; not tested: the "no browser" notice.
 - 2026-12-22 · fix 0.9.2.1 (code 30) · status bar icons white on the light paper with the phone dark and the app light: bare `enableEdgeToEdge()` follows the phone's theme → `applySystemBars(dark)` from the app's setting; `SystemBarsTest` guards it. Seen on the POCO during the 0.9.1.4 check; the 4 phone × app theme combinations ok there on `dev`; validated by the suite the same day (`T-038`, A25).
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.9.0: the lint requires a Reading map row for each cold section and counts `[HOT]` in backticks; guard, watcher and `pre-commit` fixes. Rows added to the Reading map: §4.x, §5.
