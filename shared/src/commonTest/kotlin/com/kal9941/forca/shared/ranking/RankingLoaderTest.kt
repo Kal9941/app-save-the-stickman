@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 private class FakeRankings(var error: Throwable? = null) : RankingSource {
     val calls = mutableListOf<RankingKind>()
@@ -76,5 +77,61 @@ class RankingLoaderTest {
         loader.load(RankingKind.Monthly)
         job.cancel()
         assertEquals(RankingState.Loading, seen[1])
+    }
+
+    @Test // R6-08: after a report the open tab reloads in place, the other tabs start fresh
+    fun refreshKeepsTheTabOnScreenAndForgetsTheOthers() = runTest(UnconfinedTestDispatcher()) {
+        val loader = RankingLoader(FakeRankings()) {}
+        loader.load(RankingKind.Monthly)
+        loader.load(RankingKind.Daily)
+        val seen = mutableListOf<RankingState>()
+        val job = launch { loader.state.collect { seen += it } }
+        loader.refresh(RankingKind.Daily)
+        assertTrue(seen.none { it is RankingState.Loading })
+        loader.load(RankingKind.Monthly)
+        job.cancel()
+        assertTrue(seen.any { it is RankingState.Loading })
+    }
+
+    @Test // review: the list from before a report never comes back from the cache
+    fun failedRefreshDropsTheOldList() = runTest(UnconfinedTestDispatcher()) {
+        val source = FakeRankings()
+        val loader = RankingLoader(source) {}
+        loader.load(RankingKind.Daily)
+        source.error = AppError.Offline
+        loader.refresh(RankingKind.Daily)
+        assertEquals(RankingState.Failed(AppError.Offline), loader.state.value)
+        source.error = null
+        val seen = mutableListOf<RankingState>()
+        val job = launch { loader.state.collect { seen += it } }
+        loader.load(RankingKind.Daily)
+        job.cancel()
+        assertEquals(RankingState.Loading, seen[1])
+    }
+
+    @Test // review: a slow load started before the report does not put the old list back in the cache
+    fun outdatedLoadIsNotCached() = runTest(UnconfinedTestDispatcher()) {
+        val slow = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var calls = 0
+        val source = object : RankingSource {
+            override suspend fun ranking(kind: RankingKind, limit: Int): Ranking {
+                val points = ++calls
+                if (points == 1) slow.await()
+                return Ranking(emptyList(), RankingEntry(87, "kal_9", totalPoints = points))
+            }
+        }
+        val loader = RankingLoader(source) {}
+        val old = launch { loader.load(RankingKind.Daily) }
+        loader.refresh(RankingKind.Daily)
+        slow.complete(Unit)
+        old.join()
+        val seen = mutableListOf<RankingState>()
+        loader.load(RankingKind.Monthly)
+        val job = launch { loader.state.collect { seen += it } }
+        loader.load(RankingKind.Daily)
+        job.cancel()
+        val points = seen.filterIsInstance<RankingState.Ready>().filter { it.view.kind == RankingKind.Daily }
+            .map { assertIs<MeView.Ranked>(it.view.me).row.points }
+        assertTrue(1 !in points, points.toString())
     }
 }

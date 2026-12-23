@@ -13,12 +13,19 @@ enum class RankingKind(val arg: String) {
     }
 }
 
-/** One `get_ranking` row (`B-011`): `{position, nickname, totalPoints}`; `me` same shape, `position`/`nickname` null when not ranked. */
+/**
+ * One `get_ranking` row (`B-011`, `B-015`): `{position, nickname, totalPoints, ref, status}`; [ref] = opaque player id,
+ * [status] `visible` | `hidden` | `review`, [nickname] null unless visible. `me` has no ref or status, carries
+ * [nicknameRemoved], and has `position`/`nickname` null when not ranked.
+ */
 @Serializable
 data class RankingEntry(
     val position: Int?,
     val nickname: String?,
     val totalPoints: Int? = null,
+    val ref: String? = null,
+    val status: String? = null,
+    val nicknameRemoved: Boolean = false,
 )
 
 @Serializable

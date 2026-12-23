@@ -8,6 +8,7 @@ import com.kal9941.forca.shared.auth.SessionState
 import com.kal9941.forca.shared.home.LoadEvent
 import com.kal9941.forca.shared.ranking.HistoryLoader
 import com.kal9941.forca.shared.ranking.HistoryState
+import com.kal9941.forca.shared.ranking.Moderator
 import com.kal9941.forca.shared.ranking.RankingKind
 import com.kal9941.forca.shared.ranking.RankingLoader
 import com.kal9941.forca.shared.ranking.RankingState
@@ -46,6 +47,9 @@ class RankingViewModel(container: AppContainer, initial: RankingKind, private va
         loader.load(_tab.value)
     }
 
+    /** Report, hide and show from a row's "⋮" (R6-08). */
+    val player = PlayerActions(viewModelScope, Moderator(container.rankings) { loader.refresh(_tab.value) })
+
     private var prompted = false
 
     init {
@@ -54,7 +58,7 @@ class RankingViewModel(container: AppContainer, initial: RankingKind, private va
             loader.state.collect { s ->
                 if (s is RankingState.Ready && s.view.nickname == null && !prompted) {
                     prompted = true
-                    nickname.open(null)
+                    if (s.view.nicknameRemoved) nickname.openRemoved() else nickname.open(null)
                 }
             }
         }

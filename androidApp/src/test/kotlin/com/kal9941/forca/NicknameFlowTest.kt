@@ -6,6 +6,7 @@ import com.kal9941.forca.shared.profile.NicknameSource
 import com.kal9941.forca.shared.profile.Profile
 import com.kal9941.forca.ui.screens.nickname.NicknameFlow
 import com.kal9941.forca.ui.screens.nickname.NicknameNotice
+import com.kal9941.forca.ui.screens.nickname.NicknameUi
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -86,5 +87,40 @@ class NicknameLimitFlowTest {
         flow.open("ana_b", changesLeft = 1)
         flow.save("ana_c")
         assertEquals(0, left)
+    }
+}
+
+/** R6-08 (D-60, mockup 71): the operator refused the nickname; choosing another is free. */
+class NicknameRemovedFlowTest {
+    private fun source(error: Throwable? = null) = object : NicknameSource {
+        override suspend fun setNickname(name: String): Profile {
+            error?.let { throw it }
+            return Profile(140, 2, nickname = name, nicknameChangesLeft = 0)
+        }
+    }
+
+    @Test
+    fun openRemovedStartsEmptyAndFree() = runTest(UnconfinedTestDispatcher()) {
+        val flow = NicknameFlow(this, NicknameEditor(source())) {}
+        flow.openRemoved()
+        assertEquals(NicknameUi(open = true, removed = true), flow.ui.value)
+    }
+
+    @Test
+    fun savingARemovedNicknameCloses() = runTest(UnconfinedTestDispatcher()) {
+        val flow = NicknameFlow(this, NicknameEditor(source())) {}
+        flow.openRemoved()
+        flow.save("ana_c")
+        assertEquals(NicknameUi(), flow.ui.value)
+        assertEquals(NicknameNotice.Saved, flow.events.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun failedSaveKeepsTheRemovedText() = runTest(UnconfinedTestDispatcher()) {
+        val flow = NicknameFlow(this, NicknameEditor(source(AppError.Offline))) {}
+        flow.openRemoved()
+        flow.save("ana_c")
+        assertEquals(NicknameUi(open = true, removed = true), flow.ui.value)
+        assertEquals(NicknameNotice.Offline, flow.events.tryReceive().getOrNull())
     }
 }

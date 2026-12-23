@@ -1,5 +1,6 @@
 package com.kal9941.forca.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,9 +15,19 @@ import com.kal9941.forca.R
 import com.kal9941.forca.ui.screens.nickname.NicknameUi
 import com.kal9941.forca.ui.screens.nickname.nicknameErrorRes
 
-/** "Escolha seu apelido" / "Trocar apelido" (R2 artboard 19). Shown while [ui] is open. */
+/**
+ * "Escolha seu apelido" / "Trocar apelido" (R2 artboard 19) / "Seu apelido foi removido" (R6-08, mockup 71). Shown
+ * while [ui] is open. Saving accepts the Terms of use, always on screen with their link (D-60).
+ */
 @Composable
-fun NicknameDialog(ui: NicknameUi, onSave: (String) -> Unit, onEdited: () -> Unit, onDismiss: () -> Unit, onStore: () -> Unit = {}) {
+fun NicknameDialog(
+    ui: NicknameUi,
+    onSave: (String) -> Unit,
+    onEdited: () -> Unit,
+    onDismiss: () -> Unit,
+    onStore: () -> Unit,
+    onTerms: () -> Unit,
+) {
     if (!ui.open) return
     if (ui.paid) {
         // mockup 43: no price in the app; the Play Store shows it (D-44)
@@ -34,8 +45,14 @@ fun NicknameDialog(ui: NicknameUi, onSave: (String) -> Unit, onEdited: () -> Uni
     var text by rememberSaveable(ui.initial) { mutableStateOf(ui.initial.orEmpty()) }
     StandardDialog(
         tagPrefix = "nickname",
-        title = stringResource(if (ui.initial == null) R.string.nickname_title else R.string.nickname_title_change),
-        body = stringResource(R.string.nickname_body),
+        title = stringResource(
+            when {
+                ui.removed -> R.string.nickname_removed_title
+                ui.initial == null -> R.string.nickname_title
+                else -> R.string.nickname_title_change
+            },
+        ),
+        body = stringResource(if (ui.removed) R.string.nickname_removed_body else R.string.nickname_body),
         confirmText = stringResource(R.string.nickname_save),
         cancelText = stringResource(R.string.nickname_cancel),
         confirmLoading = ui.saving,
@@ -58,6 +75,17 @@ fun NicknameDialog(ui: NicknameUi, onSave: (String) -> Unit, onEdited: () -> Uni
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.testTag("nickname_text_free_change"),
+                )
+            }
+            Column {
+                Text(
+                    stringResource(R.string.nickname_terms),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("nickname_text_terms"),
+                )
+                TextButtonStd(
+                    stringResource(R.string.nickname_terms_link), onTerms, "nickname_button_terms",
+                    externalLabel = stringResource(R.string.settings_privacy_external),
                 )
             }
         },

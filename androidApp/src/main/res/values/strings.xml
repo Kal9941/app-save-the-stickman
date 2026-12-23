@@ -358,4 +358,34 @@
     <string name="notice_account_created">Conta criada.</string>
     <string name="notice_password_not_set">A senha não foi salva. Use Esqueci a senha para criar uma.</string>
     <string name="settings_account_email">Conta com email</string>
+    <!-- Report and hide nicknames, Terms of use (R6-08, D-60, mockups 65–71) -->
+    <string name="ranking_row_hidden">Jogador oculto</string>
+    <string name="ranking_row_review">Apelido em análise</string>
+    <string name="ranking_row_more">Opções de %1$s</string>
+    <string name="ranking_row_more_hidden">Opções do jogador oculto</string>
+    <string name="player_position_daily">%1$sº no ranking de hoje</string>
+    <string name="player_position_weekly">%1$sº no ranking da semana</string>
+    <string name="player_position_monthly">%1$sº no ranking do mês</string>
+    <string name="player_close">Fechar</string>
+    <string name="player_report">Denunciar apelido</string>
+    <string name="player_report_detail">Para apelido ofensivo ou impróprio</string>
+    <string name="player_hide">Ocultar jogador</string>
+    <string name="player_hide_detail">Só você deixa de ver o apelido</string>
+    <string name="player_show">Mostrar jogador</string>
+    <string name="player_show_detail">O apelido volta a aparecer para você</string>
+    <string name="report_title">Denunciar este apelido?</string>
+    <string name="report_body">%1$s vai para análise e fica oculto para você. O jogador não sabe quem denunciou.</string>
+    <string name="report_confirm">Denunciar</string>
+    <string name="report_cancel">Cancelar</string>
+    <string name="notice_reported">Denúncia enviada. O jogador foi ocultado para você.</string>
+    <string name="notice_player_hidden">Jogador ocultado.</string>
+    <string name="notice_player_shown">O jogador voltou a aparecer.</string>
+    <string name="notice_nickname_changed">Esse apelido mudou. Lista atualizada.</string>
+    <string name="notice_report_limit">Você já fez muitas denúncias hoje. Tente amanhã.</string>
+    <string name="error_moderation">Não deu pra concluir: tente de novo.</string>
+    <string name="nickname_terms">Ao salvar, você aceita os Termos de uso. Apelidos ofensivos são removidos.</string>
+    <string name="nickname_terms_link">Termos de uso</string>
+    <string name="nickname_removed_title">Seu apelido foi removido</string>
+    <string name="nickname_removed_body">Ele foi denunciado e não segue os Termos de uso. Escolha outro para voltar ao ranking: é grátis e seus pontos continuam.</string>
+    <string name="error_terms">Não deu pra abrir os termos: nenhum navegador encontrado.</string>
 </resources>

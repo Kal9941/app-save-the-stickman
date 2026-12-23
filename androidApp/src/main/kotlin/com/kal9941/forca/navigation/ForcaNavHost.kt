@@ -11,6 +11,7 @@ import com.kal9941.forca.ui.screens.home.rankingTap
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.kal9941.forca.shared.ranking.ModerationResult
 import com.kal9941.forca.shared.ranking.RankingKind
 import com.kal9941.forca.ui.screens.ranking.RankingViewModel
 import com.kal9941.forca.ui.screens.ranking.RankingScreen
@@ -39,7 +40,11 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.ui.screens.points.ScoringHelpScreen
+import com.kal9941.forca.ui.screens.ranking.PlayerSheet
 import com.kal9941.forca.ui.screens.ranking.RankingHistorySheet
+import com.kal9941.forca.ui.screens.ranking.moderationNoticeRes
+import com.kal9941.forca.ui.components.openTerms
+import androidx.compose.ui.platform.LocalResources
 import com.kal9941.forca.ui.screens.ranking.RankingTurnCard
 import com.kal9941.forca.ui.screens.ranking.levelResetOnTurn
 import com.kal9941.forca.ui.screens.points.ScoringHelpViewModel
@@ -356,7 +361,15 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onRetry = vm::reload,
                 onChooseNickname = { vm.nickname.open(null) },
                 onHistory = { vm.openHistory() },
+                onPlayer = vm.player::open,
             )
+            val player by vm.player.ui.collectAsStateWithLifecycle()
+            PlayerSheet(
+                player, tab,
+                onAskReport = vm.player::askReport, onReport = vm.player::report,
+                onHide = vm.player::hide, onShow = vm.player::show, onClose = vm.player::close,
+            )
+            ConsumeModerationEvents(vm.player.events, notices)
             val turn by vm.turn.collectAsStateWithLifecycle()
             val monthlyFrom = rememberRules(container)?.monthlyLevelFrom
             turn?.let {
@@ -502,7 +515,12 @@ private fun AccountInUseDialog(points: Int?, onConfirm: () -> Unit, onDismiss: (
 @Composable
 private fun NicknameDialogHost(flow: NicknameFlow, notices: NoticeState) {
     val ui by flow.ui.collectAsStateWithLifecycle()
-    NicknameDialog(ui, onSave = flow::save, onEdited = flow::edited, onDismiss = flow::dismiss, onStore = flow::openStore)
+    val context = LocalContext.current
+    val termsError = stringResource(R.string.error_terms)
+    NicknameDialog(
+        ui, onSave = flow::save, onEdited = flow::edited, onDismiss = flow::dismiss, onStore = flow::openStore,
+        onTerms = { openTerms(open = { openUrl(context, it) }, onError = { notices.error(termsError) }) },
+    )
     val saved = stringResource(R.string.notice_nickname_saved)
     val offline = stringResource(R.string.notice_offline)
     val failed = stringResource(R.string.error_nickname)
@@ -514,6 +532,22 @@ private fun NicknameDialogHost(flow: NicknameFlow, notices: NoticeState) {
                 NicknameNotice.Offline -> notices.offline(offline)
                 NicknameNotice.Failed -> notices.error(failed)
                 NicknameNotice.StoreSoon -> notices.info(storeSoon)
+            }
+        }
+    }
+}
+
+/** Report, hide and show outcomes as notices (R6-08). */
+@Composable
+private fun ConsumeModerationEvents(events: ReceiveChannel<ModerationResult>, notices: NoticeState) {
+    val resources = LocalResources.current
+    LaunchedEffect(events, resources) {
+        for (result in events) {
+            val text = resources.getString(moderationNoticeRes(result))
+            when (result) {
+                ModerationResult.Reported, ModerationResult.Hidden, ModerationResult.Shown -> notices.success(text)
+                ModerationResult.Changed, ModerationResult.DailyLimit -> notices.info(text)
+                is ModerationResult.Failed -> if (result.error == AppError.Offline) notices.offline(text) else notices.error(text)
             }
         }
     }

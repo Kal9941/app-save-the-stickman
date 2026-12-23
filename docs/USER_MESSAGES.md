@@ -28,6 +28,12 @@
 | `notice_logged_out` | Você saiu da conta. | success | sign-out done (Settings → Home as a new guest) |
 | `notice_nickname_saved` | Apelido salvo. | success | nickname dialog saved (Settings, Home footer, Ranking) |
 | `error_nickname` | Não deu pra salvar o apelido: tente de novo. | error | `set_nickname` failure (not offline, not a field error) |
+| `error_terms` | Não deu pra abrir os termos: nenhum navegador encontrado. | error | "Termos de uso" in the nickname dialog with no app to open the page (R6-08) |
+| `notice_reported` | Denúncia enviada. O jogador foi ocultado para você. | success | Ranking: `report_nickname` done (R6-08) |
+| `notice_player_hidden` / `notice_player_shown` | Jogador ocultado. / O jogador voltou a aparecer. | success | Ranking: `hide_player` / `show_player` done |
+| `notice_nickname_changed` | Esse apelido mudou. Lista atualizada. | info | Ranking: `JF022` on report, hide or show (nickname changed or player gone); the list reloads |
+| `notice_report_limit` | Você já fez muitas denúncias hoje. Tente amanhã. | info | Ranking: `JF024`; nothing was hidden |
+| `error_moderation` | Não deu pra concluir: tente de novo. | error | Ranking: report, hide or show failure (not offline) |
 | `nickname_error_invalid` | Use 3 a 16 caracteres: letras, números, ponto ou _. | field | nickname dialog: local check or `JF012` |
 | `nickname_error_taken` | Esse apelido já está em uso. | field | nickname dialog: `JF013` |
 | `nickname_error_not_allowed` | Esse apelido não é permitido. Escolha outro. | field | nickname dialog: `JF014` |

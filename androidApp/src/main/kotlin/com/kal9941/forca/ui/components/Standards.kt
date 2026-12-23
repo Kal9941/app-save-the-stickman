@@ -60,6 +60,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.safeDrawingPadding
 import com.kal9941.forca.R
 import com.kal9941.forca.ui.theme.Buttons
 import com.kal9941.forca.ui.theme.ForcaThemeExt
@@ -213,6 +217,7 @@ fun ScreenHeader(
 /**
  * Every yes/no decision and one-button notice. Dialogs render in their own window, so the
  * automation-id switch is applied again on the content root ([R-SELECTOR], AGENTS.md §8).
+ * When it does not fit (keyboard open, large font) the text scrolls and the actions stay visible.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -235,9 +240,11 @@ fun StandardDialog(
     /** Extra content between the body and the actions (e.g. a [TextInput]). Keep it the LAST parameter: a trailing lambda binds here. */
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    Dialog(onDismissRequest = onDismiss) {
+    // the dialog window gets the keyboard inset only without the default fitting
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(decorFitsSystemWindows = false)) {
         Column(
             Modifier
+                .safeDrawingPadding()
                 .semantics { testTagsAsResourceId = true }
                 .testTag("${tagPrefix}_dialog")
                 .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(Buttons.cardRadius))
@@ -245,11 +252,16 @@ fun StandardDialog(
                 .padding(Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("${tagPrefix}_text_title"))
-            if (body != null) {
-                Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("${tagPrefix}_text_body"))
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+            ) {
+                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("${tagPrefix}_text_title"))
+                if (body != null) {
+                    Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("${tagPrefix}_text_body"))
+                }
+                content?.invoke(this)
             }
-            content?.invoke(this)
             val colors = if (confirmDanger) {
                 ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
             } else {
