@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · app-save-the-stickman
 
-> **Updated:** 2026-12-23 · **ACF template:** v2.10.0, DEV profile, with the operating rules adopted from `prime-visita-3` (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-23 · **ACF template:** v2.11.0, DEV profile, with the operating rules adopted from `prime-visita-3` (operator's decision, 2026-12-11) · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and selector inventory → `PROJECT_CONTEXT.md` · status, release plan, backlog, decisions and the `Q-NNN` queue → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand through the **Map** below. Section numbering is preserved on both sides.
 > **DEV profile:** this is the app repository. The Appium suite `appium-save-the-stickman` is who tests the app end to end (`[R-APPIUMREQ]`); this repo owns testability (`[R-SELECTOR]`).
