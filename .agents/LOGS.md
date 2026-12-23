@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-23 · `B-015` (db `F-017`) · done, acked 2026-12-23: report, hide and show in the ranking (`0c9eb61`, 0.10.0.1), checked on the A25 against `dev`; review state, refused nickname and `JF024` not validated live (suite `T-039`).
 - 2026-12-23 · `R6-03` · Play Console, reported by the operator: content rating questionnaire approved ("Livre" in Brazil) and Data safety form approved.
 - 2026-12-23 (acf) · `.agents/`, `AGENTS.md`, `.claude/settings.json`, CI · operator request · ACF v2.11.0: `check-tests.js` runs on CI as a warning, context warning above 200k tokens, root `AGENTS.md` that points to `.agents/`; no test changed.
 - 2026-12-23 (acf) · `.agents/`, `README.md` · operator request · ACF v2.10.0: `R-COUNT` anchors in every line that states the test count, compared by the docs lint; 425 `@Test` confirmed in the code (`shared` 332, `androidApp` 93); README per-class counts corrected (`GuestSessionTest` 25, `ErrorClassifierTest` 9); no app change.
@@ -81,6 +82,7 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, what it covers) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-23 · R6-08 Report and hide nicknames (D-60, db `F-017`, `0c9eb61`, PR #12, 0.10.0.1) · "⋮" on ranking rows, review after 3 reports, refused nickname, terms page and link; spec and plan in `docs/superpowers/`, mockups 65–71. Suite `T-039` passed (4.18, 6.10–6.15 new); not validated: daily report limit (`JF024`).
 - 2026-12-23 · R6-03 Play policy compliance (D-50, D-58, D-59, db `F-015`; 0.9.0.1 and 0.9.1.4) · account deletion in the app and by web page, public privacy policy (`Kal9941/salve-o-boneco`) linked in Settings, content rating "Livre", Data safety approved. Suite `T-031`, `T-037` passed; not tested: the "no browser" notice.
 - 2026-12-21 · P0-03 Design spec + implementation plan · closed as a record: 6 specs (R1–R5) and 13 plans in `docs/superpowers/`; R6 follows `docs/R6_OPERATOR_SETUP.md` and the item bodies in `ROADMAP.md` §8.
 - 2026-12-21 · R6-06 Minimum app version (D-37, D-48, D-57, db `F-014`, `e4a67d0`, 0.8.0.1) · blocking "Atualize o app" screen when the installed `versionCode` is below the server minimum, checked on start and on every return; opens normally when it cannot be read. Suite `T-030` passed (1.2, 1.3).
