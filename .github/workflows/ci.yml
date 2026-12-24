@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
-      allure: ${{ steps.allure.outcome }}
+      allure: ${{ steps.allure-upload.outcome }}
     env:
       # Placeholders: the unit tests never reach Supabase or Google; real keys stay in the git-ignored secrets.properties.
       CI_PROPS: >-
@@ -66,6 +66,7 @@ jobs:
         timeout-minutes: 3
         run: bash scripts/allure-report.sh shared/build/test-results androidApp/build/test-results
       - name: Upload the Allure report
+        id: allure-upload
         if: ${{ !cancelled() && steps.allure.outcome == 'success' }}
         continue-on-error: true
         uses: actions/upload-artifact@v4
@@ -88,7 +89,7 @@ jobs:
           retention-days: 7
 
   publish-allure:
-    # Red runs are published too: the page shows the last run of main as it was.
+    # Red runs are published too; a run without the results of every suite keeps the previous page.
     name: Publish Allure report (GitHub Pages)
     needs: unit-and-lint
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.unit-and-lint.outputs.allure == 'success' }}
