@@ -258,6 +258,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 - (no heuristics recorded yet)
 
 ## 5. Reports, build and diagnostics `[R-ERR]`
+- CI: JUnit XML of the unit tests in the artifact `junit` (90 days) and as an Allure report on GitHub Pages (`scripts/allure-report.sh`, `scripts/publish-allure.sh`; branch `gh-pages`, never delete it: it holds the trend).
 - Gradle reports in `*/build/reports/` (tests, lint); Logcat (tag `Forca`) for runtime; Supabase logs for RPC/RLS errors; the suite's evidence folder for `A-NNN`.
 
 ---

@@ -10,6 +10,8 @@
 
 > **481 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device. <!-- R-COUNT -->
 
+[![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/app-save-the-stickman/)
+
 > **Public pages (pt-BR):** [Privacy policy](https://kal9941.github.io/salve-o-boneco/privacidade/) · [Account and data deletion](https://kal9941.github.io/salve-o-boneco/excluir-conta/)
 
 > **Language Note:** code, docs and commits are in English; the app's UI text is in Portuguese ("Salve o Boneco"), English ("Save the Stickman") and Spanish ("Salva al Monigote").
@@ -69,7 +71,7 @@
 4. Install on a phone: `adb -s <serial> install -r androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk`; `ANDROID_SERIAL=<serial> scripts/listen-phone.sh` keeps the app log.
 
 ## 🔄 CI/CD
-[GitHub Actions](.github/workflows/ci.yml) runs the unit tests (`:shared:allTests`, `:androidApp:testDevDebugUnitTest`) and `lintDevDebug` on every push to `main` and every pull request, with placeholder Supabase/Google values (the unit tests never reach the network). The APK build and the phone validation stay local; the Appium suite covers the app end to end.
+[GitHub Actions](.github/workflows/ci.yml) runs the unit tests (`:shared:allTests`, `:androidApp:testDevDebugUnitTest`) and `lintDevDebug` on every push to `main` and every pull request, with placeholder Supabase/Google values (the unit tests never reach the network). A push to `main` publishes the unit test results, with their history, as an [Allure report](https://kal9941.github.io/app-save-the-stickman/); a pull request keeps its report as an artifact for 14 days. The APK build and the phone validation stay local; the Appium suite covers the app end to end.
 
 ## 🤖 AI Agent Governance (`.agents/`)
 Agent work follows the Agents Context Framework (ACF 2.1.0, DEV profile): rules, context, plan and history in four files, read hot/cold.

@@ -44,7 +44,7 @@ app-save-the-stickman/
 ├── .agents/skills/request-monitor/  ACF queue watch (§6.4 of AGENTS.md)
 ├── shared/       (R1) KMP: models, Supabase repositories, game logic, tests
 ├── androidApp/   (R1) Compose UI, navigation, theme, ui/components
-├── scripts/      (R1) publish-apk.sh, listen-phone.sh
+├── scripts/      (R1) publish-apk.sh, listen-phone.sh · allure-report.sh, publish-allure.sh (CI)
 └── docs/         (R1) USER_MESSAGES.md, superpowers/specs, store/ (Play Store images)
 ```
 
