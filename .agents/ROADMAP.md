@@ -8,8 +8,8 @@
 - **Next upload:** AAB 0.10.0.1 (31) with `R6-08`, built and signed 2026-12-23, waits for the operator to upload it; the privacy policy covers nickname reports since 2026-12-23.
 - **11 screens · 457 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
-  - `F-NNN` (db §5): `F-018` open 2026-12-24 (three languages, R6-09) · `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`) · `F-017` done 2026-12-23 (on `dev` and `prod`), acked
+  - `B-NNN` (§6): `B-016` in triage (language in the contract, R6-09 part 2) · `Q-NNN` (§7): none open
+  - `F-NNN` (db §5): `F-018` in progress 2026-12-24 (three languages, R6-09; delivery 1 on `dev`) · `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`) · `F-017` done 2026-12-23 (on `dev` and `prod`), acked
   - `T-NNN` (suite §6): none open
 - **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
@@ -29,7 +29,7 @@
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, in the three languages (D-64/D-66) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
-| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design approved 2026-12-24, db `F-018` open, mockups next; production waits for it | §8 |
+| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design and mockups 72–81 approved 2026-12-24, db `F-018` open, plan 1 (texts, switch) written; production waits for it | §8 |
 
 ---
 
@@ -94,7 +94,16 @@
 
 ### Requests
 
-(none open)
+#### B-016 Language in the contract: ready on dev
+- **ID:** `B-016`
+- **Date / origin:** 2026-12-24 · db `F-018` delivery 1 (app `R6-09`, D-61..D-66) · migration `20261224182724_f018_languages.sql` on `dev`, not on `prod`.
+- **Type:** contract, additive. `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §8 rows `start_or_resume_game`, `start_daily`, `daily_status`, `GameState`.
+- **Request:**
+  - Send `p_language` (`pt` / `en` / `es`) on the three RPCs; without it, Portuguese. `GameState` returns `language`, the language of that game's word: use it for an open game or today's attempt, which keep their own language.
+  - Map `JF026` (unknown language).
+  - Until the English and Spanish words arrive (delivery 2), those languages answer `JF008` on a start and `unavailable` in `daily_status`.
+- **Status:** in triage (2026-12-24) — plan: adopted in part 2 of `R6-09` (`p_language`, `language` in the game state, `JF026`, start without words), right after part 1 (texts and switch)
+
 
 ## 7. Queue of requests from the Appium suite (`appium-save-the-stickman`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
@@ -250,4 +259,5 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-44. Play Billing one-time consumable (price R$ 4,99 set by the operator in Play Console; never shown by the app); Supabase Edge Function verifies the purchase with the Play Developer API and credits one change (db function from R5-05); tested on the internal track.
 
 #### R6-09 Portuguese, English and Spanish
-- Design `docs/superpowers/specs/2026-12-24-r6-languages-design.md` (stages, risks), approved by the operator 2026-12-24; db request `F-018` opened the same day (language in the contract, words without regional terms). Open: who reads the word samples; GDPR confirmed by a professional; names checked in the store.
+- Design `docs/superpowers/specs/2026-12-24-r6-languages-design.md` (stages, risks), approved by the operator 2026-12-24; db request `F-018` opened the same day (language in the contract, words without regional terms). Mockups 72–81 approved 2026-12-24 (canvas page "R6 · idiomas"): reset times in the player's local time.
+- Plan 1 (texts, formats, switch; needs nothing from the db): `docs/superpowers/plans/2026-12-24-r6-languages-plan-1-ui.md`. Plan 2 (words by language) after `F-018`. Open: who reads the word samples; GDPR confirmed by a professional; names checked in the store.
