@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kal9941.forca.R
+import com.kal9941.forca.ui.language.currentLanguage
+import com.kal9941.forca.ui.language.number
 import com.kal9941.forca.shared.config.GameConfig
 import com.kal9941.forca.shared.points.LevelRow
 import com.kal9941.forca.shared.points.LevelRowState
@@ -80,7 +82,7 @@ private fun PointsContent(
         if (progress.monthly) {
             item {
                 Text(
-                    stringResource(R.string.points_lifetime, com.kal9941.forca.ui.screens.ranking.points(progress.total)),
+                    stringResource(R.string.points_lifetime, number(progress.total, currentLanguage())),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ForcaThemeExt.colors.muted,
                     modifier = Modifier.testTag("points_text_total"),

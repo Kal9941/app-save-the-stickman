@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -45,6 +46,7 @@ import com.kal9941.forca.ui.components.TextButtonStd
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Home (P0-02 artboard `Main`; R2 artboards 11 guest / 14 signed in). [progress] null = still loading.
@@ -91,6 +93,9 @@ fun HomeScreen(
                     Text(
                         stringResource(R.string.app_name_display),
                         style = MaterialTheme.typography.displayMedium,
+                        // the English and Spanish names are longer: one line in every language
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(28.sp, MaterialTheme.typography.displayMedium.fontSize),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.testTag("home_text_title"),
                     )

@@ -62,7 +62,7 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 | Adding a dependency | `[R-DEPS]`: only if the current stack cannot do it; confirm the exact name in the official registry, pin it, commit the lockfile, name it in the summary |
 | Fixing a failure | `[R-DIAG]`: 2 attempts on the same cause or 3 fixes on the same target → stop and ask; `[R-CAUSE]`: real bug × test/environment error |
 | Closing the turn | `[R-SYNC]`: docs synced in the same turn; summary of what was touched (`[R-TOUCHED]`) |
-| Writing a comment, commit or doc | `[R-COMMENT]`: English (UI strings in pt-BR via resources); `[R-COMMIT]`: Conventional Commits in English, no AI attribution |
+| Writing a comment, commit or doc | `[R-COMMENT]`: English (UI strings via resources, in the three languages); `[R-COMMIT]`: Conventional Commits in English, no AI attribution |
 | First action of every session | `[R-START]`: run `init-project-context` before reading an issue, investigating or editing, even when the operator opens with a direct request |
 | Any mention of `update-context` or `pre-commit` | `[R-SKILL-MANUAL]`: they run only when the operator asks; never invoke or offer them on your own (`request-monitor` is armed at session start, §6.4) |
 | Reading an issue or PR | `[R-READ]`: the body **and every comment**, plus linked PRs; decisions often live in the comments |
@@ -109,7 +109,7 @@ Operational discipline checklist, valid for **every** turn, whatever was asked.
 | `R-CAUSE` | Separate app defects from test/environment defects; never force green. |
 | `R-ISSUE` | The issue/task identifier is the one the operator states in chat, never inferred from pasted text. |
 | `R-COMMIT` | Conventional Commits (`feat`/`fix`/`refactor`/`chore`/`docs`/`test`) in English: concise header + imperative technical bullets; single quotes inside the message. **Never** an AI attribution (`Co-Authored-By: Claude …`, "Generated with Claude Code"). |
-| `R-COMMENT` | Code comments, docs and commits in English. User-facing text in pt-BR, only in string resources (no hard-coded UI strings). |
+| `R-COMMENT` | Code comments, docs and commits in English. User-facing text only in string resources (no hard-coded UI strings), always in the three languages in the same change: `values-pt` (source), `values` (US English, the fallback) and `values-es` (neutral Latin American, "tú"); `StringsParityTest` guards names, placeholders and plurals (R6-09). |
 | `R-INCR` | Discovered a behavior, contract or fragility → record it in `.agents/` in the same turn, in the `[R-DOC]` format. |
 | `R-TOUCHED` | Every turn summary lists what was created/changed (file, identifier), without waiting to be asked. |
 | `R-SEC` | No own backend: the app talks to Supabase directly, so the client is untrusted; the enforcement lives in `db-save-the-stickman` (its `[R-SEC]`). The word in play, scoring and ranking writes happen only inside Postgres RPC functions (`security definer`); tables are RLS-on with no direct client write to game/score tables. Only the anon key ships in the APK; the service-role key never enters this repository. |

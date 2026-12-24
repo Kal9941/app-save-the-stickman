@@ -73,28 +73,32 @@ android {
         }
     }
 
+    // the three languages stay in every install: the player switches inside the app (R6-09)
+    androidResources { localeFilters += listOf("en", "pt", "pt-rBR", "es", "es-rUS") }
+    bundle { language { enableSplit = false } }
+
     flavorDimensions += "env"
     productFlavors {
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Salve o Boneco dev")
             // D-36: test-only QA login through intent extras; never in prod.
             buildConfigField("boolean", "QA_LOGIN_ENABLED", "true")
             buildConfigField("boolean", "LOG_HISTORY", "true")
+            buildConfigField("boolean", "LANGUAGES_ENABLED", "true")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Salve o Boneco")
             buildConfigField("boolean", "QA_LOGIN_ENABLED", "false")
             buildConfigField("boolean", "LOG_HISTORY", "false")
+            // R6-09: on only when `prod` has the words of the three languages; until then the app stays in Portuguese
+            buildConfigField("boolean", "LANGUAGES_ENABLED", "false")
         }
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
-        resValues = true
     }
 
     compileOptions {
@@ -128,6 +132,7 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

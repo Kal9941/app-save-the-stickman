@@ -2,6 +2,13 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.11.0.1 · 2026-12-24 · code 32
+- R6-09 part 1, three languages (D-61, D-66): every text in Portuguese, English and Spanish, with numbers, dates and positions in each language's form; other phone languages read English.
+- Settings › Aparência: row "Idioma" opens the choice between Português, English and Español. `dev` only for now: `prod` stays in Portuguese, without the row, until the English and Spanish words exist (part 2).
+- Reset times in the player's own time: on a phone away from Brasília's time, the word of the day, rankings and scoring help say when they turn there. No change on a phone in Brasília's time.
+- The 9:00 reminder and the app's name on the phone follow the language too.
+- `Q-009`: a notice of its own for the weekly report limit (db `JF027`, 7 a week; the daily limit goes to 3).
+
 ## 0.10.0.1 · 2026-12-23 · code 31
 - R6-08 report and hide nicknames (D-60, db `F-017`): "⋮" on the other players' ranking rows opens "Denunciar apelido" and "Ocultar jogador" ("Mostrar jogador" on a hidden one). A hidden player stays in the list as "Jogador oculto"; after 3 different reports everyone sees "Apelido em análise" until it is decided.
 - A refused nickname: the ranking says "Seu apelido foi removido" and asks for another one, free, with the points kept.

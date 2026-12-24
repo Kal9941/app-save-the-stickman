@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.kal9941.forca.R
+import com.kal9941.forca.ui.language.dailyResetText
 import com.kal9941.forca.shared.game.Difficulty
 import com.kal9941.forca.shared.game.ResultSummary
 import com.kal9941.forca.ui.components.PrimaryButton
@@ -276,9 +277,9 @@ private fun PlaceCard(place: DailyPlace, onNickname: () -> Unit) {
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.testTag("result_text_daily_rank"),
                     )
-                    PlaceText(stringResource(R.string.result_daily_position))
+                    PlaceText(dailyResetText(R.string.result_daily_position))
                 }
-                DailyPlace.NotScored -> PlaceText(stringResource(R.string.result_daily_not_scored))
+                DailyPlace.NotScored -> PlaceText(dailyResetText(R.string.result_daily_not_scored))
                 DailyPlace.NeedsNickname -> Column(Modifier.weight(1f)) {
                     PlaceText(stringResource(R.string.ranking_me_needs_nickname_daily))
                     TextButtonStd(stringResource(R.string.ranking_choose_nickname), onNickname, "result_button_nickname")

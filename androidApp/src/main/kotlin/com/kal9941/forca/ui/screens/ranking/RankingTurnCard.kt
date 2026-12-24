@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kal9941.forca.R
+import com.kal9941.forca.ui.language.currentLanguage
+import com.kal9941.forca.ui.language.number
 import com.kal9941.forca.shared.ranking.RankingKind
 import com.kal9941.forca.shared.ranking.RankingTurn
 import com.kal9941.forca.ui.components.SecondaryButton
@@ -49,8 +51,9 @@ private fun String.capitalized() = replaceFirstChar { it.uppercase() }
 @Composable
 fun RankingTurnCard(turn: RankingTurn, onGo: () -> Unit, onHistory: () -> Unit, onDismiss: () -> Unit, levelReset: Boolean = false) {
     val today = todayInBrasilia()
-    val label = periodLabel(turn.kind, turn.periodStart, today)
-    val next = nextPeriodLabel(turn.kind, turn.periodStart, today)
+    val lang = currentLanguage()
+    val label = periodLabel(turn.kind, turn.periodStart, today, lang)
+    val next = nextPeriodLabel(turn.kind, turn.periodStart, today, lang)
     val position = turn.position.toString()
     val title = when (turn.kind) {
         RankingKind.Daily -> stringResource(R.string.ranking_turn_title_daily, label)
@@ -58,9 +61,9 @@ fun RankingTurnCard(turn: RankingTurn, onGo: () -> Unit, onHistory: () -> Unit, 
         RankingKind.Monthly -> stringResource(R.string.ranking_turn_title_monthly, label.capitalized())
     }
     val body = when (turn.kind) {
-        RankingKind.Daily -> stringResource(R.string.ranking_turn_body_daily, label, points(turn.points))
-        RankingKind.Weekly -> stringResource(R.string.ranking_turn_body_weekly, label, points(turn.points))
-        RankingKind.Monthly -> stringResource(R.string.ranking_turn_body_monthly, label, points(turn.points))
+        RankingKind.Daily -> stringResource(R.string.ranking_turn_body_daily, label, number(turn.points, lang))
+        RankingKind.Weekly -> stringResource(R.string.ranking_turn_body_weekly, label, number(turn.points, lang))
+        RankingKind.Monthly -> stringResource(R.string.ranking_turn_body_monthly, label, number(turn.points, lang))
     }
     val fresh = when (turn.kind) {
         RankingKind.Daily -> stringResource(R.string.ranking_turn_fresh_daily)

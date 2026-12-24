@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Save the Stickman" when LANGUAGES_ENABLED turns on in `prod` (R6-09) -->
+    <string name="app_name">Salve o Boneco</string>
+</resources>

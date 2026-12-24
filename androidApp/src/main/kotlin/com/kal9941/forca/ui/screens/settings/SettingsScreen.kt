@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kal9941.forca.R
+import com.kal9941.forca.ui.language.AppLanguage
 import com.kal9941.forca.shared.auth.AccountInfo
 import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.ui.components.DangerButton
@@ -78,6 +79,9 @@ fun SettingsScreen(
     deleting: Boolean = false,
     onDelete: () -> Unit = {},
     onPrivacy: () -> Unit = {},
+    /** Null = no "Idioma" row (languages off, R6-09). */
+    language: AppLanguage? = null,
+    onLanguage: () -> Unit = {},
 ) {
     val leaving = signingOut || deleting
     var askDelete by rememberSaveable { mutableStateOf(false) }
@@ -120,6 +124,12 @@ fun SettingsScreen(
                         onDarkMode,
                         tag = "dark",
                     )
+                    if (language != null) {
+                        ValueRow(
+                            stringResource(R.string.settings_language), stringResource(languageName(language)),
+                            "settings_button_language", "settings_text_language",
+                        ) { if (!leaving && !googleBusy) onLanguage() }
+                    }
                 }
                 // the 9:00 reminder is for accounts only (D-41): guests never see the section
                 if (!account.loading && !account.isGuest) {
@@ -262,8 +272,18 @@ private fun SwitchRow(title: String, hint: String, on: Boolean, onChange: (Boole
 /** "Apelido" row: the public nickname (or "Escolha seu apelido"); tapping opens the nickname dialog. */
 @Composable
 private fun NicknameRow(nickname: String?, onClick: () -> Unit) {
-    val label = stringResource(R.string.settings_nickname)
-    val value = nickname ?: stringResource(R.string.settings_nickname_none)
+    ValueRow(
+        stringResource(R.string.settings_nickname),
+        nickname ?: stringResource(R.string.settings_nickname_none),
+        "settings_button_nickname", "settings_text_nickname",
+        highlight = nickname == null,
+        onClick = onClick,
+    )
+}
+
+/** A label, its current value and a chevron; [highlight] = nothing chosen yet. */
+@Composable
+private fun ValueRow(label: String, value: String, tag: String, valueTag: String, highlight: Boolean = false, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(Buttons.cardRadius),
@@ -273,7 +293,7 @@ private fun NicknameRow(nickname: String?, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .semantics(mergeDescendants = true) { contentDescription = "$label, $value" }
-            .testTag("settings_button_nickname"),
+            .testTag(tag),
     ) {
         Row(
             Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
@@ -285,10 +305,10 @@ private fun NicknameRow(nickname: String?, onClick: () -> Unit) {
                 Text(
                     value,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (nickname == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag("settings_text_nickname"),
+                    modifier = Modifier.testTag(valueTag),
                 )
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)

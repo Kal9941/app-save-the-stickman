@@ -91,6 +91,9 @@ import com.kal9941.forca.ui.screens.home.HomeViewModel
 import com.kal9941.forca.ui.screens.offline.OfflineScreen
 import com.kal9941.forca.ui.screens.points.PointsScreen
 import com.kal9941.forca.ui.screens.points.PointsViewModel
+import com.kal9941.forca.ui.language.chooseLanguage
+import com.kal9941.forca.ui.language.currentLanguage
+import com.kal9941.forca.ui.screens.settings.LanguageSheet
 import com.kal9941.forca.ui.screens.settings.SettingsScreen
 import com.kal9941.forca.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.CancellationException
@@ -305,6 +308,15 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             }
             val context = LocalContext.current
             val privacyError = stringResource(R.string.error_privacy)
+            val language = currentLanguage()
+            var choosingLanguage by remember { mutableStateOf(false) }
+            if (choosingLanguage) {
+                LanguageSheet(
+                    language,
+                    onChoose = { choosingLanguage = false; chooseLanguage(it) },
+                    onClose = { choosingLanguage = false },
+                )
+            }
             SettingsScreen(
                 darkMode = dark,
                 onDarkMode = vm::setDarkMode,
@@ -329,6 +341,8 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 deleting = deleting,
                 onDelete = vm::deleteAccount,
                 onPrivacy = { openPrivacyPolicy(open = { openUrl(context, it) }, onError = { notices.error(privacyError) }) },
+                language = language.takeIf { BuildConfig.LANGUAGES_ENABLED },
+                onLanguage = { choosingLanguage = true },
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
             NicknameDialogHost(vm.nickname, notices)
@@ -546,7 +560,7 @@ private fun ConsumeModerationEvents(events: ReceiveChannel<ModerationResult>, no
             val text = resources.getString(moderationNoticeRes(result))
             when (result) {
                 ModerationResult.Reported, ModerationResult.Hidden, ModerationResult.Shown -> notices.success(text)
-                ModerationResult.Changed, ModerationResult.DailyLimit -> notices.info(text)
+                ModerationResult.Changed, ModerationResult.DailyLimit, ModerationResult.WeeklyLimit -> notices.info(text)
                 is ModerationResult.Failed -> if (result.error == AppError.Offline) notices.offline(text) else notices.error(text)
             }
         }

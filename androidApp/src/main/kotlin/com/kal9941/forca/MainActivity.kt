@@ -1,9 +1,10 @@
 package com.kal9941.forca
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
@@ -29,12 +30,20 @@ import com.kal9941.forca.shared.auth.QA_EXTRA_MIN_VERSION
 import com.kal9941.forca.shared.auth.parseQaMinVersion
 import com.kal9941.forca.ui.components.NoticeHost
 import com.kal9941.forca.ui.components.NoticeState
+import com.kal9941.forca.ui.language.heldLanguage
+import com.kal9941.forca.ui.language.override
 import com.kal9941.forca.ui.screens.update.UpdateRequiredScreen
 import com.kal9941.forca.ui.theme.ForcaTheme
 import com.kal9941.forca.ui.theme.applySystemBars
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+    /** Before the first frame, so a held language never shows another one first (R6-09). */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        heldLanguage(BuildConfig.LANGUAGES_ENABLED)?.let { applyOverrideConfiguration(it.override()) }
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

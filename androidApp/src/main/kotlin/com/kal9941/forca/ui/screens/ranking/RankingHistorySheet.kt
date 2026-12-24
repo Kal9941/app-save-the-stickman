@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import com.kal9941.forca.R
+import com.kal9941.forca.ui.language.currentLanguage
+import com.kal9941.forca.ui.language.number
 import com.kal9941.forca.shared.ranking.HistoryRow
 import com.kal9941.forca.shared.ranking.HistoryState
 import com.kal9941.forca.shared.ranking.RankingKind
@@ -102,6 +104,7 @@ fun RankingHistorySheet(state: HistoryState, onRetry: (RankingKind) -> Unit, onC
 
 @Composable
 private fun BestCard(best: HistoryRow, kind: RankingKind, today: java.time.LocalDate) {
+    val lang = currentLanguage()
     Surface(
         shape = RoundedCornerShape(Buttons.cardRadius),
         color = ForcaThemeExt.colors.currentTint,
@@ -117,7 +120,7 @@ private fun BestCard(best: HistoryRow, kind: RankingKind, today: java.time.Local
             Column {
                 Text(stringResource(R.string.history_best_label), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(R.string.history_best_detail, best.position.toString(), periodLabel(kind, best.periodStart, today), points(best.points)),
+                    stringResource(R.string.history_best_detail, best.position.toString(), periodLabel(kind, best.periodStart, today, lang), number(best.points, lang)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("history_text_best"),
@@ -129,8 +132,9 @@ private fun BestCard(best: HistoryRow, kind: RankingKind, today: java.time.Local
 
 @Composable
 private fun HistoryRowItem(row: HistoryRow, kind: RankingKind, today: java.time.LocalDate, index: Int) {
-    val period = periodLabel(kind, row.periodStart, today)
-    val pts = stringResource(R.string.history_row_points, points(row.points))
+    val lang = currentLanguage()
+    val period = periodLabel(kind, row.periodStart, today, lang)
+    val pts = stringResource(R.string.history_row_points, number(row.points, lang))
     val pos = stringResource(R.string.history_row_position, row.position.toString())
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) { contentDescription = "$period, $pos, $pts" }
