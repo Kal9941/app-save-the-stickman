@@ -1,15 +1,15 @@
 # ROADMAP.md — Status, Release Plan, Backlog and Queues · app-save-the-stickman
 
-> **Updated:** 2026-12-23 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R6 Play Store launch — **3 of 8** (`R6-03`, `R6-06`, `R6-08` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
+- **Current release:** R6 Play Store launch — **3 of 9** (`R6-03`, `R6-06`, `R6-08` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** signed AAB 0.9.1.3 (code 28; 27 was already used there) uploaded by the operator to Internal testing; installed from the Play Store on the POCO 2026-12-22, now 0.9.2.1 (30). `R6-01`: Google sign-in on `prod` works there, points kept, discard dialog ok; consent screen in production; left: Android 16 sign-in. `R6-04` images ready. `R6-03` closed 2026-12-23 (content rating "Livre", Data safety approved). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **Next upload:** AAB 0.10.0.1 (31) with `R6-08`, built and signed 2026-12-23, waits for the operator to upload it; the privacy policy covers nickname reports since 2026-12-23.
 - **11 screens · 457 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none open · `Q-NNN` (§7): none open
-  - `F-NNN` (db §5): `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`) · `F-017` done 2026-12-23 (on `dev` and `prod`), acked
+  - `F-NNN` (db §5): `F-018` open 2026-12-24 (three languages, R6-09) · `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`) · `F-017` done 2026-12-23 (on `dev` and `prod`), acked
   - `T-NNN` (suite §6): none open
 - **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
@@ -26,9 +26,10 @@
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
 | R6-02 | Release build and signing | 0.9.2.1 (30) in Internal testing, installed from Play; left: key backup | §8 |
-| R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, pt-BR only (D-51) | §8 |
+| R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, in the three languages (D-64/D-66) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
+| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design approved 2026-12-24, db `F-018` open, mockups next; production waits for it | §8 |
 
 ---
 
@@ -86,7 +87,7 @@
 - [x] Play policy compliance (`R6-03`, D-50/D-59) — 2026-12-23: content rating "Livre" (Brazil) and Data safety approved (operator); see `LOGS.md` §2
 - [x] Minimum app version (`R6-06`, D-37/D-48/D-57) — 2026-12-21: 0.8.0.1 (`e4a67d0`), suite `T-030` passed
 - [x] Report and hide nicknames (`R6-08`, D-60) — 2026-12-23: 0.10.0.1 (`0c9eb61`), suite `T-039` passed; see `LOGS.md` §2
-- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Paid nickname change (`R6-07`, D-44/D-51)
+- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Paid nickname change (`R6-07`, D-44/D-51) · Three languages (`R6-09`, D-61..D-66)
 
 ## 6. Queue of requests from the database (`db-save-the-stickman`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
@@ -162,6 +163,12 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-45 **Rankings Diário · Semanal · Mensal** (operator, 2026-12-18): Diário = points of every ranked word today (×2 and streak included, shows "N pts"); Semanal unchanged; Mensal replaces Geral (month points, resets 00:00 of day 1); ties → who reached the score first; captions explain the reset in Brasília time (UTC−3); levels keep lifetime points.
 - D-46 **Ranking turns** (operator, 2026-12-18): on the first Ranking visit after any turn (day, week, month) in which the player was ranked, an animation shows the final position, once per turn; "Meu histórico" on the "você" row opens a sheet with the tab's finished periods (30 days, 12 weeks, 12 months), best highlighted.
 - D-47 **Play account** (operator, 2026-12-18): a new personal developer account; production access needs the closed test (12+ testers for 14 days, Play rule at this date) → R6-05 plans the closed test with friends and family; the agent writes the invitation.
+- D-61 **One language option** (operator, 2026-12-24): Português, English, Español in Settings; texts, words, hints and categories change together; other phone languages → English.
+- D-62 **One world ranking** (operator, 2026-12-24): points, level and rankings add up in any language.
+- D-63 **`Ñ`** (operator, 2026-12-24): keyboard A–Z everywhere, `N` reveals `Ñ` (D-13); ambiguous words (AÑO / ANO) left out.
+- D-64 **Worldwide launch, Europe included** (operator, 2026-12-24; replaces D-51's Brazil only): production waits for the three languages; the closed test goes on in Portuguese.
+- D-65 **Words** (operator, 2026-12-24): 900 online + 150 practice in English and in Spanish before the launch, written natively, never translated; no regional terms in words or hints, same rule as in Portuguese: the db request must say so.
+- D-66 **Names and variants** (operator, 2026-12-24): "Save the Stickman", "Salva al Monigote" (availability not checked); US English, neutral Latin American Spanish.
 - D-60 **Report and hide nicknames** (operator, 2026-12-23; mockups 65–71 approved): free nickname kept, "⋮" on ranking rows to report or hide; 3 different reporters hide it for everyone until the operator decides; refused = erased and blocked, a new one is free, points kept; Terms of use shown before saving a nickname.
 - D-59 **Privacy policy link** (operator, 2026-12-22; mockup option A approved, artboards 61–63): fixed link above the version in Settings, guest and account, opens the public page in the browser.
 - D-58 **Account deletion, UI** (operator, 2026-12-21; mockups 51–54 approved): red link last in Settings › Conta, one dialog, no typed confirmation; guests can delete their data too ("Apagar meus dados").
@@ -169,7 +176,7 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - D-48 **Forced update** (operator, 2026-12-18): a minimum `versionCode` in the db, read at app start; below it a blocking "Atualize o app" screen with the Play link (R6-06). No Play In-App Updates.
 - D-49 **Public pages** (operator, 2026-12-18): privacy policy and the account-deletion request page on GitHub Pages (a public repo with only those pages); public contact = the game's dedicated Gmail (store listing, policy, OAuth consent).
 - D-50 **Account deletion** (operator, 2026-12-18): deletes everything at once (auth user, profile, nickname, games, ranking snapshots, history); the app returns as a new guest. In app (Settings) and by request on the web page (R6-03).
-- D-51 **Distribution** (operator, 2026-12-18): Brazil only, store listing pt-BR only (the en-US listing of R6-04 is dropped). The paid nickname change ships in this release (D-44, R6-07).
+- D-51 **Distribution** (operator, 2026-12-18; countries and listing languages replaced by D-64/D-66): Brazil only, store listing pt-BR only (the en-US listing of R6-04 is dropped). The paid nickname change ships in this release (D-44, R6-07).
 - D-52 **Monthly level** (operator, 2026-12-18): the level is the band of the points earned in the current month (same sum as the Mensal ranking, same thresholds 0 · 100 · 300 · 700 · 1500); lifetime `total_points` is kept as a statistic; the monthly turn card says "Seu nível voltou para o 1"; first reset 2027-01-01 00:00 BRT. Replaces "você nunca desce de nível" (D-17 stays: the db computes it).
 - D-53 **Portrait only** (operator, 2026-12-18): `MainActivity` `screenOrientation=portrait` (lint `LockedOrientationActivity`/`DiscouragedApi` accepted in the manifest). Android 16+ ignores it on large screens (sw ≥ 600dp), so tablets/unfolded foldables may still rotate; phones stay portrait. Keyboard last row centred (V under P, Z under T) in the same change.
 - D-54 **Same layout on every phone** (operator, 2026-12-18): the whole UI scales like a picture fitted to the screen (`ui/theme/UiScale.kt`, base = the operator's Xiaomi 1220×2712 px at 520 dpi, smaller of width/height scale, clamped 80–130%); system font followed up to 130%. Audit on simulated screens: same proportions, no scroll on 20:9 and 16:9; a 720×1520 phone scrolls ~10 px (system bars are not scaled); a big font may scroll.
@@ -241,3 +248,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R6-07 Paid nickname change
 - Policy work it brings (from R6-03): purchase paragraph in the privacy policy, Data safety "Histórico de compras", content rating questionnaire again with digital purchases = yes (`docs/store/PLAY_CONSOLE_ANSWERS.md` §6).
 - D-44. Play Billing one-time consumable (price R$ 4,99 set by the operator in Play Console; never shown by the app); Supabase Edge Function verifies the purchase with the Play Developer API and credits one change (db function from R5-05); tested on the internal track.
+
+#### R6-09 Portuguese, English and Spanish
+- Design `docs/superpowers/specs/2026-12-24-r6-languages-design.md` (stages, risks), approved by the operator 2026-12-24; db request `F-018` opened the same day (language in the contract, words without regional terms). Open: who reads the word samples; GDPR confirmed by a professional; names checked in the store.
