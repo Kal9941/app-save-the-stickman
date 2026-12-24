@@ -232,6 +232,8 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 | Supabase dashboard (dev) | RPC logs, auth users (schema and migrations: `db-save-the-stickman`) |
 | Firebase MCP `crashlytics_*` (2026-12-14) | read/close crashes by app id (`dev` `1:623808745381:android:ae522151d4af8dd5e7a24c`); no key, uses the Firebase login; needs the Crashlytics API enabled (403 otherwise). Since 0.7.7.2 failed calls arrive as non-fatals, one issue per call and status: `crashlytics_get_report` `topIssues` with `issueErrorTypes: [NON_FATAL]` (read the `firebase://guides/crashlytics/reports` guide first); they upload on the next app start |
 | Android Studio Layout Inspector · Appium Inspector · `uiautomator dump` | Compose tree; confirm a tag is visible as resource-id |
+| `adb shell cmd locale set-app-locales <pkg> --user 0 --locales en` (2026-12-24, R6-09) | sets the app's language (Android 13+; `''` clears it). Without `--user 0` it did nothing; set right after an install, before the first open, it can be lost |
+| `adb shell cmd alarm set-timezone <zone>` with `settings put global auto_time_zone 0` (2026-12-24) | checks local reset times; restore the zone and `auto_time_zone 1` |
 | Git Bash + `adb shell … /sdcard/…` (2026-12-14) | Git Bash rewrites `/sdcard/x` into a Windows path: the dump comes out empty. Prefix `export MSYS_NO_PATHCONV=1` (or run from PowerShell) |
 
 ### 2.3 Failure signatures (Grep the log/error)
@@ -245,6 +247,10 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 | Compose slot parameters (`StandardDialog`) | the `content` slot stays the **last** parameter and callers pass slots by name; a new optional slot goes before it | 2026-12-14: `confirmSlot` added after `content` made the nickname dialog's trailing lambda (the field) replace the confirm button — "Salvar" vanished, no unit test caught it (operator report) |
 | Selector inventory (`SelectorInventoryTest`) | any string literal shaped `x_y` in `src/main` is read as a test tag: name non-tag keys without `_` (e.g. saved-state `rankingTab`) | 2026-12-14: key `"ranking_tab"` failed `everySourceTagIsInventoried` |
 | Play Store links (`storeLinks`) | open `market://` with `setPackage("com.android.vending")`, web page as fallback | 2026-12-21 (R6-06): a bare `market://` opened Xiaomi's own store chooser (`com.xiaomi.mipicks`) on the POCO |
+| Holding the app in one language (`LanguageHold.kt`) | override the configuration in `attachBaseContext` and in the worker's context; never save a per-app language to force it | 2026-12-24 (R6-09): a saved one comes after the first frame, misses a reminder sent before the first open and can erase the player's choice |
+| Texts outside the activity (worker, notification) | `Context.inAppLanguage(...)`, never `applicationContext.getString` | 2026-12-24 (R6-09): before Android 13 the application context keeps the phone's language |
+| New or changed text | the three `strings.xml` in the same change; `values` is English, `values-pt` the source | 2026-12-24 (R6-09): `StringsParityTest` fails on a missing name, placeholder or plural |
+| Phone shared with the suite's session | tell that session before installing and when the phone is free; if texts or version look wrong, read `versionName` first | 2026-12-24: the suite reinstalled 0.10.0.1 in the middle of a check and the screens looked like a language bug |
 | Phone checks after a suite run | the suite leaves the app signed in to its QA account (email/password, `qa_reset_player` points): read Settings before trusting what the phone shows, and restore the operator's Google account at the end | 2026-12-14: Ranking showed "Klismam" 99 pts (QA) beside kal_9 — read as a duplicate of the operator's account |
 
 ## 4. System heuristics `[R-UI]`

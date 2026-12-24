@@ -6,6 +6,10 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-24 · `F-019` (db) · done, acked 2026-12-24: `prod` received `S-009`, `S-010`, `F-018` delivery 1 and `S-011` (30 migrations, no new words, 3 reports a day and 7 a week); not validated through the app.
+- 2026-12-24 · `R6-02` · AAB 0.11.0.1 (32) built, signed and uploaded to Play testing by the operator; replaces 31, never uploaded; not yet checked on a phone from the store.
+- 2026-12-24 · `R6-09` part 1 (`73cbcdd`, PR #16, 0.11.0.1) · texts in three languages, language option (`dev`), local reset times; 481 tests, checked on the A25 against `dev`; independent review: 3 important findings on the `prod` hold in Portuguese, fixed. Suite `T-040` in progress.
+- 2026-12-24 · `B-017` (db `S-011`) · done, acked 2026-12-24: `JF027` has its own notice in the three languages (`73cbcdd`, 0.11.0.1); not validated live (suite `T-040`).
 - 2026-12-23 · `B-015` (db `F-017`) · done, acked 2026-12-23: report, hide and show in the ranking (`0c9eb61`, 0.10.0.1), checked on the A25 against `dev`; review state, refused nickname and `JF024` not validated live (suite `T-039`).
 - 2026-12-23 · `R6-03` · Play Console, reported by the operator: content rating questionnaire approved ("Livre" in Brazil) and Data safety form approved.
 - 2026-12-23 (acf) · `.agents/`, `AGENTS.md`, `.claude/settings.json`, CI · operator request · ACF v2.11.0: `check-tests.js` runs on CI as a warning, context warning above 200k tokens, root `AGENTS.md` that points to `.agents/`; no test changed.
