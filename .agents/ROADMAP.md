@@ -10,9 +10,9 @@
 - **Last upload:** AAB 0.11.0.1 (32), built and signed 2026-12-24, copy in `docs/apk/` (git-ignored), uploaded by the operator to Play testing the same day; not yet checked on a phone from the store; it carries `R6-08` too, so 31 is no longer needed. The languages stay off in `prod`. The privacy policy covers nickname reports since 2026-12-23.
 - **11 screens · 481 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): `B-016` in triage (language in the contract, R6-09 part 2) · `Q-NNN` (§7): `Q-009` done 2026-12-24 (weekly report limit)
+  - `B-NNN` (§6): `B-016` in triage (language in the contract, R6-09 part 2) · `Q-NNN` (§7): none
   - `F-NNN` (db §5): `F-018` in progress 2026-12-24 (three languages, R6-09; contract on `dev` and `prod`, first 300 words per language on `dev`)
-  - `T-NNN` (suite §6): `T-040` in triage 2026-12-24 (three languages, weekly report limit)
+  - `T-NNN` (suite §6): none
 - **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -112,12 +112,7 @@
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
-#### Q-009 Notice for the weekly report limit
-- **ID:** `Q-009`
-- **Date / origin:** 2026-12-24 · operator's decision, given in the suite's session (changes D-60): reports go from 20 a day to **3 a day and 7 a week** (Monday 00:00 BRT). The db side is `S-011` (db §6).
-- **Request:** map the new weekly error code of `report_nickname` (chosen by the db in `S-011`) to its own info notice, in every language of the app. Today only `JF024` is mapped (`notice_report_limit`, "…Tente amanhã."); an unknown code would show the generic `error_moderation`. Suggested text: "Você já fez muitas denúncias nesta semana. Tente na próxima." As with the daily limit, nothing is hidden and the list stays. The daily notice does not change. If the terms page or any screen states the old number, update it.
-- **Validate:** suite scenario for the weekly limit, next to 6.16 (daily), on the APK of the `T-NNN` you open.
-- **Status:** done on 2026-12-24 — `JF027` → `notice_report_limit_week` in the three languages, 0.11.0.1 (`73cbcdd`, PR #16); suite `T-040`. Not validated live.
+None open.
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.
@@ -269,6 +264,6 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 #### R6-09 Portuguese, English and Spanish
 - Design `docs/superpowers/specs/2026-12-24-r6-languages-design.md` (stages, risks), approved by the operator 2026-12-24; db request `F-018` opened the same day (language in the contract, words without regional terms). Mockups 72–81 approved 2026-12-24 (canvas page "R6 · idiomas"): reset times in the player's local time.
 - Plan 1 (texts, formats, switch; needs nothing from the db): `docs/superpowers/plans/2026-12-24-r6-languages-plan-1-ui.md`. Plan 2 (words by language) after `F-018`. Open: who reads the word samples; GDPR confirmed by a professional; names checked in the store.
-- 2026-12-24: part 1 merged (`73cbcdd`, PR #16, 0.11.0.1); suite `T-040`. Off in `prod` through `LANGUAGES_ENABLED`: to turn it on, change the flag, restore the names in `src/prod/res/values{,-es}/app_name.xml` and delete `src/prod/res/xml/locales_config.xml` (`LanguageHoldTest` fails until all three agree).
-- Not validated in part 1: phone with no Portuguese in its language list, Android 12 or older, `prod` build on a phone, `JF027` notice.
+- 2026-12-24: part 1 merged (`73cbcdd`, PR #16, 0.11.0.1); validated by the suite on 2026-12-24 (`T-040`; gaps in `LOGS.md`). Off in `prod` through `LANGUAGES_ENABLED`: to turn it on, change the flag, restore the names in `src/prod/res/values{,-es}/app_name.xml` and delete `src/prod/res/xml/locales_config.xml` (`LanguageHoldTest` fails until all three agree).
+- Not validated in part 1: phone with no Portuguese in its language list, Android 12 or older, `prod` build on a phone.
 - For part 2: `F-018` still owes 2 batches of 300 words and 150 practice words per language; the QA account has only Portuguese words, so it answers `JF008` in the other two.

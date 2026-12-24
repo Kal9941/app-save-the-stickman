@@ -6,7 +6,9 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
-- 2026-12-24 · CI, `scripts/allure-report.sh` · operator request · unit tests published as an Allure report on GitHub Pages; JUnit kept 90 days (PR #18); no test changed.
+- 2026-12-24 · `T-040` (suite) · passed, acked 2026-12-24: languages, game kept across a change and weekly limit green on the A25 (0.11.0.1); not validated: a phone in a language without texts, the 9:00 reminder in the language, the reset hour in another time zone.
+- 2026-12-24 · `Q-009` (suite) · done, acked 2026-12-24: weekly report limit notice (`JF027`) in the three languages (`73cbcdd`, 0.11.0.1), validated by the suite in `T-040`.
+- 2026-12-24 · CI, `scripts/allure-report.sh` · operator request · unit tests published as an Allure report on GitHub Pages (PR #19, 481 of 481 on the page); JUnit kept 90 days (PR #18); no test changed.
 - 2026-12-24 · `F-019` (db) · done, acked 2026-12-24: `prod` received `S-009`, `S-010`, `F-018` delivery 1 and `S-011` (30 migrations, no new words, 3 reports a day and 7 a week); not validated through the app.
 - 2026-12-24 · `R6-02` · AAB 0.11.0.1 (32) built, signed and uploaded to Play testing by the operator; replaces 31, never uploaded; not yet checked on a phone from the store.
 - 2026-12-24 · `R6-09` part 1 (`73cbcdd`, PR #16, 0.11.0.1) · texts in three languages, language option (`dev`), local reset times; 481 tests, checked on the A25 against `dev`; independent review: 3 important findings on the `prod` hold in Portuguese, fixed. Suite `T-040` in progress.
