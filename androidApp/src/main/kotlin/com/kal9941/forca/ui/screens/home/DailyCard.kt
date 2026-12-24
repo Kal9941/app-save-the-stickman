@@ -31,6 +31,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.kal9941.forca.R
+import com.kal9941.forca.ui.language.currentReset
+import com.kal9941.forca.ui.language.dailyResetText
+import com.kal9941.forca.ui.language.oneFinalDot
+import com.kal9941.forca.ui.language.resetUntilPhrase
+import com.kal9941.forca.shared.ranking.RankingKind
 import com.kal9941.forca.shared.daily.DailyCardState
 import com.kal9941.forca.ui.components.SecondaryButton
 import com.kal9941.forca.ui.components.TextButtonStd
@@ -56,19 +61,19 @@ fun DailyCard(
 ) {
     when (state) {
         DailyCardState.Locked -> LockedCard(onTap, modifier)
-        is DailyCardState.Available -> HighlightCard(onTap, modifier, stringResource(R.string.daily_available_body), state.streak, showNext = true) {
+        is DailyCardState.Available -> HighlightCard(onTap, modifier, dailyResetText(R.string.daily_available_body), state.streak, showNext = true) {
             SecondaryButton(stringResource(R.string.daily_play), onTap, "home_button_daily", Modifier.width(DailyDims.actionWidth))
         }
         is DailyCardState.InProgress -> HighlightCard(
             onTap, modifier,
-            pluralStringResource(R.plurals.daily_in_progress_body, state.errorsLeft, state.errorsLeft),
+            pluralStringResource(R.plurals.daily_in_progress_body, state.errorsLeft, state.errorsLeft, resetUntilPhrase(currentReset(RankingKind.Daily))).let(::oneFinalDot),
             state.streak,
         ) {
             SecondaryButton(stringResource(R.string.daily_continue), onTap, "home_button_daily", Modifier.width(DailyDims.actionWidth))
         }
         is DailyCardState.Done -> DoneCard(state, onTap, onNickname, modifier)
         DailyCardState.Unavailable -> PlainCard(null, modifier) {
-            Lines(stringResource(R.string.daily_title), stringResource(R.string.daily_unavailable_body))
+            Lines(stringResource(R.string.daily_title), dailyResetText(R.string.daily_unavailable_body))
         }
         // Loading = the retry in flight: same card, spinner on the button (R2-05 (5))
         DailyCardState.Failed, DailyCardState.Loading -> PlainCard(null, modifier) {
@@ -152,10 +157,10 @@ private fun DoneCard(state: DailyCardState.Done, onTap: () -> Unit, onNickname: 
             )
         }
         val body = when {
-            !state.won -> stringResource(R.string.daily_done_lost_body, state.word)
-            state.position == null -> stringResource(R.string.daily_done_body, state.word, state.points) +
+            !state.won -> dailyResetText(R.string.daily_done_lost_body, state.word)
+            state.position == null -> dailyResetText(R.string.daily_done_body, state.word, state.points) +
                 "\n" + stringResource(R.string.daily_done_no_nickname)
-            else -> stringResource(R.string.daily_done_body, state.word, state.points)
+            else -> dailyResetText(R.string.daily_done_body, state.word, state.points)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Lines(stringResource(R.string.daily_done_title), body)

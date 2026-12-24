@@ -38,6 +38,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kal9941.forca.R
+import com.kal9941.forca.ui.language.currentLanguage
+import com.kal9941.forca.ui.language.number
+import com.kal9941.forca.ui.language.resetDayText
+import com.kal9941.forca.ui.language.resetHourText
 import com.kal9941.forca.shared.ranking.MeView
 import com.kal9941.forca.shared.ranking.RankingKind
 import com.kal9941.forca.shared.ranking.RankingState
@@ -93,9 +97,12 @@ fun RankingScreen(
             }
             Text(
                 when (tab) {
-                    RankingKind.Daily -> stringResource(R.string.ranking_caption_daily)
-                    RankingKind.Weekly -> stringResource(R.string.ranking_caption_weekly)
-                    RankingKind.Monthly -> stringResource(R.string.ranking_caption_monthly, monthName(todayInBrasilia().monthValue))
+                    RankingKind.Daily -> resetHourText(R.string.ranking_caption_daily, R.string.ranking_caption_daily_local)
+                    RankingKind.Weekly -> resetDayText(tab, R.string.ranking_caption_weekly, R.string.ranking_caption_weekly_local)
+                    RankingKind.Monthly -> resetDayText(
+                        tab, R.string.ranking_caption_monthly, R.string.ranking_caption_monthly_local,
+                        monthName(todayInBrasilia().monthValue, currentLanguage()),
+                    )
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = ForcaThemeExt.colors.muted,
@@ -150,13 +157,14 @@ private fun RankRow(
     menu: Boolean = false,
     onPlayer: (RowView) -> Unit = {},
 ) {
-    val text = stringResource(R.string.history_row_points, points(row.points ?: 0))
+    val text = stringResource(R.string.history_row_points, number(row.points ?: 0, currentLanguage()))
     val nickname = when (row.status) {
         RowStatus.Visible -> row.nickname.orEmpty()
         RowStatus.Hidden -> stringResource(R.string.ranking_row_hidden)
         RowStatus.Review -> stringResource(R.string.ranking_row_review)
     }
     val name = if (me) stringResource(R.string.ranking_me_name, nickname) else nickname
+    val description = stringResource(R.string.ranking_row_description, row.position, name, text)
     val muted = row.status != RowStatus.Visible
     Surface(
         shape = RoundedCornerShape(Buttons.cardRadius),
@@ -165,7 +173,7 @@ private fun RankRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "${row.position}º, $name, $text" }
+            .semantics(mergeDescendants = true) { contentDescription = description }
             .testTag(tag),
     ) {
         Row(

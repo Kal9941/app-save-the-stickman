@@ -59,6 +59,7 @@ class ModerationTest {
     @Test
     fun dailyLimitDoesNotReload() = runTest {
         assertEquals(ModerationResult.DailyLimit, moderator(FakeModeration(AppError.Contract("JF024"))).report(row))
+        assertEquals(ModerationResult.WeeklyLimit, moderator(FakeModeration(AppError.Contract("JF027"))).report(row))
         assertEquals(0, reloads)
     }
 

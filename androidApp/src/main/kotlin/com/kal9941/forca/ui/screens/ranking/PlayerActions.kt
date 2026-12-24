@@ -63,5 +63,6 @@ fun moderationNoticeRes(result: ModerationResult): Int = when (result) {
     ModerationResult.Shown -> R.string.notice_player_shown
     ModerationResult.Changed -> R.string.notice_nickname_changed
     ModerationResult.DailyLimit -> R.string.notice_report_limit
+    ModerationResult.WeeklyLimit -> R.string.notice_report_limit_week
     is ModerationResult.Failed -> if (result.error == AppError.Offline) R.string.notice_offline else R.string.error_moderation
 }

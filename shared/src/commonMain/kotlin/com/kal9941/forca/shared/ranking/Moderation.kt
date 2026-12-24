@@ -20,6 +20,8 @@ sealed interface ModerationResult {
     data object Changed : ModerationResult
     /** `JF024`: the day's reports are used up; nothing was hidden. */
     data object DailyLimit : ModerationResult
+    /** `JF027`: the week's reports are used up (Monday to Sunday, BRT); nothing was hidden. */
+    data object WeeklyLimit : ModerationResult
     data class Failed(val error: AppError) : ModerationResult
 }
 
@@ -51,11 +53,15 @@ class Moderator(private val source: ModerationSource, private val reload: suspen
                 when (val e = classify(t)) { // rethrows cancellation
                     AppError.Contract("JF022") -> ModerationResult.Changed
                     AppError.Contract("JF024") -> ModerationResult.DailyLimit
+                    AppError.Contract("JF027") -> ModerationResult.WeeklyLimit
                     else -> ModerationResult.Failed(e)
                 }
             }
             log(result)
-            if (result != ModerationResult.DailyLimit && result !is ModerationResult.Failed) reload()
+            when (result) {
+                ModerationResult.DailyLimit, ModerationResult.WeeklyLimit, is ModerationResult.Failed -> Unit // nothing changed
+                else -> reload()
+            }
             return result
         } finally {
             busy = false
@@ -69,6 +75,7 @@ class Moderator(private val source: ModerationSource, private val reload: suspen
         ModerationResult.Shown -> ForcaLog.event("ranking", "shown")
         ModerationResult.Changed -> ForcaLog.event("ranking", "moderation_changed")
         ModerationResult.DailyLimit -> ForcaLog.event("ranking", "report_limit")
+        ModerationResult.WeeklyLimit -> ForcaLog.event("ranking", "report_limit_week")
         is ModerationResult.Failed -> ForcaLog.event("ranking", "moderation_failed", result.error.message)
     }
 }

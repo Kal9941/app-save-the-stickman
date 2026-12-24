@@ -1,6 +1,6 @@
 # User messages catalog (pt-BR)
 
-> Every notice and error text the app shows ([R-UISTD], `AGENTS.md` §9.1). A new action updates this table in the same commit. Errors follow "Não deu pra <ação>: <motivo>."
+> Every notice and error text the app shows ([R-UISTD], `AGENTS.md` §9.1). A new action updates this table in the same commit. Errors follow "Não deu pra <ação>: <motivo>." The table shows the Portuguese text (`values-pt`); the same key has its English (`values`) and Spanish (`values-es`) text, "Couldn’t <action>: <reason>." and "No se pudo <acción>: <motivo>." (R6-09).
 
 | Key | Text (pt-BR) | Kind | Where |
 |---|---|---|---|
@@ -33,6 +33,7 @@
 | `notice_player_hidden` / `notice_player_shown` | Jogador ocultado. / O jogador voltou a aparecer. | success | Ranking: `hide_player` / `show_player` done |
 | `notice_nickname_changed` | Esse apelido mudou. Lista atualizada. | info | Ranking: `JF022` on report, hide or show (nickname changed or player gone); the list reloads |
 | `notice_report_limit` | Você já fez muitas denúncias hoje. Tente amanhã. | info | Ranking: `JF024`; nothing was hidden |
+| `notice_report_limit_week` | Você já fez muitas denúncias nesta semana. Tente na próxima. | info | Ranking: `JF027`; nothing was hidden |
 | `error_moderation` | Não deu pra concluir: tente de novo. | error | Ranking: report, hide or show failure (not offline) |
 | `nickname_error_invalid` | Use 3 a 16 caracteres: letras, números, ponto ou _. | field | nickname dialog: local check or `JF012` |
 | `nickname_error_taken` | Esse apelido já está em uso. | field | nickname dialog: `JF013` |

@@ -24,6 +24,8 @@
 - One version bump: 0.11.0.1, code 32, with its `CHANGELOG.md` entry.
 - No commit without the operator's approval (`[R-COMMITOK]`): one commit at the end.
 
+> **Changed after the final review (2026-12-24):** the saved pin of Task 3 (`LanguagePin.kt`, `PinAction`) gave way to a hold that saves nothing (`LanguageHold.kt`, `heldLanguage`): the pin showed the phone's language in the first frame and in a reminder sent before the first open, and could erase a language chosen in the system screen. When `LANGUAGES_ENABLED` turns on in `prod`: restore the names in `src/prod/res/values{,-es}/app_name.xml` and delete `src/prod/res/xml/locales_config.xml` (`LanguageHoldTest` fails until both are done).
+
 ## Review Focus
 
 1. Phone in French → English, not Portuguese (Task 2, `defaultFolderIsEnglish`).

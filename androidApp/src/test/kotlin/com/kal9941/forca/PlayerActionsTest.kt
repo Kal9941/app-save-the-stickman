@@ -100,6 +100,7 @@ class PlayerActionsTest {
         assertEquals(R.string.notice_player_shown, moderationNoticeRes(ModerationResult.Shown))
         assertEquals(R.string.notice_nickname_changed, moderationNoticeRes(ModerationResult.Changed))
         assertEquals(R.string.notice_report_limit, moderationNoticeRes(ModerationResult.DailyLimit))
+        assertEquals(R.string.notice_report_limit_week, moderationNoticeRes(ModerationResult.WeeklyLimit))
         assertEquals(R.string.notice_offline, moderationNoticeRes(ModerationResult.Failed(AppError.Offline)))
         assertEquals(R.string.error_moderation, moderationNoticeRes(ModerationResult.Failed(AppError.Unauthorized)))
     }

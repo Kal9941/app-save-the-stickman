@@ -2,7 +2,8 @@ package com.kal9941.forca.ui.screens.points
 
 import com.kal9941.forca.shared.config.LevelConfig
 import com.kal9941.forca.shared.config.StreakMilestone
-import java.util.Locale
+import com.kal9941.forca.ui.language.AppLanguage
+import com.kal9941.forca.ui.language.number
 
 /** The help screen's sections, in mockup 44 order (R5-04, D-43); [id] builds the tags `help_card_<id>`. */
 enum class HelpSection(val id: String) {
@@ -10,14 +11,9 @@ enum class HelpSection(val id: String) {
     Lost("lost"), Levels("levels"), Rankings("rankings"), Practice("practice"),
 }
 
-private val ptBr = Locale.forLanguageTag("pt-BR")
-
-/** pt-BR thousands ("1.500"). */
-fun ptNumber(n: Int): String = String.format(ptBr, "%,d", n)
-
 /** "3 dias +10 · 7 dias +25"; null when the table is empty (the text then names no milestone). */
-fun milestoneSummary(milestones: List<StreakMilestone>): String? =
-    milestones.takeIf { it.isNotEmpty() }?.joinToString(" · ") { "${it.days} dias +${it.bonus}" }
+fun milestoneSummary(milestones: List<StreakMilestone>, item: (days: Int, bonus: Int) -> String): String? =
+    milestones.takeIf { it.isNotEmpty() }?.joinToString(" · ") { item(it.days, it.bonus) }
 
 /** Level 1's hint limit and, when a later level allows fewer, (that limit to the first such level). */
 fun hintDrop(levels: List<LevelConfig>): Pair<Int, Pair<Int, Int>?> {
@@ -28,7 +24,7 @@ fun hintDrop(levels: List<LevelConfig>): Pair<Int, Pair<Int, Int>?> {
 }
 
 /** "0, 100, 300, 700 e 1.500" (level thresholds in order). */
-fun levelThresholds(levels: List<LevelConfig>): String {
-    val points = levels.sortedBy { it.level }.map { ptNumber(it.minPoints) }
-    return if (points.size < 2) points.joinToString() else points.dropLast(1).joinToString(", ") + " e " + points.last()
+fun levelThresholds(levels: List<LevelConfig>, lang: AppLanguage, lastTwo: (String, String) -> String): String {
+    val points = levels.sortedBy { it.level }.map { number(it.minPoints, lang) }
+    return if (points.size < 2) points.joinToString() else lastTwo(points.dropLast(1).joinToString(", "), points.last())
 }

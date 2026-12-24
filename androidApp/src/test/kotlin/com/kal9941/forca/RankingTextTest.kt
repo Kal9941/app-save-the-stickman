@@ -1,6 +1,7 @@
 package com.kal9941.forca
 
 import com.kal9941.forca.shared.ranking.RankingKind
+import com.kal9941.forca.ui.language.AppLanguage.Pt
 import com.kal9941.forca.ui.screens.ranking.levelResetOnTurn
 import com.kal9941.forca.ui.screens.ranking.monthName
 import com.kal9941.forca.ui.screens.ranking.nextPeriodLabel
@@ -15,31 +16,31 @@ class RankingTextTest {
 
     @Test
     fun monthNames() {
-        assertEquals("janeiro", monthName(1))
-        assertEquals("dezembro", monthName(12))
+        assertEquals("janeiro", monthName(1, Pt))
+        assertEquals("dezembro", monthName(12, Pt))
     }
 
     @Test
     fun monthlyLabel() {
-        assertEquals("novembro", periodLabel(RankingKind.Monthly, "2026-11-01", today))
-        assertEquals("dezembro de 2026", periodLabel(RankingKind.Monthly, "2026-12-01", LocalDate.of(2027, 1, 2)))
+        assertEquals("novembro", periodLabel(RankingKind.Monthly, "2026-11-01", today, Pt))
+        assertEquals("dezembro de 2026", periodLabel(RankingKind.Monthly, "2026-12-01", LocalDate.of(2027, 1, 2), Pt))
     }
 
     @Test
     fun weeklyLabelIsMondayToSunday() {
-        assertEquals("07/12 a 13/12", periodLabel(RankingKind.Weekly, "2026-12-07", today))
-        assertEquals("28/12 a 03/01", periodLabel(RankingKind.Weekly, "2026-12-28", today))
+        assertEquals("07/12 a 13/12", periodLabel(RankingKind.Weekly, "2026-12-07", today, Pt))
+        assertEquals("28/12 a 03/01", periodLabel(RankingKind.Weekly, "2026-12-28", today, Pt))
     }
 
     @Test
     fun dailyLabel() {
-        assertEquals("17/12", periodLabel(RankingKind.Daily, "2026-12-17", today))
+        assertEquals("17/12", periodLabel(RankingKind.Daily, "2026-12-17", today, Pt))
     }
 
     @Test
     fun nextPeriodNamesTheCurrentOne() {
-        assertEquals("dezembro", nextPeriodLabel(RankingKind.Monthly, "2026-11-01", today))
-        assertEquals("janeiro", nextPeriodLabel(RankingKind.Monthly, "2026-12-01", LocalDate.of(2027, 1, 2)))
+        assertEquals("dezembro", nextPeriodLabel(RankingKind.Monthly, "2026-11-01", today, Pt))
+        assertEquals("janeiro", nextPeriodLabel(RankingKind.Monthly, "2026-12-01", LocalDate.of(2027, 1, 2), Pt))
     }
 
     @Test // R5-07 (D-52): the monthly card says the level restarted only when the new month is under the rule

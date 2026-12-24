@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.kal9941.forca.BuildConfig
 import com.kal9941.forca.ForcaApp
 import com.kal9941.forca.MainActivity
 import com.kal9941.forca.R
@@ -17,6 +18,7 @@ import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.shared.daily.DailyCardState
 import com.kal9941.forca.shared.daily.toCard
 import com.kal9941.forca.shared.reminder.shouldNotify
+import com.kal9941.forca.ui.language.inAppLanguage
 import kotlinx.coroutines.CancellationException
 
 private const val CHANNEL_ID = "daily_word"
@@ -64,9 +66,10 @@ class DailyReminderWorker(context: Context, params: WorkerParameters) : Coroutin
 
     private fun show() {
         val ctx = applicationContext
+        val texts = ctx.inAppLanguage(BuildConfig.LANGUAGES_ENABLED)
         val manager = ctx.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, ctx.getString(R.string.notify_channel_daily), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL_ID, texts.getString(R.string.notify_channel_daily), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val open = PendingIntent.getActivity(
             ctx,
@@ -76,8 +79,8 @@ class DailyReminderWorker(context: Context, params: WorkerParameters) : Coroutin
         )
         val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(ctx.getString(R.string.notify_daily_title))
-            .setContentText(ctx.getString(R.string.notify_daily_text))
+            .setContentTitle(texts.getString(R.string.notify_daily_title))
+            .setContentText(texts.getString(R.string.notify_daily_text))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

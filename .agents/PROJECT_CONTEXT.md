@@ -17,14 +17,14 @@
 ---
 
 ## 1. Overview and Canonical Count
-Casual hangman game for Android (Play Store), pt-BR UI. No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §8 `P0-01` D-08). Phase: R1–R4 closed (R1 2026-12-13, R2 2026-12-14, R3 and R4 2026-12-15); now R6, the Play Store launch (last release, D-33), in parallel with the end of R5 improvements (D-39, D-55). Releases: `ROADMAP.md` §2.
+Casual hangman game for Android (Play Store), UI in Portuguese, English and Spanish (R6-09; `prod` held in Portuguese while `LANGUAGES_ENABLED` is false). No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §8 `P0-01` D-08). Phase: R1–R4 closed (R1 2026-12-13, R2 2026-12-14, R3 and R4 2026-12-15); now R6, the Play Store launch (last release, D-33), in parallel with the end of R5 improvements (D-39, D-55). Releases: `ROADMAP.md` §2.
 
 **Screens (11):** Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required (R6).
 
 | Test type | Qty | Scope | Notes |
 |---|---|---|---|
-| unit | 457 | `shared/src/commonTest` 353 · `androidApp/src/test` 104 | static `@Test` count (`[R-COUNT]`) |
-| **Total tests** | **457** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
+| unit | 481 | `shared/src/commonTest` 353 · `androidApp/src/test` 128 | static `@Test` count (`[R-COUNT]`) |
+| **Total tests** | **481** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -80,7 +80,7 @@ app-save-the-stickman/
 | `select min_version_code from game_rules` (any role, never cached) | `ConfigRepository.minVersionCode()` → `shared/config/VersionGate` (every resume; failure = app opens) | db §8 · `F-014` · D-37/D-48 |
 | `delete_my_account` (guest or account) | `ProfileRepository.deleteAccount()` → `AccountSession.deleteAccount()` (then local sign-out + new guest) | db §8 · `F-015` · D-50 |
 | `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`) | db §8 · `F-001` done · `B-002` |
-| `report_nickname(p_ref, p_nickname)`, `hide_player(p_ref)`, `show_player(p_ref)` (non-anonymous; `JF022` nickname changed or player gone, `JF023` own row, `JF024` daily limit) and `get_ranking` rows `ref`/`status`, `me.nicknameRemoved` | `RankingRepository` (`ModerationSource`) → `shared/ranking/Moderator` → `PlayerActions` (`RankingViewModel.player`) | db §8 · `F-017` · `B-015` · D-60 |
+| `report_nickname(p_ref, p_nickname)`, `hide_player(p_ref)`, `show_player(p_ref)` (non-anonymous; `JF022` nickname changed or player gone, `JF023` own row, `JF024` daily limit, `JF027` weekly limit) and `get_ranking` rows `ref`/`status`, `me.nicknameRemoved` | `RankingRepository` (`ModerationSource`) → `shared/ranking/Moderator` → `PlayerActions` (`RankingViewModel.player`) | db §8 · `F-017` · `B-015` · D-60 |
 | `start_daily`, `daily_status` (non-anonymous; `JF011` day turn, `JF015` guest) | `shared/daily/DailyRepository`; `DailyGameSource` (daily start, same moves through `GameController`), `HomeLoader` (card), `DailyResultViewModel` (position) | db §8 · `F-006` · `B-006` |
 
 ## 9. Supabase environments
@@ -100,7 +100,8 @@ app-save-the-stickman/
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account, logout and delete dialogs (§10.8) | `account_`, `logout_`, `delete_` | 5 + 5 + 6 | R2, R6 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`), `delete_my_account` |
-| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 28 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
+| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 30 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
+| Language sheet · `ui/screens/settings/LanguageSheet.kt` (§10.9) | `language_` | 6 | R6 | none (per-app language, AppCompat) |
 | Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 17 | R2, R5, R6 | `set_nickname`, `profiles.nickname_changes_left` |
 | Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_`, `history_`, `player_`, `report_` | 38 + 4 per row + 1 per history row | R2, R4, R5, R6 | `get_ranking`, `ranking_unseen_turns`, `mark_turns_seen`, `ranking_history`, `report_nickname`, `hide_player`, `show_player` |
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
@@ -258,6 +259,10 @@ app-save-the-stickman/
 | `settings_text_section_look` / `settings_text_section_account` | text | "APARÊNCIA" / "CONTA" |
 | `settings_row_dark` / `settings_text_dark` | row / text | whole row toggles and **carries the state** (`checkable="true"`, `checked` = dark theme; `Q-002`) / "Modo escuro" + "Deixa o app com fundo escuro" |
 | `settings_switch_dark` | switch | visual only (always `checked="false"` in the UiAutomator2 dump: read the row); dark mode is off by default, saved on the device (`forca_settings`), the whole app follows it at once |
+| `settings_button_language` / `settings_text_language` | button / text | row "Idioma", under "Modo escuro", guest and account: the language on screen in its own name ("Português", "English", "Español") → `language_sheet`; absent while `LANGUAGES_ENABLED` is false (`prod` until the words exist, R6-09) |
+| `language_sheet` / `language_text_title` | sheet / text | "Idioma" (mockup 73) |
+| `language_button_pt` / `_en` / `_es` | button | the three languages, names never translated; the current one has `selected="true"`; another one closes the sheet and rebuilds Settings in that language |
+| `language_button_close` | button | closes without a change |
 | `settings_text_section_notify` | text | "NOTIFICAÇÕES", between Aparência and Conta; **logged-in accounts only** (absent for guests and while the account loads; R5-02, artboard 32) |
 | `settings_row_notify` / `settings_text_notify` | row / text | whole row toggles and **carries the state** (`checked` = setting on **and** Android allows notifications) / "Avisar da palavra do dia" + "Todo dia às 9h, se você ainda não jogou" (on) or "Desligado" (off). Turning on without permission → Android 13+ prompt (once), later → the app's notification settings |
 | `settings_text_dark_hint` / `settings_text_notify_hint` | text | each row's second line: "Deixa o app com fundo escuro" / "Todo dia às 9h, se você ainda não jogou" or "Desligado" (follows `checked`; `Q-004`) |

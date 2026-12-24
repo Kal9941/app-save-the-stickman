@@ -27,6 +27,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.kal9941.forca.R
+import com.kal9941.forca.ui.language.currentLanguage
+import com.kal9941.forca.ui.language.resetDayText
+import com.kal9941.forca.ui.language.resetHourText
+import com.kal9941.forca.shared.ranking.RankingKind
+import androidx.compose.ui.platform.LocalResources
 import com.kal9941.forca.shared.config.GameConfig
 import com.kal9941.forca.shared.config.scoringExample
 import com.kal9941.forca.ui.components.LoadingSection
@@ -130,6 +135,7 @@ private fun SectionCard(section: HelpSection, config: GameConfig) {
 @Composable
 private fun sectionText(section: HelpSection, config: GameConfig): Triple<String, String, String> {
     val rules = config.rules
+    val resources = LocalResources.current
     fun base(d: String) = config.difficulty.firstOrNull { it.difficulty == d }?.basePoints ?: 0
     return when (section) {
         HelpSection.Word -> Triple(
@@ -154,7 +160,7 @@ private fun sectionText(section: HelpSection, config: GameConfig): Triple<String
             stringResource(R.string.help_daily_body, rules.dailyMultiplier),
         )
         HelpSection.Streak -> {
-            val line = milestoneSummary(config.milestones)
+            val line = milestoneSummary(config.milestones) { days, bonus -> resources.getString(R.string.help_streak_milestone, days, bonus) }
             Triple(
                 "${config.milestones.firstOrNull()?.days ?: "+"}", stringResource(R.string.help_streak_title),
                 if (line == null) stringResource(R.string.help_streak_body_plain) else stringResource(R.string.help_streak_body, line),
@@ -163,12 +169,15 @@ private fun sectionText(section: HelpSection, config: GameConfig): Triple<String
         HelpSection.Lost -> Triple("0", stringResource(R.string.help_lost_title), stringResource(R.string.help_lost_body))
         HelpSection.Levels -> Triple(
             "${config.levels.size}", stringResource(R.string.help_levels_title),
-            stringResource(
-                if (com.kal9941.forca.shared.profile.monthlyLevel(config.rules, null)) R.string.help_levels_body_monthly else R.string.help_levels_body,
-                levelThresholds(config.levels),
-            ),
+            levelThresholds(config.levels, currentLanguage()) { first, last -> resources.getString(R.string.list_last_two, first, last) }.let { list ->
+                if (com.kal9941.forca.shared.profile.monthlyLevel(config.rules, null)) {
+                    resetDayText(RankingKind.Monthly, R.string.help_levels_body_monthly, R.string.help_levels_body_monthly_local, list)
+                } else {
+                    stringResource(R.string.help_levels_body, list)
+                }
+            },
         )
-        HelpSection.Rankings -> Triple("#", stringResource(R.string.help_rankings_title), stringResource(R.string.help_rankings_body))
+        HelpSection.Rankings -> Triple("#", stringResource(R.string.help_rankings_title), resetHourText(R.string.help_rankings_body, R.string.help_rankings_body_local))
         HelpSection.Practice -> Triple("T", stringResource(R.string.help_practice_title), stringResource(R.string.help_practice_body))
     }
 }

@@ -5,11 +5,11 @@
 ## 1. Status
 - **Current release:** R6 Play Store launch — **3 of 9** (`R6-03`, `R6-06`, `R6-08` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
 - **Resume here:** signed AAB 0.9.1.3 (code 28; 27 was already used there) uploaded by the operator to Internal testing; installed from the Play Store on the POCO 2026-12-22, now 0.9.2.1 (30). `R6-01`: Google sign-in on `prod` works there, points kept, discard dialog ok; consent screen in production; left: Android 16 sign-in. `R6-04` images ready. `R6-03` closed 2026-12-23 (content rating "Livre", Data safety approved). Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **Next upload:** AAB 0.10.0.1 (31) with `R6-08`, built and signed 2026-12-23, waits for the operator to upload it; the privacy policy covers nickname reports since 2026-12-23.
-- **11 screens · 457 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
+- **Next upload:** AAB 0.11.0.1 (32), built and signed 2026-12-24, copy in `docs/apk/` (git-ignored), waits for the operator to upload it to the closed test; it carries `R6-08` too, so 31 is no longer needed. The languages stay off in `prod`. The privacy policy covers nickname reports since 2026-12-23.
+- **11 screens · 481 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): `B-016` in triage (language in the contract, R6-09 part 2) · `Q-NNN` (§7): none open
-  - `F-NNN` (db §5): `F-018` in progress 2026-12-24 (three languages, R6-09; delivery 1 on `dev`) · `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`) · `F-017` done 2026-12-23 (on `dev` and `prod`), acked
+  - `B-NNN` (§6): `B-016` in triage (language in the contract, R6-09 part 2), `B-017` in triage (weekly report limit, 0.11.0.1) · `Q-NNN` (§7): `Q-009` in triage (weekly report limit, 0.11.0.1)
+  - `F-NNN` (db §5): `F-018` in progress 2026-12-24 (three languages, R6-09; delivery 1 on `dev`) · `F-019` open 2026-12-24 (`prod` level with `dev`) · `F-014`, `F-015` done and acked 2026-12-20 (R6-06, R6-03 contracts on `dev`) · `F-016` refused 2026-12-20, acked (Gmail account cancelled; superseded by `B-014`) · `F-017` done 2026-12-23 (on `dev` and `prod`), acked
   - `T-NNN` (suite §6): none open
 - **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
@@ -29,7 +29,7 @@
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, in the three languages (D-64/D-66) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
-| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design and mockups 72–81 approved 2026-12-24, db `F-018` open, plan 1 (texts, switch) written; production waits for it | §8 |
+| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design and mockups 72–81 approved 2026-12-24, plan 1 (texts, switch) built in 0.11.0.1, off in `prod`; plan 2 (words) after db `F-018`; production waits for it | §8 |
 
 ---
 
@@ -94,6 +94,16 @@
 
 ### Requests
 
+#### B-017 Weekly report limit: error `JF027`
+- **ID:** `B-017`
+- **Date / origin:** 2026-12-24 · db `S-011` (suite, operator's decision) · migration `20261224184120_s011_report_limits.sql` on `dev`, not on `prod`. This is the code your `Q-009` waits for.
+- **Type:** contract, additive. `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §8 row `report_nickname`.
+- **Request:**
+  - Map `JF027` = 7 new reports used in this week (from Monday 00:00 BRT) to the notice of `Q-009`.
+  - `JF024` stays the daily limit, now 3 a day (was 20). When both are reached the answer is `JF027`.
+  - As with `JF024`, nothing is hidden when it answers; a repeat of the same report still succeeds.
+- **Status:** in triage (2026-12-24) — plan: `JF027` → `notice_report_limit_week`, delivered with `Q-009` in 0.11.0.1; closed after the commit.
+
 #### B-016 Language in the contract: ready on dev
 - **ID:** `B-016`
 - **Date / origin:** 2026-12-24 · db `F-018` delivery 1 (app `R6-09`, D-61..D-66) · migration `20261224182724_f018_languages.sql` on `dev`, not on `prod`.
@@ -109,7 +119,12 @@
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
-(none open)
+#### Q-009 Notice for the weekly report limit
+- **ID:** `Q-009`
+- **Date / origin:** 2026-12-24 · operator's decision, given in the suite's session (changes D-60): reports go from 20 a day to **3 a day and 7 a week** (Monday 00:00 BRT). The db side is `S-011` (db §6).
+- **Request:** map the new weekly error code of `report_nickname` (chosen by the db in `S-011`) to its own info notice, in every language of the app. Today only `JF024` is mapped (`notice_report_limit`, "…Tente amanhã."); an unknown code would show the generic `error_moderation`. Suggested text: "Você já fez muitas denúncias nesta semana. Tente na próxima." As with the daily limit, nothing is hidden and the list stays. The daily notice does not change. If the terms page or any screen states the old number, update it.
+- **Validate:** suite scenario for the weekly limit, next to 6.16 (daily), on the APK of the `T-NNN` you open.
+- **Status:** in triage (2026-12-24) — plan: `JF027` (db `S-011`) → `notice_report_limit_week` in the three languages, in 0.11.0.1; closed with the `T-NNN` after the commit. No screen or terms page states the old number.
 
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.
