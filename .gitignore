@@ -23,6 +23,9 @@ logs-phone/
 _dump*.xml
 .superpowers/
 
+# Allure report (published by CI)
+/reports/
+
 # Firebase config (per-developer, never committed; see docs/FIREBASE_CRASHLYTICS_SETUP.md)
 androidApp/google-services.json
 
