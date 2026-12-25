@@ -27,11 +27,12 @@ class GameRepositoryTest {
     private val json = headersOf(HttpHeaders.ContentType, "application/json")
     private val requests = mutableListOf<HttpRequestData>()
 
-    private fun repo(handler: MockRequestHandler) = GameRepository(
+    private fun repo(language: () -> String = { "pt" }, handler: MockRequestHandler) = GameRepository(
         createSupabaseClient("https://test.supabase.co", "anon") {
             httpEngine = MockEngine { req -> requests += req; handler(req) }
             install(Postgrest)
-        }
+        },
+        language,
     )
 
     private fun ok(body: String = GameFixtures.inProgress()): MockRequestHandler = { respond(body, HttpStatusCode.OK, json) }
@@ -41,7 +42,7 @@ class GameRepositoryTest {
 
     @Test
     fun guessPostsLetterToRpc() = runTest {
-        val g = repo(ok()).guess(7, 'A')
+        val g = repo(handler = ok()).guess(7, 'A')
         val req = requests.single()
         assertTrue(req.url.encodedPath.endsWith("/rest/v1/rpc/guess_letter"), req.url.encodedPath)
         assertEquals(HttpMethod.Post, req.method)
@@ -52,13 +53,36 @@ class GameRepositoryTest {
 
     @Test
     fun startCallsStartOrResume() = runTest {
-        repo(ok(GameFixtures.inProgress(resumed = true))).start().also { assertTrue(it.resumed) }
+        repo(handler = ok(GameFixtures.inProgress(resumed = true))).start().also { assertTrue(it.resumed) }
         assertTrue(requests.single().url.encodedPath.endsWith("/rest/v1/rpc/start_or_resume_game"))
     }
 
     @Test
+    fun startSendsTheLanguage() = runTest {
+        repo({ "es" }, ok()).start()
+        assertEquals("""{"p_language":"es"}""", bodyOf(requests.single()).toString())
+    }
+
+    @Test // the player may switch with the app open: the next start already uses the new language
+    fun readsTheLanguageOnEveryCall() = runTest {
+        var lang = "pt"
+        val r = repo({ lang }, ok())
+        r.start()
+        lang = "en"
+        r.start()
+        assertEquals(listOf("pt", "en"), requests.map { bodyOf(it)["p_language"]!!.jsonPrimitive.content })
+    }
+
+    @Test // an open game keeps its own language: a move never names one
+    fun movesDoNotSendTheLanguage() = runTest {
+        val r = repo({ "en" }, ok())
+        r.guess(7, 'A'); r.hint(7); r.get(7)
+        assertTrue(requests.none { "p_language" in bodyOf(it) })
+    }
+
+    @Test
     fun hintAndGetUseGameId() = runTest {
-        val r = repo(ok())
+        val r = repo(handler = ok())
         r.hint(7); r.get(7)
         assertTrue(requests[0].url.encodedPath.endsWith("/rpc/use_hint"))
         assertTrue(requests[1].url.encodedPath.endsWith("/rpc/get_game"))
@@ -76,6 +100,7 @@ class GameRepositoryTest {
     fun gameErrorMapsEveryCode() {
         val expected = GameError.entries
         (1..8).forEach { assertEquals(expected[it - 1], AppError.Contract("JF00$it").gameError()) }
+        assertEquals(GameError.UnknownLanguage, AppError.Contract("JF026").gameError())
         assertNull(AppError.Contract("42501").gameError())
         assertNull(AppError.Offline.gameError())
     }

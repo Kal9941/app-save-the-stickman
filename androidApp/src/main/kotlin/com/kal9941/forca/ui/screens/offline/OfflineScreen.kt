@@ -27,9 +27,9 @@ import com.kal9941.forca.ui.components.SecondaryButton
 import com.kal9941.forca.ui.theme.ForcaThemeExt
 import com.kal9941.forca.ui.theme.Spacing
 
-/** No connection (P0-02 artboard `Offline`; R3 artboard 25 adds offline practice, D-24). */
+/** No connection (P0-02 artboard `Offline`; R3 artboard 25 adds offline practice, D-24). [onPractice] null: no practice in this language yet. */
 @Composable
-fun OfflineScreen(onRetry: () -> Unit, retrying: Boolean = false, onPractice: () -> Unit = {}) {
+fun OfflineScreen(onRetry: () -> Unit, retrying: Boolean = false, onPractice: (() -> Unit)? = null) {
     RuledPaper {
         Column(
             Modifier
@@ -59,14 +59,16 @@ fun OfflineScreen(onRetry: () -> Unit, retrying: Boolean = false, onPractice: ()
             )
             Spacer(Modifier.weight(1f))
             PrimaryButton(stringResource(R.string.offline_retry), onRetry, "offline_button_retry", loading = retrying)
-            SecondaryButton(stringResource(R.string.offline_practice), onPractice, "offline_button_practice")
-            Text(
-                stringResource(R.string.offline_footer),
-                style = MaterialTheme.typography.bodySmall,
-                color = ForcaThemeExt.colors.muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().testTag("offline_text_footer"),
-            )
+            if (onPractice != null) {
+                SecondaryButton(stringResource(R.string.offline_practice), onPractice, "offline_button_practice")
+                Text(
+                    stringResource(R.string.offline_footer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ForcaThemeExt.colors.muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().testTag("offline_text_footer"),
+                )
+            }
         }
     }
 }

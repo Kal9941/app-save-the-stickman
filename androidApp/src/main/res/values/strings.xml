@@ -104,6 +104,7 @@
     <!-- Language names: never translated, the same in every file -->
     <string name="settings_language">Language</string>
     <string name="language_detail">Changes the app’s texts and the words you play</string>
+    <string name="language_note">A game you already started stays in its language. The next one comes in the new one.</string>
     <string name="language_name_pt">Português</string>
     <string name="language_name_en">English</string>
     <string name="language_name_es">Español</string>

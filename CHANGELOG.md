@@ -2,6 +2,12 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.12.0.1 · 2026-12-25 · code 33
+- R6-09 part 2, words by language (`B-016`): a new game and the word of the day come in the language on screen, with their hints and category. A game already started keeps its own language after a switch; the language sheet says so.
+- Offline practice by language, each with its own list of words already played. Until the English and Spanish practice words exist, "Sem conexão" shows no practice button in those languages; Portuguese does not change.
+- Fix: going back while a game that cannot start is still loading no longer risks closing Home too.
+- `dev` only for now: `prod` stays in Portuguese.
+
 ## 0.11.0.1 · 2026-12-24 · code 32
 - R6-09 part 1, three languages (D-61, D-66): every text in Portuguese, English and Spanish, with numbers, dates and positions in each language's form; other phone languages read English.
 - Settings › Aparência: row "Idioma" opens the choice between Português, English and Español. `dev` only for now: `prod` stays in Portuguese, without the row, until the English and Spanish words exist (part 2).

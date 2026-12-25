@@ -4,6 +4,7 @@ import com.kal9941.forca.shared.auth.SessionState
 import com.kal9941.forca.shared.config.ConfigFixtures
 import com.kal9941.forca.shared.config.ConfigJson
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.core.captureLog
 import com.kal9941.forca.shared.home.AppSources
 import com.kal9941.forca.shared.practice.PracticeDeck
 import com.kal9941.forca.shared.practice.PracticePack
@@ -141,6 +142,19 @@ class GameControllerTest {
         assertEquals(GameEvent.NoWord, c.events.tryReceive().getOrNull())
         assertNull(c.state.value.game)
         assertFalse(c.state.value.loading)
+    }
+
+    @Test
+    fun unknownLanguageFailsTheStart() = runTest {
+        val c = started(FakeGames(AppError.Contract("JF026")))
+        assertEquals(GameEvent.Failed(GameAction.Start), c.events.tryReceive().getOrNull())
+        assertFalse(c.state.value.loading)
+    }
+
+    @Test // the language and nothing about the word: the suite and the logs read this line
+    fun startLogsTheLanguageOfTheGame() = runTest {
+        val lines = captureLog { started(FakeGames(inProgress.copy(language = "es"))) }
+        assertEquals(listOf("event game language es"), lines.filter { it.startsWith("event game") })
     }
 
     @Test

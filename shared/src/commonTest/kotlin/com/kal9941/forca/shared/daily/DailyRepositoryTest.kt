@@ -20,11 +20,12 @@ import kotlin.test.assertTrue
 
 class DailyRepositoryTest {
     private val json = headersOf(HttpHeaders.ContentType, "application/json")
-    private fun repo(handler: MockRequestHandler) = DailyRepository(
+    private fun repo(language: () -> String = { "pt" }, handler: MockRequestHandler) = DailyRepository(
         createSupabaseClient("https://test.supabase.co", "anon") {
             httpEngine = MockEngine(handler)
             install(Postgrest)
-        }
+        },
+        language,
     )
 
     @Test
@@ -38,7 +39,7 @@ class DailyRepositoryTest {
         }
         val game = r.start()
         assertTrue(path.endsWith("/rest/v1/rpc/start_daily"), path)
-        assertEquals("{}", body)
+        assertEquals("""{"p_language":"pt"}""", body)
         assertEquals(GameKind.Daily, game.kind)
     }
 
@@ -54,6 +55,21 @@ class DailyRepositoryTest {
         }
         assertEquals(DailyStatus("done", 7, 4, true, 52, 3, "LIMÃO"), r.status())
         assertTrue(path.endsWith("/rest/v1/rpc/daily_status"), path)
+    }
+
+    @Test // the player may switch with the app open: start and status read the language again
+    fun readsTheLanguageOnEveryCall() = runTest {
+        var lang = "es"
+        val bodies = mutableListOf<String>()
+        val r = repo({ lang }) { req ->
+            bodies += (req.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            val status = req.url.encodedPath.endsWith("daily_status")
+            respond(if (status) """{"state":"unavailable"}""" else GameFixtures.dailyInProgress(), HttpStatusCode.OK, json)
+        }
+        r.status()
+        lang = "en"
+        r.status(); r.start()
+        assertEquals(listOf("es", "en", "en").map { """{"p_language":"$it"}""" }, bodies)
     }
 
     @Test

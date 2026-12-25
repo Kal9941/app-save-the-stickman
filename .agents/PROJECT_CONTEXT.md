@@ -23,8 +23,8 @@ Casual hangman game for Android (Play Store), UI in Portuguese, English and Span
 
 | Test type | Qty | Scope | Notes |
 |---|---|---|---|
-| unit | 481 | `shared/src/commonTest` 353 · `androidApp/src/test` 128 | static `@Test` count (`[R-COUNT]`) |
-| **Total tests** | **481** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
+| unit | 495 | `shared/src/commonTest` 361 · `androidApp/src/test` 134 | static `@Test` count (`[R-COUNT]`) |
+| **Total tests** | **495** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -79,9 +79,9 @@ app-save-the-stickman/
 | `select profiles` (`total_points`, `level`, `words_solved`; RLS = own row) | `shared/profile/ProfileRepository.mine()` | db §5/§7 · `B-001` · `B-004` |
 | `select min_version_code from game_rules` (any role, never cached) | `ConfigRepository.minVersionCode()` → `shared/config/VersionGate` (every resume; failure = app opens) | db §8 · `F-014` · D-37/D-48 |
 | `delete_my_account` (guest or account) | `ProfileRepository.deleteAccount()` → `AccountSession.deleteAccount()` (then local sign-out + new guest) | db §8 · `F-015` · D-50 |
-| `start_or_resume_game`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`) | db §8 · `F-001` done · `B-002` |
+| `start_or_resume_game(p_language)`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`). `p_language` = the language on screen, read on every start (`Context.playLanguage`); `GameState.language` = that game's own (an open game keeps it); `JF008` no word in it, `JF026` unknown | db §8 · `F-001` done · `B-002` · `B-016` |
 | `report_nickname(p_ref, p_nickname)`, `hide_player(p_ref)`, `show_player(p_ref)` (non-anonymous; `JF022` nickname changed or player gone, `JF023` own row, `JF024` daily limit, `JF027` weekly limit) and `get_ranking` rows `ref`/`status`, `me.nicknameRemoved` | `RankingRepository` (`ModerationSource`) → `shared/ranking/Moderator` → `PlayerActions` (`RankingViewModel.player`) | db §8 · `F-017` · `B-015` · D-60 |
-| `start_daily`, `daily_status` (non-anonymous; `JF011` day turn, `JF015` guest) | `shared/daily/DailyRepository`; `DailyGameSource` (daily start, same moves through `GameController`), `HomeLoader` (card), `DailyResultViewModel` (position) | db §8 · `F-006` · `B-006` |
+| `start_daily(p_language)`, `daily_status(p_language)` (non-anonymous; `JF011` day turn, `JF015` guest) | `shared/daily/DailyRepository`; `DailyGameSource` (daily start, same moves through `GameController`), `HomeLoader` (card), `DailyResultViewModel` (position) | db §8 · `F-006` · `B-006` · `B-016` |
 
 ## 9. Supabase environments
 - Database repo: `db-save-the-stickman` (schema, RLS, RPCs, seed, test data for the suite). Proposed (`ROADMAP.md` P-05): `dev` project (development + Appium) and `prod` project; flavor `dev` → dev, `prod` → prod.
@@ -101,7 +101,7 @@ app-save-the-stickman/
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account, logout and delete dialogs (§10.8) | `account_`, `logout_`, `delete_` | 5 + 5 + 6 | R2, R6 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`), `delete_my_account` |
 | Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 30 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
-| Language sheet · `ui/screens/settings/LanguageSheet.kt` (§10.9) | `language_` | 6 | R6 | none (per-app language, AppCompat) |
+| Language sheet · `ui/screens/settings/LanguageSheet.kt` (§10.9) | `language_` | 7 | R6 | none (per-app language, AppCompat) |
 | Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 17 | R2, R5, R6 | `set_nickname`, `profiles.nickname_changes_left` |
 | Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_`, `history_`, `player_`, `report_` | 38 + 4 per row + 1 per history row | R2, R4, R5, R6 | `get_ranking`, `ranking_unseen_turns`, `mark_turns_seen`, `ranking_history`, `report_nickname`, `hide_player`, `show_player` |
 | Login dialog · `ui/components/LoginDialog.kt` (§10.12) | `login_` | 6 | R2, R5 | Supabase Auth (`linkGoogle`, `signInGoogle`) |
@@ -163,8 +163,8 @@ app-save-the-stickman/
 | `offline_image_icon` | image | warning icon |
 | `offline_text_title` | text | "Sem conexão" |
 | `offline_button_retry` | button | "Tentar de novo" → reopens the screen that failed (`OfflineRoute(from)`); Offline replaces that screen in the back stack |
-| `offline_button_practice` | button | "Treinar sem internet" (R3-01) → practice Game (`GameRoute(practice = true)`) on top of Offline; no network call |
-| `offline_text_footer` | text | "No treino as palavras não valem pontos nem entram no ranking." |
+| `offline_button_practice` | button | "Treinar sem internet" (R3-01) → practice Game (`GameRoute(practice = true)`) on top of Offline; no network call; absent while the language on screen has no practice pack (`en`, `es` until `F-018` delivers them) |
+| `offline_text_footer` | text | "No treino as palavras não valem pontos nem entram no ranking."; absent together with `offline_button_practice` |
 
 ### 10.4 Shared components
 | Tag | Type | What it is / state exposed |
@@ -262,6 +262,7 @@ app-save-the-stickman/
 | `settings_button_language` / `settings_text_language` | button / text | row "Idioma", under "Modo escuro", guest and account: the language on screen in its own name ("Português", "English", "Español") → `language_sheet`; absent while `LANGUAGES_ENABLED` is false (`prod` until the words exist, R6-09) |
 | `language_sheet` / `language_text_title` | sheet / text | "Idioma" (mockup 73) |
 | `language_button_pt` / `_en` / `_es` | button | the three languages, names never translated; the current one has `selected="true"`; another one closes the sheet and rebuilds Settings in that language |
+| `language_text_note` | text | under the options: "Uma partida já começada continua no idioma dela. A próxima vem no novo." |
 | `language_button_close` | button | closes without a change |
 | `settings_text_section_notify` | text | "NOTIFICAÇÕES", between Aparência and Conta; **logged-in accounts only** (absent for guests and while the account loads; R5-02, artboard 32) |
 | `settings_row_notify` / `settings_text_notify` | row / text | whole row toggles and **carries the state** (`checked` = setting on **and** Android allows notifications) / "Avisar da palavra do dia" + "Todo dia às 9h, se você ainda não jogou" (on) or "Desligado" (off). Turning on without permission → Android 13+ prompt (once), later → the app's notification settings |

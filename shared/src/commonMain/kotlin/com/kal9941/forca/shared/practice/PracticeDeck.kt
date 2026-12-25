@@ -14,11 +14,19 @@ fun parsePracticePack(json: String): PracticePack = ConfigJson.decodeFromString(
 /** `"<version>:<index>,<index>,…"` — the words already played from the current pack, on this device. */
 const val PRACTICE_PLAYED_KEY = "practice_played"
 
+/** One played list per language; Portuguese keeps the first key, so an update never restarts it. */
+fun practicePlayedKey(language: String): String = if (language == "pt") PRACTICE_PLAYED_KEY else "${PRACTICE_PLAYED_KEY}_$language"
+
 /**
  * Deals practice words: random across difficulties, no repeat until every word was played, then over again.
  * A word counts as played when dealt (an abandoned word is lost and does not come back first).
  */
-class PracticeDeck(private val pack: PracticePack, private val store: SettingsStore, private val random: Random = Random.Default) {
+class PracticeDeck(
+    private val pack: PracticePack,
+    private val store: SettingsStore,
+    private val random: Random = Random.Default,
+    private val playedKey: String = PRACTICE_PLAYED_KEY,
+) {
     fun next(): PracticeWord {
         val all = pack.words.indices.toSet()
         val played = readPlayed().intersect(all)
@@ -26,7 +34,7 @@ class PracticeDeck(private val pack: PracticePack, private val store: SettingsSt
         val left = (all - played).ifEmpty { if (all.size > 1) all - readLast() else all }
         val pick = left.random(random)
         val now = if (played.size == all.size) setOf(pick) else played + pick
-        store.putString(PRACTICE_PLAYED_KEY, "${pack.version}:" + now.joinToString(","))
+        store.putString(playedKey, "${pack.version}:" + now.joinToString(","))
         return pack.words[pick]
     }
 
@@ -35,7 +43,7 @@ class PracticeDeck(private val pack: PracticePack, private val store: SettingsSt
     private fun readPlayed(): Set<Int> = readOrder().toSet()
 
     private fun readOrder(): List<Int> {
-        val raw = store.getString(PRACTICE_PLAYED_KEY, null) ?: return emptyList()
+        val raw = store.getString(playedKey, null) ?: return emptyList()
         val version = raw.substringBefore(':', "").toIntOrNull()
         if (version != pack.version) return emptyList()
         return raw.substringAfter(':').split(',').mapNotNull { it.toIntOrNull() }.filter { it in pack.words.indices }

@@ -2,6 +2,7 @@ package com.kal9941.forca.shared.game
 
 import kotlin.time.TimeSource
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.home.AppSources
 import com.kal9941.forca.shared.home.withSession
@@ -76,6 +77,7 @@ class GameController(
         _state.update { it.copy(loading = true) }
         try {
             val (profile, game) = if (offline) null to games.start() else sources.withSession { profile() to games.start() }
+            ForcaLog.event("game", "language", game.language)
             // `start_daily` returns today's finished game as is (one attempt per day): straight to its result,
             // without drawing the finished board meanwhile (the screen keeps its loading state)
             if (game.finished) {

@@ -108,6 +108,7 @@
     <!-- Language names: never translated, the same in every file -->
     <string name="settings_language">Idioma</string>
     <string name="language_detail">Muda os textos e as palavras do jogo</string>
+    <string name="language_note">Uma partida já começada continua no idioma dela. A próxima vem no novo.</string>
     <string name="language_name_pt">Português</string>
     <string name="language_name_en">English</string>
     <string name="language_name_es">Español</string>
