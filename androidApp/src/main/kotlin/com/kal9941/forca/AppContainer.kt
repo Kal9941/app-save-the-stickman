@@ -67,7 +67,7 @@ class AppContainer(private val context: Context) {
     val guide = GuideSeen(store)
     val bonus = WelcomeBonus(
         store,
-        userId = { session.ensure(); auth.userId() },
+        userId = { session.ensure(); auth.playerId() },
         claim = {
             (session.ensure() as? SessionState.Failed)?.let { throw it.error }
             profile.claimWelcomeBonus()

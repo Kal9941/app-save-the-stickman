@@ -254,4 +254,16 @@ class AccountSessionTest {
         advanceUntilIdle()
         assertEquals(listOf("delete", "drop", "anon"), g.events)
     }
+
+    @Test // expired token, no connection: the saved session still says who is playing
+    fun playerIdFallsBackToTheSavedSession() = runTest {
+        class Ids(val current: String?, val stored: String?) : AuthGateway by AccountGateway() {
+            override suspend fun userId() = current
+            override suspend fun storedUserId() = stored
+            override suspend fun playerId() = super<AuthGateway>.playerId()
+        }
+        assertEquals("now", Ids("now", "saved").playerId())
+        assertEquals("saved", Ids(null, "saved").playerId())
+        assertNull(Ids(null, null).playerId())
+    }
 }

@@ -12,7 +12,7 @@ class PracticeSource(private val deck: PracticeDeck, private val maxErrors: () -
     private var game: PracticeGame? = null
 
     override suspend fun start(): GameState =
-        PracticeGame(nextId++, deck.next(), maxErrors = maxErrors()).also { game = it }.toState()
+        PracticeGame(nextId++, deck.next(), maxErrors = maxErrors(), language = deck.language).also { game = it }.toState()
 
     override suspend fun guess(gameId: Long, letter: Char): GameState = move { it.guess(letter) }
     override suspend fun hint(gameId: Long): GameState = move { it.hint() }

@@ -26,6 +26,12 @@ interface AuthGateway {
     /** Id of the current user (guest or account), only to tell players apart on this device; null without a session. */
     suspend fun userId(): String? = null
 
+    /** Id in the session saved on the device, read without the network; null when there is none. */
+    suspend fun storedUserId(): String? = null
+
+    /** [userId], also when the token expired and could not be renewed without connection. */
+    suspend fun playerId(): String? = userId() ?: storedUserId()
+
     /** Drops the local session without calling the server (it was rejected or has no profile). */
     suspend fun signOutLocally()
 
@@ -116,6 +122,8 @@ class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
     override suspend fun isGuest(): Boolean = client.auth.currentUserOrNull()?.isAnonymous ?: true
 
     override suspend fun userId(): String? = client.auth.currentUserOrNull()?.id
+
+    override suspend fun storedUserId(): String? = client.auth.sessionManager.loadSessionOrNull()?.user?.id
 
     override suspend fun storedIsAnonymous(): Boolean? =
         client.auth.sessionManager.loadSessionOrNull()?.user?.let { it.isAnonymous ?: false }

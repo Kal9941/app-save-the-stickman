@@ -45,7 +45,7 @@ Three hints per word, vaguest first, as in the real game; the other two are writ
    - In step 7 the arrow is gone and the short balloon beside the figure leaves on the first key.
 3. **Step 7** follows the normal rules with the 4 errors left. Losing shows "Tentar de novo", which restarts step 7; no bonus until the word is solved.
 4. **"Pular"** marks the guide as seen and opens a normal game. No bonus; finishing it later through Settings › "Como jogar" still gives it.
-5. **Back** asks nothing and goes Home; the guide starts over on the next "Jogar". The same after the app is killed.
+5. **Back** asks nothing and goes Home; the guide starts over on the next "Jogar". The same after the app is killed, except after the win: then it ends on Home.
 6. **Bonus:** requested when the word is solved. The number shown comes from the server config. Already received: the win screen shows no bonus card, not even without connection. "Continuar" waits for the answer, 8 seconds at most; after that the claim is kept as in rule 7.
 7. **No connection:** the guide opens from Home, which needs a connection, but does not need one after that. If it drops, the claim is kept for that same player and sent later ("Seus 20 pontos chegam quando a conexão voltar"), and sign-in, ranking and history are skipped.
 8. **Sign-in into an account that already has progress:** a guest whose only progress is the bonus does not get the D-34 warning; there is nothing of theirs to lose. Any played game keeps the warning.

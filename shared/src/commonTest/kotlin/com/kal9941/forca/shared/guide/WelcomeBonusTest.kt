@@ -7,6 +7,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +36,7 @@ class WelcomeBonusTest {
         val b = bonus(BonusClaim(true, 20), BonusClaim(false, 20))
         assertEquals(BonusOutcome.Granted(20), b.claim())
         assertNull(b.flush())
-        assertEquals(BonusOutcome.Already, b.claim())
+        assertEquals(BonusOutcome.Already(answered = true), b.claim())
         assertEquals(2, calls)
     }
 
@@ -65,7 +67,7 @@ class WelcomeBonusTest {
     fun whoHasItIsNeverPromisedItAgain() = runTest {
         val b = bonus(BonusClaim(true, 20), AppError.Offline, BonusClaim(false, 20))
         b.claim()
-        assertEquals(BonusOutcome.Already, b.claim())
+        assertEquals(BonusOutcome.Already(answered = false), b.claim())
         assertNull(b.flush())
         assertEquals(2, calls)
     }
@@ -130,5 +132,16 @@ class WelcomeBonusTest {
         assertNull(b.flush())
         assertEquals(1, calls)
         assertEquals("p1", store.strings["guide_bonus_pending"])
+    }
+
+    @Test // Back on the win screen before the answer: Home sends it again and tells the player
+    fun aCancelledClaimIsStillAnnounced() = runTest {
+        var slow = true
+        val b = WelcomeBonus(store, userId = { player }) { if (slow) delay(1_000); BonusClaim(false, 20) }
+        val claim = launch { b.claim() }
+        runCurrent()
+        claim.cancel()
+        slow = false
+        assertEquals(20, b.flush())
     }
 }

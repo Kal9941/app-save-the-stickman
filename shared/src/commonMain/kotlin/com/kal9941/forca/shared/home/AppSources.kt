@@ -27,6 +27,9 @@ interface AppSources {
 
     /** `daily_status()` for the Home card; only for a signed-in player (a guest gets `JF015`). */
     suspend fun dailyStatus(): DailyStatus = throw UnsupportedOperationException("daily_status not wired")
+
+    /** Language the card is asked in: a read in another one is never reused. */
+    fun language(): String = ""
 }
 
 class RepositoryAppSources(
@@ -34,6 +37,7 @@ class RepositoryAppSources(
     private val config: ConfigRepository,
     private val profile: ProfileRepository,
     private val daily: DailySource? = null,
+    private val language: () -> String = { "" },
 ) : AppSources {
     override suspend fun ensureSession() = session.ensure()
     override suspend fun invalidateSession(generation: Int) = session.invalidate(generation)
@@ -42,6 +46,7 @@ class RepositoryAppSources(
     override suspend fun profile() = profile.mine()
     override suspend fun isGuest() = session.isGuest()
     override suspend fun dailyStatus() = daily?.status() ?: super.dailyStatus()
+    override fun language() = language.invoke()
 }
 
 /** One-shot outcome of a failed load, consumed once by navigation/notices (never replayed by state). */

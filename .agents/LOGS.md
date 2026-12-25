@@ -7,6 +7,7 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
 - 2026-12-25 · `T-041` (suite) · passed, acked 2026-12-25: words by language, one daily attempt across languages, no practice button without a pack (0.12.0.1, A25).
+- 2026-12-25 (session) · request archived · `B-019` (db) · done: 150 practice words in English and 150 in Spanish bundled (0.13.1.1), disjoint from the online words; native readers still pending.
 - 2026-12-25 (session) · request archived · `B-018` (db) · done: welcome bonus adopted with the guided first game (`R6-10`, 0.13.0.1); not validated on `prod`.
 - 2026-12-25 · `F-021` (db) · done on `dev`, acked 2026-12-25: MAÇÃ and APPLE out of the draw, ARAÑA refused by the validator; `prod` together with `F-020`. Not checked in the app.
 - 2026-12-25 · `Q-010` (suite) · done, acked 2026-12-25: §10.9 says `checked`, not `selected`, for the current language; inventory only, no app change.

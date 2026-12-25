@@ -8,7 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/app-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/app-save-the-stickman/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **539 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device. <!-- R-COUNT -->
+> **545 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/app-save-the-stickman/)
 
@@ -44,25 +44,27 @@
 | Suite | Tests |
 |---|---|
 | `shared` — core (error classification, log lines) | 13 |
-| `shared` — auth (guest session, account session, email account, QA commands, account info, session events, account deletion) | 91 |
-| `shared` — config (parsing, scoring example, minimum version) | 18 |
-| `shared` — profile (level progress, monthly level, nickname rules, repository) | 32 |
-| `shared` — home loader | 23 |
+| `shared` — auth (guest session, account session, email account, QA commands, account info, session events, account deletion) | 94 |
+| `shared` — config (parsing, scoring example, minimum version) | 19 |
+| `shared` — profile (level progress, monthly level, nickname rules, repository) | 33 |
+| `shared` — home loader | 25 |
 | `shared` — points (rows, loader) | 7 |
 | `shared` — platform | 1 |
 | `shared` — settings (dark mode) | 4 |
 | `shared` — ranking (repository, view, loader, periods, reports) | 48 |
 | `shared` — game (parsing, repository, controller, keys, keyboard rows, result) | 65 |
-| `shared` — offline practice (engine, deck, source) | 19 |
+| `shared` — offline practice (engine, deck, source) | 20 |
 | `shared` — word of the day (card, repository) | 25 |
 | `shared` — daily reminder | 15 |
-| `androidApp` — theme (contrast, font files, system bars) | 8 |
+| `shared` — guided first game (steps, screens, welcome bonus, taps) | 35 |
+| `androidApp` — theme (contrast, font files, system bars) | 9 |
 | `androidApp` — selector inventory contract | 6 |
+| `androidApp` — guided first game (texts, examples) and Google sign-in state | 6 |
 | `androidApp` — screen state and text (email form, code input, reminder time, notification row, nickname flow and messages, ranking text, player reports, scoring help, hint reveal, UI scale) | 63 |
 | `androidApp` — languages (parity of the three languages, numbers, reset times, `prod` held in Portuguese) | 23 |
 | `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, store links, privacy link, terms link, email login hidden) | 17 |
 | `androidApp` — diagnostics and build (call failure, credential log, log history, crash line, Google nonce, version file, practice packs) | 17 |
-| **Total** | **539** <!-- R-COUNT --> |
+| **Total** | **545** <!-- R-COUNT --> |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.

@@ -23,5 +23,5 @@ console.log(path.basename(file) + " disjoint: OK (" + pack.length + " words vs "
 
 check "$packs/words.json" "$words/r1-words.json" "$words/batch2-words.json"
 for lang in en es; do
-  if [ -f "$packs/words-$lang.json" ]; then check "$packs/words-$lang.json" "$words/$lang-words.json"; else echo "words-$lang.json: not delivered yet"; fi
+  check "$packs/words-$lang.json" "$words/$lang-words.json" "$words/$lang-batch2-words.json"
 done

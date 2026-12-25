@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 /** Thin: exposes [HomeLoader] state and one-shot events, forwards reloads; logic lives in `shared`. */
 class HomeViewModel(private val container: AppContainer) : ViewModel() {
-    private val loader = HomeLoader(RepositoryAppSources(container.session, container.config, container.profile, container.daily))
+    private val loader = HomeLoader(RepositoryAppSources(container.session, container.config, container.profile, container.daily) { container.playLanguage().tag })
     val state: StateFlow<HomeState> = loader.state
     val events: ReceiveChannel<LoadEvent> = loader.events
 
