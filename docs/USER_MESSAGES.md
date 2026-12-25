@@ -47,3 +47,4 @@
 | `error_no_word` | Não deu pra começar: ainda não há palavras disponíveis. | error | `JF008` (no word in the pool of the language on screen) |
 | `notice_daily_expired` | A palavra do dia acabou. Amanhã tem outra. | info | daily game move after 00:00 BRT (`JF011`): back to Home, the game counts as lost |
 | `daily_failed_body` | Não deu pra carregar a palavra do dia. | card | Home word-of-the-day card when `daily_status` fails (Home stays loaded; "Tentar de novo" re-reads it) |
+| `notice_bonus_arrived` | Seus 20 pontos de boas-vindas chegaram! | success | Home, when a welcome bonus left without an answer is confirmed (R6-10); the amount comes from the server |

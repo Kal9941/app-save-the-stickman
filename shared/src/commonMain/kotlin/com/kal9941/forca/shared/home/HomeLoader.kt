@@ -6,6 +6,7 @@ import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.daily.DailyCardState
 import com.kal9941.forca.shared.daily.toCard
+import com.kal9941.forca.shared.guide.isNewPlayer
 import com.kal9941.forca.shared.profile.LevelProgress
 import com.kal9941.forca.shared.profile.Profile
 import com.kal9941.forca.shared.profile.monthlyLevel
@@ -27,6 +28,8 @@ sealed interface HomeState {
         val isGuest: Boolean = true,
         val nickname: String? = null,
         val daily: DailyCardState = DailyCardState.Locked,
+        /** Never played: "Jogar" opens the guided first game (R6-10). */
+        val newPlayer: Boolean = false,
     ) : HomeState
     data object Offline : HomeState
     data class Error(val error: AppError) : HomeState
@@ -53,7 +56,7 @@ class HomeLoader(private val sources: AppSources) {
                     val card = if (guest) null else async { dailyCard(gen) }
                     val config = config()
                     val profile = profile()
-                    HomeState.Ready(progressFor(profile, config.levels, monthlyLevel(config.rules, profile.monthStart)), guest, profile.nickname, card?.await() ?: DailyCardState.Locked)
+                    HomeState.Ready(progressFor(profile, config.levels, monthlyLevel(config.rules, profile.monthStart)), guest, profile.nickname, card?.await() ?: DailyCardState.Locked, isNewPlayer(profile, config.rules))
                 }
             }
         } catch (t: Throwable) {

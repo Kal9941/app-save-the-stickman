@@ -82,6 +82,8 @@ fun SettingsScreen(
     /** Null = no "Idioma" row (languages off, R6-09). */
     language: AppLanguage? = null,
     onLanguage: () -> Unit = {},
+    /** Null = no "Como jogar" row (a server without the guided game's bonus, R6-10). */
+    onHowTo: (() -> Unit)? = null,
 ) {
     val leaving = signingOut || deleting
     var askDelete by rememberSaveable { mutableStateOf(false) }
@@ -142,6 +144,12 @@ fun SettingsScreen(
                             tag = "notify",
                         )
                     }
+                }
+                if (onHowTo != null) {
+                    ValueRow(
+                        stringResource(R.string.settings_howto), stringResource(R.string.settings_howto_hint),
+                        "settings_button_howto", "settings_text_howto",
+                    ) { if (!leaving && !googleBusy) onHowTo() }
                 }
                 Section(stringResource(R.string.settings_section_account), "settings_text_section_account") {
                     when {

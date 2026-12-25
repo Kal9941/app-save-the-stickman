@@ -21,3 +21,6 @@ data class Profile(
     /** First day ("YYYY-MM-DD") of the BRT month [monthPoints] belongs to. */
     @SerialName("month_start") val monthStart: String? = null,
 )
+
+/** Something of the player's to lose (D-34). Points alone are not: without a solved word they are the welcome bonus (R6-10). */
+val Profile.hasProgress: Boolean get() = wordsSolved > 0 || hasOpenGame

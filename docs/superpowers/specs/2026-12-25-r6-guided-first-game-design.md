@@ -46,12 +46,14 @@ Three hints per word, vaguest first, as in the real game; the other two are writ
 3. **Step 7** follows the normal rules with the 4 errors left. Losing shows "Tentar de novo", which restarts step 7; no bonus until the word is solved.
 4. **"Pular"** marks the guide as seen and opens a normal game. No bonus; finishing it later through Settings › "Como jogar" still gives it.
 5. **Back** asks nothing and goes Home; the guide starts over on the next "Jogar". The same after the app is killed.
-6. **Bonus:** requested when the word is solved. The number shown comes from the server config. Already received: the win screen shows no bonus card.
+6. **Bonus:** requested when the word is solved. The number shown comes from the server config. Already received: the win screen shows no bonus card, not even without connection. "Continuar" waits for the answer, 8 seconds at most; after that the claim is kept as in rule 7.
 7. **No connection:** the guide opens from Home, which needs a connection, but does not need one after that. If it drops, the claim is kept for that same player and sent later ("Seus 20 pontos chegam quando a conexão voltar"), and sign-in, ranking and history are skipped.
 8. **Sign-in into an account that already has progress:** a guest whose only progress is the bonus does not get the D-34 warning; there is nothing of theirs to lose. Any played game keeps the warning.
 9. **Signed in already** (guide replayed from Settings): the sign-in step is skipped.
-10. **Ranking without a nickname:** the own row keeps today's "Escolha um apelido…" and the balloon says the same.
-11. **Suite:** a session started by a `qa_*` extra skips the guide; `qa_guide=true` (`dev` only) opens it. The existing scenarios do not change.
+10. **Ranking without a nickname:** the own row keeps today's "Escolha um apelido…" and the balloon says the same. "Este é você!" only when the own row is there; without points today the balloon only presents the three rankings.
+11. **Suite:** a session started by `qa_guest` or the QA login skips the guide. `qa_guide` (`dev` only): `false` marks it as seen, `true` lets it open again. The suite starts clean without extras, so its start adds `qa_guide=false` (changed 2026-12-25, with the plan).
+12. **Server without the bonus** (`F-020`; both environments have it since 2026-12-25): the guide and "Como jogar" stay hidden.
+13. **Double tap:** for 400 ms after a step or screen changes, taps are ignored, so the second one never presses the next control.
 
 ## Approaches
 | Option | Trade-off |
@@ -85,7 +87,7 @@ Google Play Games, guests in the real ranking, explaining levels, streak or word
 - With an account and a nickname, the own row shows the bonus in the ranking.
 - Who already played never sees it; replaying it gives nothing more.
 - Losing the connection midway keeps the bonus for later.
-- The suite's existing scenarios pass unchanged.
+- The suite's existing scenarios pass with `qa_guide=false` on the clean start.
 
 ## Risks
 - **Too long:** 12 screens before the first real game. "Pular" is always there, and the log shows where people leave.

@@ -1,6 +1,5 @@
 package com.kal9941.forca.ui.screens.ranking
 
-import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -20,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -31,16 +29,10 @@ import com.kal9941.forca.ui.language.currentLanguage
 import com.kal9941.forca.ui.language.number
 import com.kal9941.forca.shared.ranking.RankingKind
 import com.kal9941.forca.shared.ranking.RankingTurn
+import com.kal9941.forca.ui.components.reducedMotion
 import com.kal9941.forca.ui.components.SecondaryButton
 import com.kal9941.forca.ui.components.StandardDialog
 import com.kal9941.forca.ui.theme.Spacing
-
-/** Animator scale 0 ("remove animations"): the card appears without the pop. */
-@Composable
-private fun reducedMotion(): Boolean {
-    val context = LocalContext.current
-    return remember { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-}
 
 private fun String.capitalized() = replaceFirstChar { it.uppercase() }
 

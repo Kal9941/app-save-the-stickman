@@ -8,7 +8,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/app-save-the-stickman/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/Kal9941/app-save-the-stickman/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-> **495 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device. <!-- R-COUNT -->
+> **539 tests** · Android (Kotlin Multiplatform `shared` + Compose `androidApp`) · a guest-first hangman whose word and score live in Postgres RPCs, never on the device. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/app-save-the-stickman/)
 
@@ -62,7 +62,7 @@
 | `androidApp` — languages (parity of the three languages, numbers, reset times, `prod` held in Portuguese) | 23 |
 | `androidApp` — navigation (dialog actions, daily card tap, ranking tap, Home return, screen names, store links, privacy link, terms link, email login hidden) | 17 |
 | `androidApp` — diagnostics and build (call failure, credential log, log history, crash line, Google nonce, version file, practice packs) | 17 |
-| **Total** | **495** <!-- R-COUNT --> |
+| **Total** | **539** <!-- R-COUNT --> |
 
 ## ⚙️ Getting Started
 1. JDK 21 and the Android SDK (platform 37.1); `ANDROID_HOME` set.

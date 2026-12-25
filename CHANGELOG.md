@@ -2,6 +2,14 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.13.0.1 · 2026-12-25 · code 34
+- R6-10, guided first game (D-67..D-71): who never played learns by playing one fixed word on the real game screen, in seven steps, with a balloon and an arrow on what to touch. "Pular" is always there.
+- Welcome bonus of 20 points (`B-018`), once per player, guests included; without connection it is kept and sent later.
+- After the win: optional Google sign-in, the ranking (an example for who stays a guest) and an example of the history.
+- Settings: row "Como jogar" plays the guide again.
+- A guest whose only points are the bonus signs in into an existing account without the warning about losing progress.
+- Shown wherever the server has the welcome bonus: `dev` and `prod` since 2026-12-25. In `prod` it is in Portuguese only, like the rest of the app.
+
 ## 0.12.0.1 · 2026-12-25 · code 33
 - R6-09 part 2, words by language (`B-016`): a new game and the word of the day come in the language on screen, with their hints and category. A game already started keeps its own language after a switch; the language sheet says so.
 - Offline practice by language, each with its own list of words already played. Until the English and Spanish practice words exist, "Sem conexão" shows no practice button in those languages; Portuguese does not change.

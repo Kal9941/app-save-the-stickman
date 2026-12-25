@@ -1,6 +1,7 @@
 package com.kal9941.forca.shared.profile
 
 import com.kal9941.forca.shared.core.AppError
+import com.kal9941.forca.shared.guide.BonusClaim
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.ktor.client.engine.mock.MockEngine
@@ -36,6 +37,20 @@ class ProfileRepositoryTest {
         }
         assertEquals(Profile(140, 2), r.mine())
         assertTrue(path.endsWith("/rest/v1/profiles"), path)
+    }
+
+    @Test
+    fun claimsTheWelcomeBonus() = runTest {
+        var path = ""
+        val r = repo { req ->
+            path = req.url.encodedPath
+            respond(
+                """{"granted":true,"amount":20,"totalPoints":20,"level":1,"monthPoints":20}""",
+                HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+        assertEquals(BonusClaim(granted = true, amount = 20), r.claimWelcomeBonus())
+        assertTrue(path.endsWith("/rest/v1/rpc/claim_welcome_bonus"), path)
     }
 
     @Test

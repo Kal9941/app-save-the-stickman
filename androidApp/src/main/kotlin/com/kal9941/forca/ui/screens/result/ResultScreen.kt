@@ -295,7 +295,7 @@ private fun PlaceText(text: String) {
 }
 
 @Composable
-private fun ScoreRow(label: String, value: String, tag: String, strong: Boolean = false) {
+internal fun ScoreRow(label: String, value: String, tag: String, strong: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
             label,

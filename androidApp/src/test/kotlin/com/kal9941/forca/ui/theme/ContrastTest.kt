@@ -41,6 +41,13 @@ class ContrastTest {
         assertTrue(contrastRatio(PrimaryDark, TrackDark) >= 3.0, "fill ${contrastRatio(PrimaryDark, TrackDark)}")
     }
 
+    @Test // R6-10: the arrow stands out by its outline in light and by its fill in dark
+    fun guideArrowVisible() {
+        assertTrue(contrastRatio(GuideArrowFill, Ink) >= 3.0, "light fill ${contrastRatio(GuideArrowFill, Ink)}")
+        for (bg in listOf(Paper, Surface, CurrentTint)) assertTrue(contrastRatio(Ink, bg) >= 3.0, "light outline on $bg")
+        for (bg in listOf(PaperDark, SurfaceDark)) assertTrue(contrastRatio(GuideArrowFill, bg) >= 3.0, "dark fill on $bg")
+    }
+
     @Test // plan 2: used keys stay legible; a hit reads as text
     fun keyColorsReadable() {
         assertTrue(contrastRatio(KeyHitText, KeyHitContainer) >= 4.5, "hit light")

@@ -42,4 +42,16 @@ class QaCommandTest {
         assertEquals(null, parseQaMinVersion(emptyMap(), enabled = true))
         assertEquals(null, parseQaMinVersion(mapOf("qa_min_version" to "abc"), enabled = true))
     }
+
+    @Test // R6-10: the suite's sessions skip the guide unless it asks for it
+    fun guideExtraDecidesWhetherItWasSeen() {
+        fun seen(vararg extras: Pair<String, String>, enabled: Boolean = true) = qaGuideSeen(mapOf(*extras), enabled)
+        assertEquals(false, seen("qa_guide" to "true"))
+        assertEquals(true, seen("qa_guide" to "false"))
+        assertEquals(true, seen("qa_guest" to "true"))
+        assertEquals(true, seen("qa_email" to "a@b.c", "qa_password" to "x"))
+        assertEquals(false, seen("qa_guest" to "true", "qa_guide" to "true"))
+        assertEquals(null, seen("qa_notify" to "true"))
+        assertEquals(null, seen("qa_guide" to "false", enabled = false))
+    }
 }

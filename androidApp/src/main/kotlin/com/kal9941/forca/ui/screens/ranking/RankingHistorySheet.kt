@@ -103,7 +103,7 @@ fun RankingHistorySheet(state: HistoryState, onRetry: (RankingKind) -> Unit, onC
 }
 
 @Composable
-private fun BestCard(best: HistoryRow, kind: RankingKind, today: java.time.LocalDate) {
+internal fun BestCard(best: HistoryRow, kind: RankingKind, today: java.time.LocalDate) {
     val lang = currentLanguage()
     Surface(
         shape = RoundedCornerShape(Buttons.cardRadius),
@@ -131,7 +131,7 @@ private fun BestCard(best: HistoryRow, kind: RankingKind, today: java.time.Local
 }
 
 @Composable
-private fun HistoryRowItem(row: HistoryRow, kind: RankingKind, today: java.time.LocalDate, index: Int) {
+internal fun HistoryRowItem(row: HistoryRow, kind: RankingKind, today: java.time.LocalDate, index: Int) {
     val lang = currentLanguage()
     val period = periodLabel(kind, row.periodStart, today, lang)
     val pts = stringResource(R.string.history_row_points, number(row.points, lang))

@@ -61,7 +61,7 @@ class AccountSessionTest {
     private val t1 = GoogleToken("id-1", "n-1")
     private val t2 = GoogleToken("id-2", "n-2")
 
-    private fun account(g: AccountGateway, profile: Profile = Profile(140, 2)) =
+    private fun account(g: AccountGateway, profile: Profile = Profile(140, 2, wordsSolved = 7)) =
         AccountSession(g, GuestSession(g)) { profile }
 
     @Test
@@ -110,6 +110,13 @@ class AccountSessionTest {
         val g = AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE))
         val a = account(g, Profile(0, 1, hasOpenGame = true))
         assertEquals(GoogleOutcome.NeedsConfirm(0), a.startGoogle(FakeTokenSource(t1)))
+    }
+
+    @Test // R6-10: points without a solved word are only the welcome bonus, nothing of the player's to lose
+    fun bonusAloneNeedsNoWarning() = runTest {
+        val g = AccountGateway(linkThrows = AppError.Contract(IDENTITY_IN_USE))
+        assertEquals(GoogleOutcome.Switched, account(g, Profile(20, 1)).startGoogle(FakeTokenSource(t1)))
+        assertEquals(GoogleOutcome.NeedsConfirm(30), account(g, Profile(30, 1, wordsSolved = 1)).startGoogle(FakeTokenSource(t1)))
     }
 
     @Test
