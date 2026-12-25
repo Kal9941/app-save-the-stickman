@@ -1,5 +1,6 @@
 package com.kal9941.forca.ui.screens.ranking
 
+import com.kal9941.forca.ui.screens.guide.ExampleBadge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -68,13 +69,19 @@ fun RankingScreen(
     onChooseNickname: () -> Unit,
     onHistory: () -> Unit,
     onPlayer: (RowView) -> Unit,
+    /** What the guided first game says over the player's own row (R6-10). */
+    guide: (@Composable () -> Unit)? = null,
+    /** Invented rows: "Exemplo" in the header, no caption and no history. */
+    example: Boolean = false,
 ) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.lg).padding(bottom = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            ScreenHeader(stringResource(R.string.ranking_title), onBack, "ranking_button_back", titleTag = "ranking_text_title")
+            ScreenHeader(stringResource(R.string.ranking_title), onBack, "ranking_button_back", titleTag = "ranking_text_title") {
+                if (example) ExampleBadge()
+            }
             TabRow(selectedTabIndex = tab.ordinal, containerColor = MaterialTheme.colorScheme.background) {
                 Tab(
                     selected = tab == RankingKind.Daily,
@@ -95,7 +102,7 @@ fun RankingScreen(
                     modifier = Modifier.testTag("ranking_tab_monthly"),
                 )
             }
-            Text(
+            if (!example) Text(
                 when (tab) {
                     RankingKind.Daily -> resetHourText(R.string.ranking_caption_daily, R.string.ranking_caption_daily_local)
                     RankingKind.Weekly -> resetDayText(tab, R.string.ranking_caption_weekly, R.string.ranking_caption_weekly_local)
@@ -141,7 +148,8 @@ fun RankingScreen(
                     else -> LoadingSection("ranking_loading")
                 }
             }
-            if (ready != null) MeRow(ready.me, tab, onChooseNickname, onHistory)
+            guide?.invoke()
+            if (ready != null) MeRow(ready.me, tab, onChooseNickname, onHistory, example)
         }
     }
 }
@@ -153,6 +161,8 @@ private fun RankRow(
     nameTag: String,
     detailTag: String,
     me: Boolean = false,
+    /** The example's own row says just "Você". */
+    example: Boolean = false,
     /** The list has "⋮" buttons: a row without one keeps its space, so the points stay aligned. */
     menu: Boolean = false,
     onPlayer: (RowView) -> Unit = {},
@@ -163,7 +173,7 @@ private fun RankRow(
         RowStatus.Hidden -> stringResource(R.string.ranking_row_hidden)
         RowStatus.Review -> stringResource(R.string.ranking_row_review)
     }
-    val name = if (me) stringResource(R.string.ranking_me_name, nickname) else nickname
+    val name = if (me && !example) stringResource(R.string.ranking_me_name, nickname) else nickname
     val description = stringResource(R.string.ranking_row_description, row.position, name, text)
     val muted = row.status != RowStatus.Visible
     Surface(
@@ -228,14 +238,14 @@ private fun RankRow(
 
 /** The player's own row, always visible below the list, with "Meu histórico" (mockups 45/46). */
 @Composable
-private fun MeRow(me: MeView, tab: RankingKind, onChooseNickname: () -> Unit, onHistory: () -> Unit) {
+private fun MeRow(me: MeView, tab: RankingKind, onChooseNickname: () -> Unit, onHistory: () -> Unit, example: Boolean) {
     val history: @Composable () -> Unit = {
         TextButtonStd(stringResource(R.string.ranking_button_history), onHistory, "ranking_button_history", Modifier.fillMaxWidth())
     }
     when (me) {
         is MeView.Ranked -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            RankRow(me.row, "ranking_row_me", "ranking_text_me_name", "ranking_text_me_detail", me = true)
-            history()
+            RankRow(me.row, "ranking_row_me", "ranking_text_me_name", "ranking_text_me_detail", me = true, example = example)
+            if (!example) history()
         }
         MeView.NotScored -> MeNote(
             stringResource(

@@ -1,5 +1,7 @@
 package com.kal9941.forca
 
+import com.kal9941.forca.shared.auth.qaGuideSeen
+import com.kal9941.forca.shared.auth.QA_EXTRA_GUIDE
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -51,6 +53,7 @@ class MainActivity : AppCompatActivity() {
         applySystemBars(container.theme.darkMode.value)
         if (savedInstanceState == null) {
             qaCommand(intent)?.let(container.session::request)
+            qaGuide(intent)?.let(container.guide::set)
             if (qaNotify(intent)) container.reminderScheduler.runNow()
             qaMinVersion(intent)?.let { container.versionGate.qaMinimum = it }
         }
@@ -82,6 +85,7 @@ class MainActivity : AppCompatActivity() {
         if (qaNotify(intent)) (application as ForcaApp).container.reminderScheduler.runNow()
         // onResume follows and runs the check
         qaMinVersion(intent)?.let { (application as ForcaApp).container.versionGate.qaMinimum = it }
+        qaGuide(intent)?.let((application as ForcaApp).container.guide::set)
         if (qaCommand(intent) == null) return
         finish()
         startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
@@ -92,6 +96,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun qaMinVersion(intent: Intent?): Int? =
         parseQaMinVersion(mapOf(QA_EXTRA_MIN_VERSION to intent?.getStringExtra(QA_EXTRA_MIN_VERSION)), BuildConfig.QA_LOGIN_ENABLED)
+
+    private fun qaGuide(intent: Intent?): Boolean? = qaGuideSeen(
+        listOf(QA_EXTRA_GUIDE, QA_EXTRA_EMAIL, QA_EXTRA_PASSWORD, QA_EXTRA_GUEST).associateWith { intent?.getStringExtra(it) },
+        BuildConfig.QA_LOGIN_ENABLED,
+    )
 
     private fun qaCommand(intent: Intent?): QaCommand? = parseQaCommand(
         listOf(QA_EXTRA_EMAIL, QA_EXTRA_PASSWORD, QA_EXTRA_GUEST).associateWith { intent?.getStringExtra(it) },

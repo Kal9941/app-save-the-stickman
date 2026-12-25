@@ -412,4 +412,44 @@
     <string name="nickname_removed_title">Your nickname was removed</string>
     <string name="nickname_removed_body">It was reported and doesn’t follow the Terms of use. Choose another one to return to the ranking: it’s free and you keep your points.</string>
     <string name="error_terms">Couldn’t open the terms: no browser found.</string>
+
+    <!-- R6-10 guided first game -->
+    <string name="guide_skip">Skip</string>
+    <string name="guide_step">Step %1$d of %2$d</string>
+    <string name="guide_start">Start</string>
+    <string name="guide_got_it">Got it</string>
+    <string name="guide_intro_title">Hi! I’m the Stickman.</string>
+    <string name="guide_intro_body">Find the word before I disappear.</string>
+    <string name="guide_first_letter">It has %1$d letters, and the category helps. Tap %2$s.</string>
+    <string name="guide_letter_done">Nice! One letter opens every spot where it appears.</string>
+    <string name="guide_mistake">Now let’s miss on purpose. Tap %1$s.</string>
+    <string name="guide_mistake_done">Ouch! Each mistake takes a piece of me. After %1$d, I’m gone.</string>
+    <string name="guide_hint">Stuck? Use a hint. It costs %1$d points, but this one is on me.</string>
+    <string name="guide_free">Now it’s up to you. Save me!</string>
+    <string name="guide_lost">I’m gone! No problem: try again.</string>
+    <string name="guide_win_title">You saved me!</string>
+    <string name="guide_bonus_points">+%1$d pts</string>
+    <string name="guide_bonus_label">Welcome bonus</string>
+    <string name="guide_bonus_pending">Your %1$d points arrive when the connection is back.</string>
+    <string name="notice_bonus_arrived">Your %1$d welcome points are here!</string>
+    <string name="guide_rules_title">In your next games</string>
+    <string name="guide_rule_word">Right word</string>
+    <string name="guide_rule_word_value">+%1$d, +%2$d or +%3$d</string>
+    <string name="guide_rule_errors">Each chance left</string>
+    <string name="guide_rule_hint">Each hint</string>
+    <string name="guide_continue">Continue</string>
+    <string name="guide_signin_title">Want to keep your points and join the ranking?</string>
+    <string name="guide_signin_body">Sign in with your Google account and choose a nickname. Your name never appears.</string>
+    <string name="guide_example">Example</string>
+    <string name="guide_example_player">player_%1$d</string>
+    <string name="guide_example_me">You</string>
+    <string name="guide_ranking_me">This is you! There is a ranking for the day, the week and the month.</string>
+    <string name="guide_ranking_plain">There is a ranking for the day, the week and the month.</string>
+    <string name="guide_ranking_nickname">Choose a nickname to appear here. There is a ranking for the day, the week and the month.</string>
+    <string name="guide_ranking_example">This is how it works: there is a ranking for the day, the week and the month. To appear in it, sign in with an account whenever you like.</string>
+    <string name="guide_history_title">My history</string>
+    <string name="guide_history_body">When you are in the ranking and the day ends, your position is kept here. The same goes for the week and the month.</string>
+    <string name="guide_home">Go to the start screen</string>
+    <string name="settings_howto">How to play</string>
+    <string name="settings_howto_hint">Play the guided game again</string>
 </resources>

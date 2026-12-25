@@ -32,7 +32,13 @@ import com.kal9941.forca.ui.theme.GameDims
 
 /** Alphabetical A–Z keyboard, 7 columns, last row centred (D-13, artboard Game). Tags `game_key_<letter>`. */
 @Composable
-fun LetterKeyboard(states: Map<Char, KeyState>, onKey: (Char) -> Unit, modifier: Modifier = Modifier) {
+fun LetterKeyboard(
+    states: Map<Char, KeyState>,
+    onKey: (Char) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Extra modifier of one key (the guided game measures the key its arrow points at). */
+    keyModifier: (Char) -> Modifier = { Modifier },
+) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GameDims.keyGap)) {
         keyboardRows().forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GameDims.keyGap)) {
@@ -40,7 +46,7 @@ fun LetterKeyboard(states: Map<Char, KeyState>, onKey: (Char) -> Unit, modifier:
                     if (key == null) {
                         Spacer(Modifier.weight(1f))
                     } else {
-                        LetterKey(key, states[key] ?: KeyState.Disabled, onKey, Modifier.weight(1f))
+                        LetterKey(key, states[key] ?: KeyState.Disabled, onKey, Modifier.weight(1f).then(keyModifier(key)))
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package com.kal9941.forca.ui.screens.home
 
+import kotlinx.coroutines.channels.Channel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kal9941.forca.AppContainer
@@ -30,13 +31,23 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     /** Footer "Escolha seu apelido": a saved nickname reloads Home ("Jogando como …"). */
     val nickname = NicknameFlow(viewModelScope, container.nicknames) { loader.load(quiet = true) }
 
-    init { reload() }
+    private val _bonusArrived = Channel<Int>(Channel.BUFFERED)
+    /** Points of a welcome bonus the server could not confirm before (R6-10). */
+    val bonusArrived: ReceiveChannel<Int> = _bonusArrived
+
+    init {
+        reload()
+        // the player waits on Home and the connection comes back
+        viewModelScope.launch {
+            container.bonus.arrivals(container.connectivity.online).collect(::announceBonus)
+        }
+    }
 
     /** The failure of a `dev` QA login (D-36), returned once for one notice. */
     fun takeQaError() = container.session.takeQaError()
 
     fun reload() {
-        viewModelScope.launch { loader.load() }
+        viewModelScope.launch { loader.load(); flushBonus() }
     }
 
     private val returns = ReturnGate()
@@ -46,7 +57,17 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Home shown again (back from Settings/Points/Ranking): refresh quietly; Ready stays on screen meanwhile. */
     fun onShown() {
-        if (returns.shown()) viewModelScope.launch { loader.load(quiet = true) }
+        if (returns.shown()) viewModelScope.launch { loader.load(quiet = true); flushBonus() }
+    }
+
+    private suspend fun flushBonus() {
+        if (state.value !is HomeState.Ready) return
+        container.bonus.flush()?.let { announceBonus(it) }
+    }
+
+    private suspend fun announceBonus(points: Int) {
+        loader.load(quiet = true)
+        _bonusArrived.trySend(points)
     }
 
     /** App back to the foreground: re-reads only the daily card (00:00 BRT). */

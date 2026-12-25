@@ -28,6 +28,8 @@ data class GameRules(
     @SerialName("daily_multiplier") val dailyMultiplier: Int,
     /** R5-07 (D-52, `B-012`): BRT day from which the level follows the month's points; null on an older db. */
     @SerialName("monthly_level_from") val monthlyLevelFrom: String? = null,
+    /** R6-10 (D-69, `B-018`): points for finishing the guided first game; null on a db without `F-020`. */
+    @SerialName("welcome_bonus_points") val welcomeBonusPoints: Int? = null,
 )
 
 /** `game_rules.min_version_code` (`F-014`): the lowest `versionCode` allowed to play. */

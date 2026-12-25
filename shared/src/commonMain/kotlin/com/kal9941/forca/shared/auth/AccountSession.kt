@@ -4,6 +4,7 @@ import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.profile.Profile
+import com.kal9941.forca.shared.profile.hasProgress
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
@@ -40,7 +41,7 @@ class AccountSession(
         } catch (e: AppError.Contract) {
             if (e.code != IDENTITY_IN_USE) throw e
             val guest = profile()
-            if (guest.totalPoints > 0 || guest.hasOpenGame) GoogleOutcome.NeedsConfirm(guest.totalPoints)
+            if (guest.hasProgress) GoogleOutcome.NeedsConfirm(guest.totalPoints)
             else switchReusing(token, source)
         }
     }

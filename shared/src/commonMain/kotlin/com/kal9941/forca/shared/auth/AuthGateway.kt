@@ -23,6 +23,9 @@ interface AuthGateway {
     /** Creates an anonymous user (D-19); the db trigger creates its `profiles` row. */
     suspend fun signInAnonymously()
 
+    /** Id of the current user (guest or account), only to tell players apart on this device; null without a session. */
+    suspend fun userId(): String? = null
+
     /** Drops the local session without calling the server (it was rejected or has no profile). */
     suspend fun signOutLocally()
 
@@ -111,6 +114,8 @@ class SupabaseAuthGateway(private val client: SupabaseClient) : AuthGateway {
     }
 
     override suspend fun isGuest(): Boolean = client.auth.currentUserOrNull()?.isAnonymous ?: true
+
+    override suspend fun userId(): String? = client.auth.currentUserOrNull()?.id
 
     override suspend fun storedIsAnonymous(): Boolean? =
         client.auth.sessionManager.loadSessionOrNull()?.user?.let { it.isAnonymous ?: false }

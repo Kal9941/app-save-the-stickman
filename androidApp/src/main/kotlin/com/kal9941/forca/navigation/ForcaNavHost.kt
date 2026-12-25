@@ -1,5 +1,23 @@
 package com.kal9941.forca.navigation
 
+import com.kal9941.forca.ui.screens.guide.guideStepText
+import com.kal9941.forca.ui.screens.guide.exampleRanking
+import com.kal9941.forca.ui.screens.guide.GuideWinScreen
+import com.kal9941.forca.ui.screens.guide.GuideViewModel
+import com.kal9941.forca.ui.screens.guide.GuideSignInScreen
+import com.kal9941.forca.ui.screens.guide.GuideIntroScreen
+import com.kal9941.forca.ui.screens.guide.GuideHistoryScreen
+import com.kal9941.forca.ui.screens.guide.guideRankingText
+import com.kal9941.forca.ui.screens.game.GuideOverlay
+import com.kal9941.forca.ui.components.GuideBalloon
+import com.kal9941.forca.ui.components.BalloonAction
+import com.kal9941.forca.shared.ranking.RankingState
+import com.kal9941.forca.shared.guide.opensGuide
+import com.kal9941.forca.shared.guide.GuideStep
+import com.kal9941.forca.shared.guide.GuideStage
+import com.kal9941.forca.shared.game.GameViewState
+import androidx.annotation.StringRes
+import androidx.activity.compose.BackHandler
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.createSavedStateHandle
@@ -115,6 +133,9 @@ import kotlinx.serialization.Serializable
 /** [daily] = the word of the day (`start_daily`, R2 plan 3); [practice] = offline practice (R3-01). The screen is the same. */
 @Serializable data class GameRoute(val daily: Boolean = false, val practice: Boolean = false)
 @Serializable data object ResultRoute
+
+/** The guided first game and the screens after it (R6-10); one route, so leaving it or losing the process starts it over. */
+@Serializable data object GuideRoute
 @Serializable data object LevelUpRoute
 
 /** No connection; [from] is the screen that failed, reopened by "Tentar de novo" (spec §5). */
@@ -172,6 +193,10 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
             DisposableEffect(vm) { onDispose { if (activity?.isChangingConfigurations != true) vm.onLeft() } }
             val qaErrorText = stringResource(R.string.error_qa_login)
             LaunchedEffect(state) { if (state is HomeState.Ready) vm.takeQaError()?.let { notices.error(qaErrorText) } }
+            val resources = LocalResources.current
+            LaunchedEffect(vm, resources) {
+                for (points in vm.bonusArrived) notices.success(resources.getString(R.string.notice_bonus_arrived, points))
+            }
             val google by vm.google.ui.collectAsStateWithLifecycle()
             val tokens = rememberGoogleTokens()
             ConsumeGoogleEvents(vm.google.events, notices)
@@ -182,7 +207,10 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                     progress = (s as? HomeState.Ready)?.progress,
                     failed = s is HomeState.Error || s is HomeState.Offline,
                     onRetry = vm::reload,
-                    onPlay = { fromHome { nav.navigate(GameRoute()) { launchSingleTop = true } } },
+                    onPlay = {
+                        val guided = opensGuide((s as? HomeState.Ready)?.newPlayer == true, container.guide.seen)
+                        fromHome { nav.navigate(if (guided) GuideRoute else GameRoute()) { launchSingleTop = true } }
+                    },
                     onPoints = { nav.navigate(PointsRoute) },
                     isGuest = (s as? HomeState.Ready)?.isGuest ?: true,
                     googleBusy = google.busy,
@@ -344,6 +372,8 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onPrivacy = { openPrivacyPolicy(open = { openUrl(context, it) }, onError = { notices.error(privacyError) }) },
                 language = language.takeIf { BuildConfig.LANGUAGES_ENABLED },
                 onLanguage = { choosingLanguage = true },
+                onHowTo = { nav.navigate(GuideRoute) { launchSingleTop = true } }
+                    .takeIf { rememberRules(container)?.welcomeBonusPoints != null },
             )
             AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
             NicknameDialogHost(vm.nickname, notices)
@@ -351,51 +381,13 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
         composable<RankingRoute> { entry ->
             val initial = RankingKind.fromArg(entry.toRoute<RankingRoute>().tab)
             val vm: RankingViewModel = viewModel(factory = viewModelFactory { initializer { RankingViewModel(container, initial, createSavedStateHandle()) } })
-            val state by vm.state.collectAsStateWithLifecycle()
-            val tab by vm.tab.collectAsStateWithLifecycle()
-            val offline = stringResource(R.string.notice_offline)
-            LaunchedEffect(vm) {
-                for (event in vm.events) {
-                    when (event) {
-                        LoadEvent.Offline -> notices.offline(offline)
-                        // a guest here (e.g. signed out elsewhere, process death): back Home, no error to show
-                        // pop only this entry, once: a second JF015 during the exit animation must not pop Home
-                        is LoadEvent.Failed -> if (event.error == AppError.Contract("JF015")) {
-                            if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack()
-                        } else {
-                            notices.error(errorText)
-                        }
-                    }
-                }
-            }
-            RankingScreen(
-                state = state,
-                tab = tab,
-                onTab = vm::select,
+            RankingContent(
+                vm, container, notices,
                 onBack = { nav.popBackStack() },
-                onRetry = vm::reload,
-                onChooseNickname = { vm.nickname.open(null) },
-                onHistory = { vm.openHistory() },
-                onPlayer = vm.player::open,
+                // a guest here (e.g. signed out elsewhere, process death): back Home, no error to show
+                // pop only this entry, once: a second JF015 during the exit animation must not pop Home
+                onGuest = { if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack() },
             )
-            val player by vm.player.ui.collectAsStateWithLifecycle()
-            PlayerSheet(
-                player, tab,
-                onAskReport = vm.player::askReport, onReport = vm.player::report,
-                onHide = vm.player::hide, onShow = vm.player::show, onClose = vm.player::close,
-            )
-            ConsumeModerationEvents(vm.player.events, notices)
-            val turn by vm.turn.collectAsStateWithLifecycle()
-            val monthlyFrom = rememberRules(container)?.monthlyLevelFrom
-            turn?.let {
-                RankingTurnCard(
-                    it, onGo = vm::turnGo, onHistory = vm::turnHistory, onDismiss = vm::turnDismiss,
-                    levelReset = levelResetOnTurn(it.kind, it.periodStart, monthlyFrom),
-                )
-            }
-            val history by vm.history.collectAsStateWithLifecycle()
-            RankingHistorySheet(history, onRetry = vm::openHistory, onClose = vm::closeHistory)
-            NicknameDialogHost(vm.nickname, notices)
         }
         composable<PointsRoute> {
             val vm: PointsViewModel = viewModel(factory = viewModelFactory { initializer { PointsViewModel(container) } })
@@ -428,6 +420,7 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
                 onDismissHint = vm::dismissHint,
             )
         }
+        composable<GuideRoute> { entry -> GuideContent(container, nav, notices, entry.id) }
         composable<LevelUpRoute> {
             val game = container.lastResult
             val levels = rememberLevels(container)
@@ -506,6 +499,154 @@ private fun ConsumeEvents(
         }
     }
 }
+
+/**
+ * The ranking with its sheets and dialogs. In the guided first game (R6-10) [guide] speaks over the player's row, the
+ * turn card stays for the next visit, and any failed load goes to [onFailed] instead of a notice.
+ */
+@Composable
+private fun RankingContent(
+    vm: RankingViewModel,
+    container: AppContainer,
+    notices: NoticeState,
+    onBack: () -> Unit,
+    onGuest: () -> Unit = {},
+    onFailed: (() -> Unit)? = null,
+    guide: (@Composable (RankingState) -> Unit)? = null,
+) {
+    val errorText = stringResource(R.string.error_generic)
+    val state by vm.state.collectAsStateWithLifecycle()
+    val tab by vm.tab.collectAsStateWithLifecycle()
+    val offline = stringResource(R.string.notice_offline)
+    LaunchedEffect(vm) {
+        for (event in vm.events) {
+            when {
+                onFailed != null -> onFailed()
+                event == LoadEvent.Offline -> notices.offline(offline)
+                event is LoadEvent.Failed && event.error == AppError.Contract("JF015") -> onGuest()
+                else -> notices.error(errorText)
+            }
+        }
+    }
+    RankingScreen(
+        state = state,
+        tab = tab,
+        onTab = vm::select,
+        onBack = onBack,
+        onRetry = vm::reload,
+        onChooseNickname = { vm.nickname.open(null) },
+        onHistory = { vm.openHistory() },
+        onPlayer = vm.player::open,
+        guide = guide?.let { say -> { say(state) } },
+    )
+    val player by vm.player.ui.collectAsStateWithLifecycle()
+    PlayerSheet(
+        player, tab,
+        onAskReport = vm.player::askReport, onReport = vm.player::report,
+        onHide = vm.player::hide, onShow = vm.player::show, onClose = vm.player::close,
+    )
+    ConsumeModerationEvents(vm.player.events, notices)
+    val turn by vm.turn.collectAsStateWithLifecycle()
+    val monthlyFrom = rememberRules(container)?.monthlyLevelFrom
+    if (guide == null) turn?.let {
+        RankingTurnCard(
+            it, onGo = vm::turnGo, onHistory = vm::turnHistory, onDismiss = vm::turnDismiss,
+            levelReset = levelResetOnTurn(it.kind, it.periodStart, monthlyFrom),
+        )
+    }
+    val history by vm.history.collectAsStateWithLifecycle()
+    RankingHistorySheet(history, onRetry = vm::openHistory, onClose = vm::closeHistory)
+    NicknameDialogHost(vm.nickname, notices)
+}
+
+/** The guided first game (R6-10): the real game screen with the guide over it, then bonus, sign-in, ranking and history. */
+@Composable
+private fun GuideContent(container: AppContainer, nav: NavHostController, notices: NoticeState, entryId: String) {
+    val vm: GuideViewModel = viewModel(factory = viewModelFactory { initializer { GuideViewModel(container) } })
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    val google by vm.google.ui.collectAsStateWithLifecycle()
+    val tokens = rememberGoogleTokens()
+    ConsumeGoogleEvents(vm.google.events, notices)
+    val here = { go: () -> Unit -> if (nav.currentBackStackEntry?.id == entryId) go() }
+    // Home still loaded below: it reloads quietly and shows the new points, even without connection
+    val leave = { here { if (!nav.popBackStack<HomeRoute>(inclusive = false)) nav.popBackStack() } }
+    // after a sign-in Home must start again
+    val freshHome = { here { nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } } } }
+    val skip = {
+        vm.tap {
+            here {
+                vm.skip()
+                nav.navigate(GameRoute()) { popUpTo<HomeRoute>(); launchSingleTop = true }
+            }
+        }
+    }
+    val startError = stringResource(R.string.error_start)
+    LaunchedEffect(vm) { for (failed in vm.loadFailed) { notices.error(startError); leave() } }
+    val game = ui.game
+    val config = ui.config
+    if (game == null || config == null) {
+        LoadingScreen("guide_loading_screen")
+        return
+    }
+    when (ui.stage) {
+        GuideStage.Play -> if (game.step == GuideStep.Intro) {
+            GuideIntroScreen(onStart = vm::start, onSkip = skip, onBack = leave)
+        } else {
+            GameScreen(
+                view = GameViewState(game = game.toState(), profile = ui.profile, loading = false),
+                onKey = vm::guess,
+                onBack = leave,
+                onHint = vm::hint,
+                onConfirmHint = {},
+                onDismissHint = {},
+                guide = GuideOverlay(game, guideStepText(game), ui.nudges, vm::start, vm::retry, skip, vm::nudge),
+            )
+        }
+        GuideStage.Win -> GuideWinScreen(
+            game.script.word.word, game.toState().errorsLeft, ui.bonus, config,
+            onContinue = { vm.tap { vm.next(GuideStage.Win) } }, onBack = leave,
+        )
+        GuideStage.SignIn -> {
+            GuideSignInScreen(
+                google.busy, onGoogle = { vm.tap { tokens?.let(vm.google::start) } },
+                onLater = { vm.tap { vm.next(GuideStage.SignIn) } }, onBack = leave,
+            )
+            AccountInUseDialog(google.confirmPoints, onConfirm = { tokens?.let(vm.google::confirm) }, onDismiss = vm.google::dismiss)
+        }
+        GuideStage.Ranking -> {
+            val ranking: RankingViewModel = viewModel(
+                factory = viewModelFactory { initializer { RankingViewModel(container, RankingKind.Daily, createSavedStateHandle()) } },
+            )
+            BackHandler(onBack = freshHome)
+            RankingContent(ranking, container, notices, onBack = freshHome, onFailed = { vm.next(GuideStage.Ranking) }) { state ->
+                RankingBalloon(guideRankingText((state as? RankingState.Ready)?.view?.me)) { vm.tap { vm.next(GuideStage.Ranking) } }
+            }
+        }
+        GuideStage.RankingExample -> {
+            BackHandler(onBack = freshHome)
+            val resources = LocalResources.current
+            val view = exampleRanking(
+                config.rules.welcomeBonusPoints ?: 0,
+                player = { resources.getString(R.string.guide_example_player, it) },
+                me = stringResource(R.string.guide_example_me),
+            )
+            RankingScreen(
+                RankingState.Ready(view), RankingKind.Daily, onTab = {}, onBack = freshHome, onRetry = {}, onChooseNickname = {},
+                onHistory = {}, onPlayer = {}, example = true,
+                guide = { RankingBalloon(R.string.guide_ranking_example) { vm.tap { vm.next(GuideStage.RankingExample) } } },
+            )
+        }
+        GuideStage.History -> GuideHistoryScreen(
+            onPlay = { vm.tap { here { nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }; nav.navigate(GameRoute()) } } },
+            onHome = { vm.tap(freshHome) },
+        )
+        GuideStage.Done -> LaunchedEffect(Unit) { leave() }
+    }
+}
+
+@Composable
+private fun RankingBalloon(@StringRes text: Int, onNext: () -> Unit) =
+    GuideBalloon(stringResource(text), action = BalloonAction(stringResource(R.string.guide_got_it), "guide_button_next", onClick = onNext))
 
 /** Credential Manager picker bound to the current Activity; null outside one (previews). */
 @Composable

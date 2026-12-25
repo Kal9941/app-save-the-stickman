@@ -1,5 +1,8 @@
 package com.kal9941.forca
 
+import com.kal9941.forca.shared.guide.WelcomeBonus
+import com.kal9941.forca.shared.guide.GuideSeen
+import com.kal9941.forca.shared.auth.SessionState
 import android.content.Context
 import com.kal9941.forca.auth.PrefsSettingsStore
 import com.kal9941.forca.net.ConnectivityWatcher
@@ -32,7 +35,7 @@ class AppContainer(private val context: Context) {
     val supabase = createSupabase(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
 
     /** Words follow the texts: the language on screen now (`B-016`). */
-    private fun playLanguage(): AppLanguage = context.playLanguage(BuildConfig.LANGUAGES_ENABLED)
+    fun playLanguage(): AppLanguage = context.playLanguage(BuildConfig.LANGUAGES_ENABLED)
 
     private val auth = SupabaseAuthGateway(supabase)
     val session = GuestSession(auth)
@@ -59,6 +62,17 @@ class AppContainer(private val context: Context) {
     /** "Modo escuro" from Settings, saved on this device; the app theme follows it. */
     private val store = PrefsSettingsStore(context)
     val theme = ThemeSettings(store)
+
+    /** Guided first game (R6-10): seen on this device, and its welcome bonus, kept until the server answers. */
+    val guide = GuideSeen(store)
+    val bonus = WelcomeBonus(
+        store,
+        userId = { session.ensure(); auth.userId() },
+        claim = {
+            (session.ensure() as? SessionState.Failed)?.let { throw it.error }
+            profile.claimWelcomeBonus()
+        },
+    )
 
     /** 9:00 word-of-the-day reminder (R5-02, D-41): the Settings switch and the WorkManager schedule. */
     val reminder = ReminderSettings(store)

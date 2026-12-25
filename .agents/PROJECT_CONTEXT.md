@@ -19,12 +19,12 @@
 ## 1. Overview and Canonical Count
 Casual hangman game for Android (Play Store), UI in Portuguese, English and Spanish (R6-09; `prod` held in Portuguese while `LANGUAGES_ENABLED` is false). No own backend: the Kotlin app talks to Supabase directly; game logic and scoring run in Postgres RPCs (`ROADMAP.md` §8 `P0-01` D-08). Phase: R1–R4 closed (R1 2026-12-13, R2 2026-12-14, R3 and R4 2026-12-15); now R6, the Play Store launch (last release, D-33), in parallel with the end of R5 improvements (D-39, D-55). Releases: `ROADMAP.md` §2.
 
-**Screens (11):** Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required (R6).
+**Screens (12):** Home, Points, Offline, Game, Result, Level up (R1) · Settings, Ranking (R2) · Email, Scoring help (R5) · Update required, Guide (R6).
 
 | Test type | Qty | Scope | Notes |
 |---|---|---|---|
-| unit | 495 | `shared/src/commonTest` 361 · `androidApp/src/test` 134 | static `@Test` count (`[R-COUNT]`) |
-| **Total tests** | **495** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
+| unit | 539 | `shared/src/commonTest` 399 · `androidApp/src/test` 140 | static `@Test` count (`[R-COUNT]`) |
+| **Total tests** | **539** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -78,6 +78,7 @@ app-save-the-stickman/
 | `select level_config`, `game_rules` (single row), `difficulty_points` | `shared/config/ConfigRepository.load()` (cached per launch) | db `PROJECT_CONTEXT.md` §5/§7 · `B-001` |
 | `select profiles` (`total_points`, `level`, `words_solved`; RLS = own row) | `shared/profile/ProfileRepository.mine()` | db §5/§7 · `B-001` · `B-004` |
 | `select min_version_code from game_rules` (any role, never cached) | `ConfigRepository.minVersionCode()` → `shared/config/VersionGate` (every resume; failure = app opens) | db §8 · `F-014` · D-37/D-48 |
+| `claim_welcome_bonus` (guest or account, once per player; again = `granted` false, no error) | `ProfileRepository.claimWelcomeBonus()` → `shared/guide/WelcomeBonus` (noted on the device until an answer comes; `HomeViewModel` sends what is left). Amount shown = `game_rules.welcome_bonus_points`; null (db without `F-020`, `prod` today) hides the whole guide | db §8 · `F-020` · `B-018` |
 | `delete_my_account` (guest or account) | `ProfileRepository.deleteAccount()` → `AccountSession.deleteAccount()` (then local sign-out + new guest) | db §8 · `F-015` · D-50 |
 | `start_or_resume_game(p_language)`, `guess_letter`, `use_hint`, `get_game` | `GameRepository` + `GameController` (plan 2; quiet retry on `JF007`, `get_game` recovery on `JF005`/`JF003`). `p_language` = the language on screen, read on every start (`Context.playLanguage`); `GameState.language` = that game's own (an open game keeps it); `JF008` no word in it, `JF026` unknown | db §8 · `F-001` done · `B-002` · `B-016` |
 | `report_nickname(p_ref, p_nickname)`, `hide_player(p_ref)`, `show_player(p_ref)` (non-anonymous; `JF022` nickname changed or player gone, `JF023` own row, `JF024` daily limit, `JF027` weekly limit) and `get_ranking` rows `ref`/`status`, `me.nicknameRemoved` | `RankingRepository` (`ModerationSource`) → `shared/ranking/Moderator` → `PlayerActions` (`RankingViewModel.player`) | db §8 · `F-017` · `B-015` · D-60 |
@@ -100,7 +101,7 @@ app-save-the-stickman/
 | Level up · `ui/screens/levelup/LevelUpScreen.kt` (§10.7) | `levelup_` | 10 | R1 | — |
 | Shared components (§10.4) | `notice_`, `<tag>_loading` | 4 | R1 | — |
 | Account, logout and delete dialogs (§10.8) | `account_`, `logout_`, `delete_` | 5 + 5 + 6 | R2, R6 | Supabase Auth (`linkGoogle`, `signInGoogle`, `signOut`), `delete_my_account` |
-| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 30 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
+| Settings · `ui/screens/settings/SettingsScreen.kt` (§10.9) | `settings_` | 32 | R2, R5, R6 | Supabase Auth (local session; `linkGoogle`, `signInGoogle`, `signOut`), `select profiles` (nickname) |
 | Language sheet · `ui/screens/settings/LanguageSheet.kt` (§10.9) | `language_` | 7 | R6 | none (per-app language, AppCompat) |
 | Nickname dialog · `ui/components/NicknameDialog.kt` (§10.10) | `nickname_` | 17 | R2, R5, R6 | `set_nickname`, `profiles.nickname_changes_left` |
 | Ranking · `ui/screens/ranking/RankingScreen.kt` (§10.11) | `ranking_`, `history_`, `player_`, `report_` | 38 + 4 per row + 1 per history row | R2, R4, R5, R6 | `get_ranking`, `ranking_unseen_turns`, `mark_turns_seen`, `ranking_history`, `report_nickname`, `hide_player`, `show_player` |
@@ -108,6 +109,7 @@ app-save-the-stickman/
 | Email · `ui/screens/email/EmailScreen.kt` (§10.13) | `email_` | 34 | R5 | Supabase Auth (`updateUser` email/password, `verifyEmailOtp` email_change/recovery, `resendEmail`, `resetPasswordForEmail`, `signInWith(Email)`) |
 | Scoring help · `ui/screens/points/ScoringHelpScreen.kt` (§10.14) | `help_` | 10 + 3 per section (9) | R5 | config tables + `streak_milestones` (cached `ConfigRepository`) |
 | Update required · `ui/screens/update/UpdateRequiredScreen.kt` (§10.15) | `update_` | 6 | R6 | `select game_rules.min_version_code` (`VersionGate`) |
+| Guide · `ui/screens/guide/`, over `GameScreen` and `RankingScreen` (§10.16) | `guide_` | 32 | R6 | `claim_welcome_bonus`, `select profiles`; with an account, `get_ranking` |
 
 ### 10.1 Home (route `HomeRoute`, start destination)
 | Tag | Type | What it is / state exposed |
@@ -261,9 +263,10 @@ app-save-the-stickman/
 | `settings_switch_dark` | switch | visual only (always `checked="false"` in the UiAutomator2 dump: read the row); dark mode is off by default, saved on the device (`forca_settings`), the whole app follows it at once |
 | `settings_button_language` / `settings_text_language` | button / text | row "Idioma", under "Modo escuro", guest and account: the language on screen in its own name ("Português", "English", "Español") → `language_sheet`; absent while `LANGUAGES_ENABLED` is false (`prod` until the words exist, R6-09) |
 | `language_sheet` / `language_text_title` | sheet / text | "Idioma" (mockup 73) |
-| `language_button_pt` / `_en` / `_es` | button | the three languages, names never translated; the current one has `selected="true"`; another one closes the sheet and rebuilds Settings in that language |
+| `language_button_pt` / `_en` / `_es` | button | the three languages, names never translated; the current one has `checkable="true"` and `checked="true"` (`selected` is `"false"` on the three); another one closes the sheet and rebuilds Settings in that language |
 | `language_text_note` | text | under the options: "Uma partida já começada continua no idioma dela. A próxima vem no novo." |
 | `language_button_close` | button | closes without a change |
+| `settings_button_howto` / `settings_text_howto` | button / text | row "Como jogar" · "Refaça a partida guiada", above Conta, guest and account → `GuideRoute` (§10.16); absent while the server has no welcome bonus (R6-10) |
 | `settings_text_section_notify` | text | "NOTIFICAÇÕES", between Aparência and Conta; **logged-in accounts only** (absent for guests and while the account loads; R5-02, artboard 32) |
 | `settings_row_notify` / `settings_text_notify` | row / text | whole row toggles and **carries the state** (`checked` = setting on **and** Android allows notifications) / "Avisar da palavra do dia" + "Todo dia às 9h, se você ainda não jogou" (on) or "Desligado" (off). Turning on without permission → Android 13+ prompt (once), later → the app's notification settings |
 | `settings_text_dark_hint` / `settings_text_notify_hint` | text | each row's second line: "Deixa o app com fundo escuro" / "Todo dia às 9h, se você ainda não jogou" or "Desligado" (follows `checked`; `Q-004`) |
@@ -372,3 +375,28 @@ app-save-the-stickman/
 | `update_text_version` | text | "Versão instalada: 0.8.0.1" |
 
 Test it on `dev` with the launch extra `qa_min_version=<versionCode>` (string; cold start or running app): above the installed code → this screen; `1` or a force-stop → normal app. Log: `event app outdated 24 < 999`, `event screen UpdateRequired`.
+
+### 10.16 Guide (route `GuideRoute`, from "Jogar" for who never played, or `settings_button_howto`; R6-10, mockups 82–94)
+| Tag | Type | What it is / state exposed |
+|---|---|---|
+| `guide_loading_screen` | progress | rules being read |
+| `guide_image_hangman`, `guide_text_title`, `guide_text_body` | image / text | step 1 "Oi! Eu sou o Boneco." · "Descubra a palavra antes que eu suma."; the win ("Você me salvou!", no body) and the sign-in ("Quer guardar seus pontos e entrar no ranking?") reuse them |
+| `guide_button_start` | button | "Começar" |
+| `guide_button_skip` | button | "Pular", steps 1 to 7 and after losing → a normal game, no bonus, guide seen on this device |
+| `guide_text_step` / `guide_text_balloon` | text | "Passo N de 7" / what the stickman says, in the language on screen; the word is MAÇÃ, APPLE or ARAÑA |
+| `guide_image_arrow` | image | arrow next to the only control that moves the step (steps 2 to 6); never catches touches |
+| `guide_button_next` | button | "Entendi" (steps 3 and 5, and over both rankings) |
+| `guide_button_retry` | button | "Tentar de novo" after losing: back to the start of step 7 |
+| `guide_text_word`, `guide_loading_bonus` | text / progress | win: the word; bonus not answered yet (8 s at most) |
+| `guide_card_bonus`, `guide_text_bonus`, `guide_text_bonus_label`, `guide_text_bonus_pending` | card / text | "+20 pts" · "Bônus de boas-vindas", or "Seus 20 pontos chegam quando a conexão voltar."; no card when this player had it before |
+| `guide_card_rules`, `guide_text_rules`, `guide_text_rule_word`, `guide_text_rule_errors`, `guide_text_rule_hint` | card / text | "Nas próximas partidas" and its three values, from the server config (labels in `<tag>_label`) |
+| `guide_text_rule_word_label`, `guide_text_rule_errors_label`, `guide_text_rule_hint_label` | text | the label of each value |
+| `guide_button_continue` | button | "Continuar"; `guide_button_continue_loading` and disabled until the bonus is answered |
+| `guide_button_google` / `guide_button_later` | button | optional sign-in (guests only): "Entrar com Google" (`_loading` while it runs) / "Agora não" → example ranking |
+| `guide_text_example` | text | "Exemplo": invented rows (ranking without an account, history always) |
+| `guide_button_back` | button | history example: back to Home |
+| `guide_button_play` / `guide_button_home` | button | "Jogar valendo pontos" → a normal game / "Ir para o início" |
+
+Steps 2 to 7 are the real game screen: `game_*` tags keep their names, title "Partida". Covered meanwhile, so out of the dump: the "Dicas" card in steps 2 to 5 and after losing, the keyboard in step 6. In step 6 `game_button_hint` takes the hint at once, without `hint_dialog`. The rankings are the real screen with `ranking_*` tags; the example has no `ranking_text_caption` nor `ranking_button_history`.
+
+Launch extra `qa_guide` (`dev` only, string): `false` marks the guide as seen (use it on a clean start), `true` lets it open again for a new guest. A session started by `qa_guest` or the QA login skips it. For 400 ms after a step or screen changes the guide ignores taps (double tap): wait for the new control before tapping. Log: `event guide step <n>`, `skipped`, `finished`, `bonus granted|already|pending`.

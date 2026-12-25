@@ -423,4 +423,44 @@
     <string name="nickname_removed_title">Tu apodo fue eliminado</string>
     <string name="nickname_removed_body">Fue denunciado y no cumple los Términos de uso. Elige otro para volver al ranking: es gratis y conservas tus puntos.</string>
     <string name="error_terms">No se pudieron abrir los términos: no se encontró un navegador.</string>
+
+    <!-- R6-10 guided first game -->
+    <string name="guide_skip">Saltar</string>
+    <string name="guide_step">Paso %1$d de %2$d</string>
+    <string name="guide_start">Empezar</string>
+    <string name="guide_got_it">Entendido</string>
+    <string name="guide_intro_title">¡Hola! Soy el Monigote.</string>
+    <string name="guide_intro_body">Descubre la palabra antes de que yo desaparezca.</string>
+    <string name="guide_first_letter">Son %1$d letras, y la categoría ya ayuda. Toca la %2$s.</string>
+    <string name="guide_letter_done">¡Bien! Una letra abre todas las iguales, y la N también abre la Ñ.</string>
+    <string name="guide_mistake">Ahora vamos a fallar a propósito. Toca la %1$s.</string>
+    <string name="guide_mistake_done">¡Ay! Cada error se lleva un pedazo de mí. Con %1$d, desaparezco.</string>
+    <string name="guide_hint">¿Te atascaste? Usa una pista. Cuesta %1$d puntos, pero esta la invito yo.</string>
+    <string name="guide_free">Ahora te toca a ti. ¡Sálvame!</string>
+    <string name="guide_lost">¡Desaparecí! No pasa nada: inténtalo de nuevo.</string>
+    <string name="guide_win_title">¡Me salvaste!</string>
+    <string name="guide_bonus_points">+%1$d pts</string>
+    <string name="guide_bonus_label">Bono de bienvenida</string>
+    <string name="guide_bonus_pending">Tus %1$d puntos llegan cuando vuelva la conexión.</string>
+    <string name="notice_bonus_arrived">¡Llegaron tus %1$d puntos de bienvenida!</string>
+    <string name="guide_rules_title">En las próximas partidas</string>
+    <string name="guide_rule_word">Palabra correcta</string>
+    <string name="guide_rule_word_value">+%1$d, +%2$d o +%3$d</string>
+    <string name="guide_rule_errors">Cada oportunidad que sobre</string>
+    <string name="guide_rule_hint">Cada pista</string>
+    <string name="guide_continue">Continuar</string>
+    <string name="guide_signin_title">¿Quieres guardar tus puntos y entrar en el ranking?</string>
+    <string name="guide_signin_body">Entra con tu cuenta de Google y elige un apodo. Tu nombre nunca aparece.</string>
+    <string name="guide_example">Ejemplo</string>
+    <string name="guide_example_player">jugador_%1$d</string>
+    <string name="guide_example_me">Tú</string>
+    <string name="guide_ranking_me">¡Este eres tú! Hay ranking del día, de la semana y del mes.</string>
+    <string name="guide_ranking_plain">Hay ranking del día, de la semana y del mes.</string>
+    <string name="guide_ranking_nickname">Elige un apodo para aparecer aquí. Hay ranking del día, de la semana y del mes.</string>
+    <string name="guide_ranking_example">Así funciona: hay ranking del día, de la semana y del mes. Para aparecer en él, entra con una cuenta cuando quieras.</string>
+    <string name="guide_history_title">Mi historial</string>
+    <string name="guide_history_body">Cuando estás en el ranking y termina el día, tu posición queda guardada aquí. Lo mismo vale para la semana y el mes.</string>
+    <string name="guide_home">Ir al inicio</string>
+    <string name="settings_howto">Cómo jugar</string>
+    <string name="settings_howto_hint">Repite la partida guiada</string>
 </resources>

@@ -48,6 +48,19 @@ class HomeLoaderTest {
         assertEquals(HomeState.Ready(levelProgress(140, ConfigFixtures.levels)), loader.state.value)
     }
 
+    @Test // R6-10: "Jogar" opens the guide only for who never played, and only where the db has the bonus
+    fun newPlayerComesFromProfileAndRules() = runTest {
+        val withBonus = ConfigFixtures.config.copy(rules = ConfigFixtures.rules.copy(welcomeBonusPoints = 20))
+        suspend fun newPlayer(config: GameConfig, profile: Profile): Boolean {
+            val loader = HomeLoader(Sources(config = { config }, profile = { profile }))
+            loader.load()
+            return (loader.state.value as HomeState.Ready).newPlayer
+        }
+        assertTrue(newPlayer(withBonus, Profile(0, 1)))
+        assertEquals(false, newPlayer(withBonus, Profile(10, 1, wordsSolved = 1)))
+        assertEquals(false, newPlayer(ConfigFixtures.config, Profile(0, 1)))
+    }
+
     @Test
     fun sessionOfflineIsOffline() = runTest {
         val loader = HomeLoader(Sources(session = SessionState.Failed(AppError.Offline)))

@@ -2,6 +2,7 @@ package com.kal9941.forca.shared.profile
 
 import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.core.timed
+import com.kal9941.forca.shared.guide.BonusClaim
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -27,6 +28,11 @@ class ProfileRepository(private val client: SupabaseClient) : NicknameSource {
      */
     suspend fun deleteAccount() {
         timed("rpc", "delete_my_account") { client.postgrest.rpc("delete_my_account") }
+    }
+
+    /** `claim_welcome_bonus` (`F-020`, guests included): once per player; again is `granted` false, not an error. */
+    suspend fun claimWelcomeBonus(): BonusClaim = timed("rpc", "claim_welcome_bonus") {
+        lenient.decodeFromString(BonusClaim.serializer(), client.postgrest.rpc("claim_welcome_bonus").data)
     }
 
     /** `set_nickname` (non-anonymous only): the RPC answers camelCase, unlike the table select. */

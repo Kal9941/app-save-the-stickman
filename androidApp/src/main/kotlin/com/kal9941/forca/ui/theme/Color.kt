@@ -31,6 +31,9 @@ val KeyMissContainer = Color(0xFFECEEF3)
 val KeyMissText = Color(0xFF6B7389)
 val KeyMissBorder = Color(0xFFC3C9D6)
 
+/** The guided game's arrow (R6-10, mockups 83-87), both themes; outlined in ink on light, in the paper color on dark. */
+val GuideArrowFill = Color(0xFFE8731A)
+
 // Dark
 val PaperDark = Color(0xFF121726)
 val RuledDark = Color(0xFF1B2236)

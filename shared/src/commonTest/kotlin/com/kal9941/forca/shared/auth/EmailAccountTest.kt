@@ -36,7 +36,7 @@ private class EmailGateway : AuthGateway {
 class EmailAccountTest {
     private val gateway = EmailGateway()
     private fun account(points: Int = 0, openGame: Boolean = false) =
-        EmailAccount(gateway, GuestSession(gateway)) { Profile(totalPoints = points, level = 1, hasOpenGame = openGame) }
+        EmailAccount(gateway, GuestSession(gateway)) { Profile(totalPoints = points, level = 1, wordsSolved = if (points > 0) 1 else 0, hasOpenGame = openGame) }
 
     @Test
     fun shortPasswordFailsWithoutNetwork() = runTest {

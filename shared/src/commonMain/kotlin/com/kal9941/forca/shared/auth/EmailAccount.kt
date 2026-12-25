@@ -4,6 +4,7 @@ import com.kal9941.forca.shared.core.AppError
 import com.kal9941.forca.shared.core.ForcaLog
 import com.kal9941.forca.shared.core.classify
 import com.kal9941.forca.shared.profile.Profile
+import com.kal9941.forca.shared.profile.hasProgress
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
@@ -149,7 +150,7 @@ class EmailAccount(
     /** D-34: points or an open game would be discarded by a sign-in. */
     private suspend fun guestProgress(): EmailOutcome.NeedsConfirm? {
         val guest = profile()
-        return if (guest.totalPoints > 0 || guest.hasOpenGame) EmailOutcome.NeedsConfirm(guest.totalPoints) else null
+        return if (guest.hasProgress) EmailOutcome.NeedsConfirm(guest.totalPoints) else null
     }
 
     /**

@@ -34,3 +34,17 @@ const val QA_EXTRA_MIN_VERSION = "qa_min_version"
 /** `qa_min_version=<code>` (dev only, R6-06): the minimum `versionCode` to pretend the server asks for; null = the real one. */
 fun parseQaMinVersion(extras: Map<String, String?>, enabled: Boolean): Int? =
     if (enabled) extras[QA_EXTRA_MIN_VERSION]?.toIntOrNull() else null
+
+const val QA_EXTRA_GUIDE = "qa_guide"
+
+/**
+ * `qa_guide` (dev only, R6-10): the value to store as "guide seen", or null to leave it. "true" = the guide opens again
+ * for a new guest, "false" = never opens; any other QA session skips it, so the suite's scenarios start in a normal game.
+ */
+fun qaGuideSeen(extras: Map<String, String?>, enabled: Boolean): Boolean? = when {
+    !enabled -> null
+    extras[QA_EXTRA_GUIDE] == "true" -> false
+    extras[QA_EXTRA_GUIDE] == "false" -> true
+    parseQaCommand(extras, enabled) != null -> true
+    else -> null
+}

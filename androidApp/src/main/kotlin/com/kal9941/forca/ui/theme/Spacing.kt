@@ -46,3 +46,13 @@ object GameDims {
     val lifeDot = 12.dp
     val hangman = 150.dp
 }
+
+/** Guided first game (R6-10, mockups 82-88). */
+object GuideDims {
+    val arrow = 48.dp
+    val arrowSwing = 10.dp
+    val arrowJump = 22.dp
+    val balloonMin = 152.dp
+    val introFigure = 230.dp
+    val smallFigure = 120.dp
+}

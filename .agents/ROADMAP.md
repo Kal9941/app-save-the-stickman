@@ -4,14 +4,14 @@
 
 ## 1. Status
 - **Current release:** R6 Play Store launch — **3 of 10** (`R6-03`, `R6-06`, `R6-08` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** `R6-09` part 2 (words by language, `B-016`): the first 300 English and 300 Spanish words are on `dev`; plan 2 (`docs/superpowers/plans/2026-12-25-r6-languages-plan-2-words.md`) approved and built 2026-12-25 on branch `feat/r6-languages-words` (0.12.0.1), checked on the POCO the same day; left: commit approval, suite request. Part 1 is merged (`73cbcdd`, 0.11.0.1).
-  - `R6-10` (guided first game): design and mockups 82–94 approved 2026-12-25; plan and code after `R6-09` part 2.
+- **Resume here:** `R6-10` (guided first game): design and mockups 82–94 approved 2026-12-25, bonus ready on `dev` (`B-018`); plan `docs/superpowers/plans/2026-12-25-r6-guided-first-game-plan.md` built 2026-12-25 on branch `feat/r6-guided-first-game` (0.13.0.1), reviewed and checked on the A25; next: validation by the suite (`T-042`). After it: minor fixes of the languages + practice packs (`B-019`).
+  - `R6-09` part 2 (words by language) merged 2026-12-25 (`0eb4585`, 0.12.0.1), off in `prod`; validated by the suite (`T-041`). The rest waits for the words of `F-018`.
   - `R6-01`: Google sign-in on `prod` works on the Play-installed app, consent screen in production; left: sign-in on Android 16 or lower. `R6-04`: images ready, pt-BR.
   - Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
 - **Last upload:** AAB 0.11.0.1 (32), built and signed 2026-12-24, copy in `docs/apk/` (git-ignored), uploaded by the operator to Play testing the same day; not yet checked on a phone from the store; it carries `R6-08` too, so 31 is no longer needed. The languages stay off in `prod`. The privacy policy covers nickname reports since 2026-12-23.
-- **11 screens · 495 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
+- **12 screens · 539 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
-  - `B-NNN` (§6): `B-016` in progress (language in the contract, R6-09 part 2) · `B-018` in triage (welcome bonus, R6-10) · `Q-NNN` (§7): none
+  - `B-NNN` (§6): `B-019` in triage (practice packs in English and Spanish, after R6-10) · `Q-NNN` (§7): none
   - `F-NNN` (db §5): `F-018` in progress 2026-12-24 (three languages, R6-09; contract on `dev` and `prod`, first 300 words per language on `dev`)
   - `T-NNN` (suite §6): none
 - **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
@@ -32,7 +32,7 @@
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, in the three languages (D-64/D-66) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
-| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design and mockups 72–81 approved 2026-12-24, plan 1 (texts, switch) built in 0.11.0.1, off in `prod`; plan 2 (words) built in 0.12.0.1, not merged, first batch on `dev` (db `F-018`); production waits for it | §8 |
+| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design and mockups 72–81 approved 2026-12-24, plan 1 (texts, switch) built in 0.11.0.1, off in `prod`; plan 2 (words) merged in 0.12.0.1, first batch on `dev` (db `F-018`); production waits for it | §8 |
 | R6-10 | Guided first game | First game teaches how to play, 20-point welcome bonus, then sign-in, ranking and history (D-67..D-71); design and mockups 82–94 approved 2026-12-25; db `F-020`; after `R6-09` part 2 | §8 |
 
 ---
@@ -98,33 +98,18 @@
 
 ### Requests
 
-#### B-016 Language in the contract: ready on dev
-- **ID:** `B-016`
-- **Date / origin:** 2026-12-24 · db `F-018` delivery 1 (app `R6-09`, D-61..D-66) · migration `20261224182724_f018_languages.sql` on `dev`, not on `prod`.
-- **Type:** contract, additive. `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §8 rows `start_or_resume_game`, `start_daily`, `daily_status`, `GameState`.
-- **Request:**
-  - Send `p_language` (`pt` / `en` / `es`) on the three RPCs; without it, Portuguese. `GameState` returns `language`, the language of that game's word: use it for an open game or today's attempt, which keep their own language.
-  - Map `JF026` (unknown language).
-  - Until the English and Spanish words arrive (delivery 2), those languages answer `JF008` on a start and `unavailable` in `daily_status`.
-- **Comment (db, 2026-12-24):** the first 300 English and 300 Spanish words are on `dev`: both languages now start games and have a word of the day there. Not on `prod`. The QA account still has only Portuguese words (`JF008` in the others).
-- **Status:** in progress (2026-12-25) — built in 0.12.0.1, not merged. Checked against `dev` as a guest: `en` and `es` start in their language, an open game keeps its own after a switch, `fr` → `JF026`. Checked on the POCO (Android 17): games won in English and lost in Spanish, an open game and the word of the day kept after a switch, `JF008` with the QA account → notice and Home, no practice button in Spanish. Not validated: `prod` build, Android 12 or older, large font, the 9:00 reminder
-
-#### B-018 Welcome bonus: ready on dev
-- **ID:** `B-018`
-- **Date / origin:** 2026-12-25 · db `F-020` (app `R6-10`, D-69) · migration `20261225191017_f020_welcome_bonus.sql` on `dev`, not on `prod`.
-- **Type:** contract, additive. `db-save-the-stickman/.agents/PROJECT_CONTEXT.md` §8 rows `claim_welcome_bonus`, `get_ranking`, `qa_reset_player`.
-- **Request:**
-  - Call `claim_welcome_bonus()` (no parameters, guests included) when the guide's word is solved → `{granted, amount, totalPoints, level, monthPoints}`. Safe to send again after a lost answer: `granted` is then false, without an error. So false with a pending claim may mean the first call worked.
-  - Amount to show before the claim: `game_rules.welcome_bonus_points`. Already received: own `profiles.welcome_bonus` (points, null = not received).
-  - Error: `JF001` only. The rankings, turn cards and history already count it, no change there.
-- **Status:** in triage (2026-12-25) — plan: adopted with the guided first game (`R6-10`), whose code comes after `R6-09` part 2
+#### B-019 Offline practice packs in English and Spanish
+- **ID:** `B-019`
+- **Date / origin:** 2026-12-25 · db `F-018` delivery 2 (app `R6-09`) · files only, no migration.
+- **Type:** new content (words).
+- **Request:** bundle `db-save-the-stickman/supabase/words/en-practice-words.json` and `es-practice-words.json` (git-ignored there, on disk; same format as `practice-words.json`, `version` 1): 150 words each, 10 categories × 5 easy / 5 medium / 5 hard, never in the online pool of that language. Category names are in the language of the pack. Practice can then open in English and Spanish.
+- **Not validated:** no native reader yet; the words may still change before the store release (`version` goes up).
+- **Status:** in triage (2026-12-25) — plan: right after `R6-10` (order chosen by the operator), together with the practice game's own language in the log and in the Result
 
 ## 7. Queue of requests from the Appium suite (`appium-save-the-stickman`) — prefix `Q-NNN`
 > Open entry for the suite's session (`AGENTS.md` `[R-APPIUMREQ]`). Format in `AGENTS.md` §10. The suite opens items with status `open`; this session triages and closes them, citing the `T-NNN`; a closed item leaves after the suite's `Ack` (`[R-QUEUE]`).
 
 ### Requests
-None open.
-
 ## 8. Backlog item details (cold — full body of each ID in table §3)
 > Open with `Grep "#### <ID> "`. When updating an item: the body changes here; the §3 table row only if the title/summary changes.
 
@@ -282,10 +267,11 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Plan 1 (texts, formats, switch; needs nothing from the db): `docs/superpowers/plans/2026-12-24-r6-languages-plan-1-ui.md`. Plan 2 (words by language) after `F-018`. Open: who reads the word samples; GDPR confirmed by a professional; names checked in the store.
 - 2026-12-24: part 1 merged (`73cbcdd`, PR #16, 0.11.0.1); validated by the suite on 2026-12-24 (`T-040`; gaps in `LOGS.md`). Off in `prod` through `LANGUAGES_ENABLED`: to turn it on, change the flag, restore the names in `src/prod/res/values{,-es}/app_name.xml` and delete `src/prod/res/xml/locales_config.xml` (`LanguageHoldTest` fails until all three agree).
 - Not validated in part 1: phone with no Portuguese in its language list, Android 12 or older, `prod` build on a phone.
-- 2026-12-25: part 2 built (0.12.0.1): `p_language` on the three calls, `GameState.language`, practice pack and played list per language, no practice button without a pack, note in the language sheet. When `F-018` delivers the practice packs: add `assets/practice/words-en.json` and `words-es.json`, run `scripts/check-practice-pack.sh`, and make a practice game carry its language (`PracticeGame.toState()` always says `pt` in the log).
+- 2026-12-25: part 2 merged (`0eb4585`, PR #21, 0.12.0.1): `p_language` on the three calls, `GameState.language`, practice pack and played list per language, no practice button without a pack, note in the language sheet. When `F-018` delivers the practice packs: add `assets/practice/words-en.json` and `words-es.json`, run `scripts/check-practice-pack.sh`, and make a practice game carry its language (`PracticeGame.toState()` always says `pt` in the log).
 - 2026-12-25 phone check: the QA account was left with today's word of the day in progress, in English (the suite's reset clears it).
 - `F-018` still owes 2 batches of 300 words and 150 practice words per language; the QA account has only Portuguese words, so it answers `JF008` in the other two.
 
 #### R6-10 Guided first game
 - Design `docs/superpowers/specs/2026-12-25-r6-guided-first-game-design.md` and mockups 82–94 (canvas page "R6 · partida guiada"), both of 2026-12-25: approved with two changes (animated arrow, same look as the real game). Mockups 83–88 redrawn and approved the same day. Idea from a friend of the operator.
-- Db request `F-020` (welcome bonus) done on `dev` 2026-12-25; the app adopts it through `B-018`. Next: `R6-09` part 2 → plan → code.
+- Db request `F-020` (welcome bonus) done on `dev` 2026-12-25; the app adopts it through `B-018`; on `prod` the same day, so the next store build shows the guide there.
+- Built 2026-12-25 (0.13.0.1), plan `docs/superpowers/plans/2026-12-25-r6-guided-first-game-plan.md`. Independent review: four findings and one text fixed. Left, minor: after Google answers the sign-in screen looks idle while the bonus is claimed; process death after the win reopens step 1; an expired session offline can lose the claim; a network Android has not validated skips sign-in, ranking and history.
