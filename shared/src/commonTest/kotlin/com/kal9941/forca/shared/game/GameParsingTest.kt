@@ -54,6 +54,13 @@ class GameParsingTest {
         assertFalse(parse(GameFixtures.won).resumed)
     }
 
+    @Test // a game started in another language says so; a server without the field is Portuguese
+    fun keepsTheLanguageOfTheGame() {
+        val english = parse(GameFixtures.inProgress(resumed = true).replace("{\"gameId\"", "{\"language\":\"en\",\"gameId\""))
+        assertEquals("en", english.language)
+        assertEquals("pt", parse(GameFixtures.inProgress()).language)
+    }
+
     @Test
     fun unknownKeysIgnored() {
         val g = parse(GameFixtures.inProgress().replace("{\"gameId\"", "{\"futureField\":1,\"gameId\""))

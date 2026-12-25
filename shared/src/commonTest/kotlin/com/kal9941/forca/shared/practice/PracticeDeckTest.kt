@@ -60,6 +60,18 @@ class PracticeDeckTest {
         assertEquals(4, List(4) { deck.next().word }.toSet().size)
     }
 
+    @Test // Portuguese keeps the key of the versions before the languages: an update never restarts it
+    fun eachLanguageKeepsItsOwnList() {
+        assertEquals("practice_played", practicePlayedKey("pt"))
+        assertEquals("practice_played_en", practicePlayedKey("en"))
+        val store = MemoryStore()
+        PracticeDeck(pack(), store, Random(8), practicePlayedKey("pt")).next()
+        val portuguese = store.strings[PRACTICE_PLAYED_KEY]
+        PracticeDeck(pack(), store, Random(9), practicePlayedKey("en")).next()
+        assertEquals(portuguese, store.strings[PRACTICE_PLAYED_KEY])
+        assertEquals(setOf("practice_played", "practice_played_en"), store.strings.keys)
+    }
+
     @Test
     fun parsesPackJson() {
         val json = """{"version":3,"words":[

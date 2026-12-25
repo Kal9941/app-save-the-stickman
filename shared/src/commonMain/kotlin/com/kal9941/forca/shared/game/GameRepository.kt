@@ -9,8 +9,13 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The four game RPCs (B-002). Failures arrive as `AppError` via `timed`; a PostgREST code as `AppError.Contract`. */
-class GameRepository(private val client: SupabaseClient) : GameSource {
-    override suspend fun start(): GameState = call("start_or_resume_game", JsonObject(emptyMap()))
+class GameRepository(
+    private val client: SupabaseClient,
+    /** Language of a new game's word (`pt`/`en`/`es`), read on every start: the player may switch with the app open. */
+    private val language: () -> String,
+) : GameSource {
+    /** An open game comes back in its own language, whatever is sent ([GameState.language]). */
+    override suspend fun start(): GameState = call("start_or_resume_game", buildJsonObject { put("p_language", language()) })
 
     override suspend fun guess(gameId: Long, letter: Char): GameState =
         call("guess_letter", buildJsonObject { put("p_game_id", gameId); put("p_letter", letter.toString()) })

@@ -79,6 +79,12 @@ fun LanguageSheet(current: AppLanguage, onChoose: (AppLanguage) -> Unit, onClose
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 AppLanguage.entries.forEach { lang -> LanguageOption(lang, lang == current) { if (lang == current) onClose() else onChoose(lang) } }
             }
+            Text(
+                stringResource(R.string.language_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("language_text_note"),
+            )
         }
     }
 }

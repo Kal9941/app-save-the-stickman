@@ -14,13 +14,16 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+/** Practice needs the pack of the language on screen; it may be gone after a switch (a screen the system restored). */
+fun canOpenGame(practice: Boolean, hasPack: Boolean): Boolean = !practice || hasPack
+
 /** Thin: forwards intents to [GameController] (logic in `shared`). Main.immediate keeps a tap's guard synchronous. */
 class GameViewModel(container: AppContainer, daily: Boolean = false, practice: Boolean = false) : ViewModel() {
     private val controller = GameController(
         RepositoryAppSources(container.session, container.config, container.profile),
         when {
             // offline practice (R3-01): played on the device, never touches the session or the network
-            practice -> PracticeSource(container.practice)
+            practice -> PracticeSource(checkNotNull(container.practice()) { "practice opened without a pack" }) // [canOpenGame]
             // the daily game differs only in how it starts (`start_daily`); moves use the same RPCs
             daily -> DailyGameSource(container.games, container.daily)
             else -> container.games

@@ -84,6 +84,7 @@ import com.kal9941.forca.ui.components.LoadingScreen
 import com.kal9941.forca.ui.components.NoticeState
 import com.kal9941.forca.ui.screens.game.GameScreen
 import com.kal9941.forca.ui.screens.game.GameViewModel
+import com.kal9941.forca.ui.screens.game.canOpenGame
 import com.kal9941.forca.ui.screens.home.HomeScreen
 import com.kal9941.forca.ui.screens.levelup.LevelUpScreen
 import com.kal9941.forca.ui.screens.result.ResultScreen
@@ -410,6 +411,11 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
         composable<GameRoute> { entry ->
             val route = entry.toRoute<GameRoute>()
             val daily = route.daily
+            val opens = remember { canOpenGame(route.practice, hasPack = route.practice && container.practice() != null) }
+            if (!opens) {
+                LaunchedEffect(Unit) { if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack() }
+                return@composable
+            }
             val vm: GameViewModel = viewModel(factory = viewModelFactory { initializer { GameViewModel(container, daily, route.practice) } })
             val view by vm.state.collectAsStateWithLifecycle()
             ConsumeGameEvents(vm.events, nav, notices, container, daily, entry.id)
@@ -458,7 +464,10 @@ fun ForcaNavHost(container: AppContainer, notices: NoticeState) {
         }
         composable<OfflineRoute> { entry ->
             val from = entry.toRoute<OfflineRoute>().from
-            OfflineScreen(onPractice = { nav.navigate(GameRoute(practice = true)) { launchSingleTop = true } }, onRetry = {
+            // a language without its pack yet offers no practice (R6-09)
+            val hasPack = remember { container.practice() != null }
+            val practice = { nav.navigate(GameRoute(practice = true)) { launchSingleTop = true } }
+            OfflineScreen(onPractice = practice.takeIf { hasPack }, onRetry = {
                 val target: Any = when (from) {
                     FROM_POINTS -> PointsRoute
                     FROM_GAME -> GameRoute()
@@ -613,9 +622,9 @@ private fun ConsumeGameEvents(
                     popUpTo<GameRoute> { inclusive = true }
                     launchSingleTop = true
                 }
-                GameEvent.NoWord -> { notices.error(noWord); nav.popBackStack() }
+                GameEvent.NoWord -> { notices.error(noWord); leave() }
                 is GameEvent.Failed -> when (event.action) {
-                    GameAction.Start -> { notices.error(start); nav.popBackStack() }
+                    GameAction.Start -> { notices.error(start); leave() }
                     GameAction.Guess -> notices.error(letter)
                     GameAction.Hint -> notices.error(hint)
                 }

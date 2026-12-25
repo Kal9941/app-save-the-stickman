@@ -76,6 +76,8 @@ data class GameState(
     val breakdown: Breakdown? = null,
     val profile: PostGameProfile? = null,
     val resumed: Boolean = false,
+    /** Language of this game's word, hints and category (`B-016`); an open game keeps it after a switch. */
+    val language: String = "pt",
 ) {
     val finished: Boolean get() = status != GameStatus.InProgress
     val isDaily: Boolean get() = kind == GameKind.Daily

@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
+import com.kal9941.forca.R
 import com.kal9941.forca.shared.core.ForcaLog
 
 /**
@@ -19,6 +20,9 @@ fun AppLanguage.override(): Configuration = Configuration().also { it.setLocale(
 /** Texts outside the activity: before Android 13 the application context keeps the phone's language, not the app's. */
 fun Context.inAppLanguage(enabled: Boolean): Context =
     heldLanguage(enabled)?.let { createConfigurationContext(it.override()) } ?: ContextCompat.getContextForLanguage(this)
+
+/** The language to play in: the one the texts are in, so words and screen never differ. */
+fun Context.playLanguage(enabled: Boolean): AppLanguage = AppLanguage.of(inAppLanguage(enabled).getString(R.string.language_tag))
 
 /** Settings › "Idioma": saved by the system (Android 13+) or AppCompat; the screen is rebuilt in [lang]. */
 fun chooseLanguage(lang: AppLanguage) {

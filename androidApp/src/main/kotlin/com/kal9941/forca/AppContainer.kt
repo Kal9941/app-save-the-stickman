@@ -3,6 +3,7 @@ package com.kal9941.forca
 import android.content.Context
 import com.kal9941.forca.auth.PrefsSettingsStore
 import com.kal9941.forca.net.ConnectivityWatcher
+import com.kal9941.forca.practice.PracticePacks
 import com.kal9941.forca.shared.auth.AccountSession
 import com.kal9941.forca.shared.auth.EmailAccount
 import com.kal9941.forca.shared.auth.GuestSession
@@ -14,7 +15,6 @@ import com.kal9941.forca.shared.daily.DailyRepository
 import com.kal9941.forca.shared.game.GameRepository
 import com.kal9941.forca.shared.game.GameState
 import com.kal9941.forca.shared.practice.PracticeDeck
-import com.kal9941.forca.shared.practice.parsePracticePack
 import com.kal9941.forca.shared.profile.NicknameEditor
 import com.kal9941.forca.shared.profile.ProfileRepository
 import com.kal9941.forca.shared.ranking.RankingRepository
@@ -23,10 +23,17 @@ import com.kal9941.forca.reminder.ReminderScheduler
 import com.kal9941.forca.shared.reminder.ReminderSettings
 import com.kal9941.forca.shared.reminder.reminderSchedule
 import com.kal9941.forca.shared.auth.StoredAccount
+import com.kal9941.forca.ui.language.AppLanguage
+import com.kal9941.forca.ui.language.playLanguage
+import java.io.FileNotFoundException
 
 /** Manual dependency container, one per process (spec §8: no DI framework for four repositories). */
-class AppContainer(context: Context) {
+class AppContainer(private val context: Context) {
     val supabase = createSupabase(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
+
+    /** Words follow the texts: the language on screen now (`B-016`). */
+    private fun playLanguage(): AppLanguage = context.playLanguage(BuildConfig.LANGUAGES_ENABLED)
+
     private val auth = SupabaseAuthGateway(supabase)
     val session = GuestSession(auth)
     val config = ConfigRepository(supabase)
@@ -43,11 +50,11 @@ class AppContainer(context: Context) {
 
     /** Email + password accounts (R5-03, D-42). */
     val email = EmailAccount(auth, session) { profile.mine() }
-    val games = GameRepository(supabase)
+    val games = GameRepository(supabase) { playLanguage().tag }
     val rankings = RankingRepository(supabase)
 
     /** Word of the day (`start_daily`, `daily_status`; R2 plan 3). */
-    val daily = DailyRepository(supabase)
+    val daily = DailyRepository(supabase) { playLanguage().tag }
 
     /** "Modo escuro" from Settings, saved on this device; the app theme follows it. */
     private val store = PrefsSettingsStore(context)
@@ -66,10 +73,16 @@ class AppContainer(context: Context) {
         reminderSchedule(enabled, permitted, account)?.let { reminderScheduler.sync(it) }
     }
 
-    /** Offline practice (R3-01): the bundled pack (`assets/practice/words.json`, D-24) and its played list. */
-    val practice: PracticeDeck by lazy {
-        PracticeDeck(parsePracticePack(context.assets.open("practice/words.json").bufferedReader().use { it.readText() }), store)
+    private val practicePacks = PracticePacks(store) { path ->
+        try {
+            context.assets.open(path).bufferedReader().use { it.readText() }
+        } catch (e: FileNotFoundException) {
+            null
+        }
     }
+
+    /** Offline practice (R3-01) in the language on screen; null while that language has no pack. */
+    fun practice(): PracticeDeck? = practicePacks.deck(playLanguage())
 
     /** Validated internet, for the practice Result's "A internet voltou". */
     val connectivity = ConnectivityWatcher(context)
