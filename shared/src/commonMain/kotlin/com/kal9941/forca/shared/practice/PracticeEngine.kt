@@ -29,6 +29,7 @@ data class PracticeGame(
     val guessed: List<GuessedLetter> = emptyList(),
     val hintsShown: Int = 0,
     val maxErrors: Int = 5,
+    val language: String = "pt",
 ) {
     private val letters get() = guessed.map { it.letter.single() }.toSet()
     private val misses get() = guessed.count { !it.hit }
@@ -68,6 +69,7 @@ data class PracticeGame(
             hintsAvailable = word.hints.size - hintsShown,
             hintCost = 0,
             word = if (finished) word.word else null,
+            language = language,
         )
     }
 }

@@ -25,8 +25,10 @@ class PracticeDeck(
     private val pack: PracticePack,
     private val store: SettingsStore,
     private val random: Random = Random.Default,
-    private val playedKey: String = PRACTICE_PLAYED_KEY,
+    val language: String = "pt",
 ) {
+    private val playedKey = practicePlayedKey(language)
+
     fun next(): PracticeWord {
         val all = pack.words.indices.toSet()
         val played = readPlayed().intersect(all)

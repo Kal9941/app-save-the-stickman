@@ -16,13 +16,20 @@ import kotlinx.serialization.Serializable
 data class BonusClaim(val granted: Boolean, val amount: Int)
 
 sealed interface BonusOutcome {
-    data class Granted(val points: Int) : BonusOutcome
+    /** The server answered just now: the guide can go on online. */
+    val answered: Boolean
+
+    data class Granted(val points: Int) : BonusOutcome {
+        override val answered get() = true
+    }
 
     /** This player had it before (guide replayed). */
-    data object Already : BonusOutcome
+    data class Already(override val answered: Boolean = true) : BonusOutcome
 
     /** Not confirmed by the server: sent again later by [WelcomeBonus.flush]. */
-    data object Pending : BonusOutcome
+    data object Pending : BonusOutcome {
+        override val answered get() = false
+    }
 }
 
 /** The last player the server answered for: that player has the bonus. */
@@ -60,10 +67,10 @@ class WelcomeBonus(
             val answer = claim.invoke()
             store.putString(GUIDE_BONUS_PENDING_KEY, "")
             if (player != null) store.putString(GUIDE_BONUS_ANSWERED_KEY, player)
-            if (answer.granted || retried) BonusOutcome.Granted(answer.amount) else BonusOutcome.Already
+            if (answer.granted || retried) BonusOutcome.Granted(answer.amount) else BonusOutcome.Already()
         } catch (t: Throwable) {
             classify(t) // rethrows cancellation
-            if (has) BonusOutcome.Already else BonusOutcome.Pending
+            if (has) BonusOutcome.Already(answered = false) else BonusOutcome.Pending
         }
         ForcaLog.event("guide", "bonus", outcome::class.simpleName?.lowercase())
         return outcome

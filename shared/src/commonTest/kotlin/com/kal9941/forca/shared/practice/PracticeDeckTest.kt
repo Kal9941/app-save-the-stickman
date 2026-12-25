@@ -65,9 +65,9 @@ class PracticeDeckTest {
         assertEquals("practice_played", practicePlayedKey("pt"))
         assertEquals("practice_played_en", practicePlayedKey("en"))
         val store = MemoryStore()
-        PracticeDeck(pack(), store, Random(8), practicePlayedKey("pt")).next()
+        PracticeDeck(pack(), store, Random(8), "pt").next()
         val portuguese = store.strings[PRACTICE_PLAYED_KEY]
-        PracticeDeck(pack(), store, Random(9), practicePlayedKey("en")).next()
+        PracticeDeck(pack(), store, Random(9), "en").next()
         assertEquals(portuguese, store.strings[PRACTICE_PLAYED_KEY])
         assertEquals(setOf("practice_played", "practice_played_en"), store.strings.keys)
     }

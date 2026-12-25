@@ -90,18 +90,21 @@ class HomeLoader(private val sources: AppSources) {
     private var generation = 0
     private val dailyLock = Mutex()
     private var readsDone = 0
-    private var lastRead: Pair<Int, DailyCardState>? = null
+    private var lastRead: CardRead? = null
+
+    private data class CardRead(val gen: Int, val language: String, val card: DailyCardState)
 
     /**
      * One `daily_status` for callers that arrive together (back on Home: quiet reload + ON_RESUME, R2-05 (2)):
-     * a caller that waited while another read of the same [gen] finished reuses its result.
+     * a caller that waited while another read of the same [gen] finished reuses its result, if it was asked in the same language.
      * A failure never fails Home (Review Focus 1): the card offers a retry instead.
      */
     private suspend fun dailyCard(gen: Int): DailyCardState {
         val seen = readsDone
+        val language = sources.language()
         return dailyLock.withLock {
             val last = lastRead
-            if (readsDone != seen && last != null && last.first == gen) return@withLock last.second
+            if (readsDone != seen && last != null && last.gen == gen && last.language == language) return@withLock last.card
             val card = try {
                 sources.dailyStatus().also { ForcaLog.event("daily", it.state) }.toCard()
             } catch (t: Throwable) {
@@ -109,7 +112,7 @@ class HomeLoader(private val sources: AppSources) {
                 DailyCardState.Failed
             }
             readsDone++
-            lastRead = gen to card
+            lastRead = CardRead(gen, language, card)
             card
         }
     }

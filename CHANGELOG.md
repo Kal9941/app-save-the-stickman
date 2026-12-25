@@ -2,6 +2,12 @@
 
 > One entry per app version (`version.properties`, AGENTS.md `[R-VERSION]`), newest first. `MAJOR.FEATURE.FIX.CHANGE`: the 4th number +1 for any change to the APK, the 3rd per bug fix, the 2nd per delivered feature/plan, 1.0.0.1 at the Play Store launch. Shown in Settings as "versão 0.2.0.1"; versionCode after "code".
 
+## 0.13.1.1 · 2026-12-25 · code 35
+- Offline practice in English and Spanish (`B-019`): 150 words in each language. A practice game reports the language of its word.
+- Guide, fixes: after the Google sign-in the button stays busy until the next screen is ready; if Android closes the app after the win, the guide ends on Home instead of starting over; an expired session without connection no longer loses the bonus; the guide goes on in a network Android does not recognise as connected, as long as the server answered; going back before the bonus is confirmed no longer leaves the old points on Home.
+- Home and Settings: the Google button also stays busy until the account is loaded.
+- The word of the day card is never reused from another language.
+
 ## 0.13.0.1 · 2026-12-25 · code 34
 - R6-10, guided first game (D-67..D-71): who never played learns by playing one fixed word on the real game screen, in seven steps, with a balloon and an arrow on what to touch. "Pular" is always there.
 - Welcome bonus of 20 points (`B-018`), once per player, guests included; without connection it is kept and sent later.

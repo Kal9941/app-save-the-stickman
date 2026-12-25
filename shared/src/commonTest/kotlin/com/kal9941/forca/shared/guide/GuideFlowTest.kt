@@ -50,4 +50,10 @@ class GuideFlowTest {
         assertFalse(opensGuide(newPlayer = true, seen = true))
         assertFalse(opensGuide(newPlayer = false, seen = false))
     }
+
+    @Test // Android closed the app behind the Google picker: the player must not start over
+    fun afterTheWinItNeverStartsOver() {
+        assertEquals(Play, openingStage(won = false))
+        assertEquals(Done, openingStage(won = true))
+    }
 }

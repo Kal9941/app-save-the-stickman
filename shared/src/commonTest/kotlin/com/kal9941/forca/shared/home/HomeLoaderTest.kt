@@ -30,6 +30,8 @@ class HomeLoaderTest {
     ) : AppSources {
         var invalidations = 0
         var dailyCalls = 0
+        var lang = "pt"
+        override fun language() = lang
         override suspend fun isGuest() = guest
         override suspend fun dailyStatus(): DailyStatus { dailyCalls++; return daily.invoke() }
         override suspend fun ensureSession() = session
@@ -282,5 +284,19 @@ class HomeLoaderTest {
         advanceUntilIdle()
         assertEquals(DailyCardState.Available(), (loader.state.value as HomeState.Ready).daily)
         assertEquals(2, sources.dailyCalls)
+    }
+
+    @Test // the language changed while the card was being read: the other language's answer is not reused
+    fun aCardInAnotherLanguageIsReadAgain() = runTest {
+        val sources = Sources(guest = false, daily = { DailyStatus("available") })
+        val loader = HomeLoader(sources)
+        loader.load()
+        sources.daily = { delay(10); DailyStatus("available") }
+        launch { loader.refreshDaily() }
+        runCurrent()
+        sources.lang = "en"
+        launch { loader.refreshDaily() }
+        advanceUntilIdle()
+        assertEquals(3, sources.dailyCalls)
     }
 }

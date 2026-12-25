@@ -1,6 +1,7 @@
 package com.kal9941.forca.ui.screens.guide
 
 import android.os.SystemClock
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kal9941.forca.AppContainer
@@ -14,8 +15,10 @@ import com.kal9941.forca.shared.guide.GuideStage
 import com.kal9941.forca.shared.guide.GuideStep
 import com.kal9941.forca.shared.guide.TapGate
 import com.kal9941.forca.shared.guide.guideScript
+import com.kal9941.forca.shared.guide.openingStage
 import com.kal9941.forca.shared.guide.stageAfter
 import com.kal9941.forca.shared.profile.Profile
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,9 +37,9 @@ data class GuideUi(
     val nudges: Int = 0,
 )
 
-/** The guided first game (R6-10): moves [GuideGame], claims the bonus and walks the screens after it. Never restored: it starts over. */
-class GuideViewModel(private val container: AppContainer) : ViewModel() {
-    private val _ui = MutableStateFlow(GuideUi())
+/** The guided first game (R6-10): moves [GuideGame], claims the bonus and walks the screens after it. Never restored: it starts over, or ends if the word was solved. */
+class GuideViewModel(private val container: AppContainer, private val saved: SavedStateHandle) : ViewModel() {
+    private val _ui = MutableStateFlow(GuideUi(stage = openingStage(saved[WON] ?: false)))
     val ui: StateFlow<GuideUi> = _ui.asStateFlow()
 
     private val taps = TapGate(nowMs = SystemClock::elapsedRealtime)
@@ -98,13 +101,19 @@ class GuideViewModel(private val container: AppContainer) : ViewModel() {
 
     private fun win() {
         container.guide.set(true)
+        saved[WON] = true
         ForcaLog.event("guide", "finished")
         _ui.update { it.copy(stage = GuideStage.Win) }
-        viewModelScope.launch {
+        claiming = viewModelScope.launch {
             val outcome = container.bonus.claim()
             _ui.update { it.copy(bonus = outcome) }
         }
     }
+
+    private var claiming: Job? = null
+
+    /** Back before the answer: the claim stays noted, so Home sends it again and tells the player. */
+    fun leaveWin() { claiming?.cancel() }
 
     fun skip() {
         container.guide.set(true)
@@ -121,8 +130,8 @@ class GuideViewModel(private val container: AppContainer) : ViewModel() {
             if (_ui.value.stage != from) return@launch
             taps.changed()
             _ui.update {
-                val online = container.connectivity.online.value && it.bonus != BonusOutcome.Pending
-                it.copy(stage = stageAfter(from, guest, online))
+                // a server that has just answered says more than the network state Android reports
+                it.copy(stage = stageAfter(from, guest, online = it.bonus?.answered == true))
             }
         }
     }
@@ -131,3 +140,5 @@ class GuideViewModel(private val container: AppContainer) : ViewModel() {
         game.step.number?.let { ForcaLog.event("guide", "step", it.toString()) }
     }
 }
+
+private const val WON = "won"

@@ -46,12 +46,16 @@ class GoogleFlow(
         _ui.update { it.copy(busy = true) }
         scope.launch {
             val outcome = block()
-            _ui.update { GoogleUi(confirmPoints = (outcome as? GoogleOutcome.NeedsConfirm)?.guestPoints) }
-            if (outcome == GoogleOutcome.Linked || outcome == GoogleOutcome.Switched) onAccountChanged()
+            try {
+                // still busy: the screen shows the old account until this ends
+                if (outcome == GoogleOutcome.Linked || outcome == GoogleOutcome.Switched) onAccountChanged()
+            } finally {
+                _ui.update { GoogleUi(confirmPoints = (outcome as? GoogleOutcome.NeedsConfirm)?.guestPoints) }
+            }
             _events.trySend(outcome)
         }
     }
 }
 
-/** Google sign-in UI state: [busy] while the picker/server call runs; [confirmPoints] opens the D-34 dialog. */
+/** Google sign-in UI state: [busy] while the picker, the server call and the reload after it run; [confirmPoints] opens the D-34 dialog. */
 data class GoogleUi(val busy: Boolean = false, val confirmPoints: Int? = null)

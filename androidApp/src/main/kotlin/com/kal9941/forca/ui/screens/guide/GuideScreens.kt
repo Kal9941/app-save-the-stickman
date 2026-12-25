@@ -123,7 +123,7 @@ fun GuideWinScreen(word: String, errorsLeft: Int, bonus: BonusOutcome?, config: 
 @Composable
 private fun BonusCard(bonus: BonusOutcome?, expected: Int) {
     if (bonus == null) return LoadingSection("guide_loading_bonus")
-    if (bonus == BonusOutcome.Already) return
+    if (bonus is BonusOutcome.Already) return
     val colors = ForcaThemeExt.colors
     val shape = RoundedCornerShape(Buttons.cardRadius)
     Column(

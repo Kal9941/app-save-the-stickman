@@ -1,0 +1,1505 @@
+{
+ "version": 1,
+ "words": [
+  {
+   "category": "Animals",
+   "word": "BEAR",
+   "difficulty": "easy",
+   "hints": [
+    "Large and strong",
+    "Sleeps through the winter",
+    "Big furry animal that loves honey"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "PIG",
+   "difficulty": "easy",
+   "hints": [
+    "Farm animal",
+    "Rolls in the mud",
+    "Pink, with a curly tail"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "DUCK",
+   "difficulty": "easy",
+   "hints": [
+    "Found on ponds",
+    "Bird with a flat bill",
+    "It quacks"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "FROG",
+   "difficulty": "easy",
+   "hints": [
+    "Small and green",
+    "Jumps near ponds",
+    "Tadpoles grow into it"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "SHEEP",
+   "difficulty": "easy",
+   "hints": [
+    "Lives in a flock",
+    "Farm animal that says baa",
+    "Wool comes from it"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "WHALE",
+   "difficulty": "medium",
+   "hints": [
+    "Lives for a very long time",
+    "Huge animal that breathes air at sea",
+    "The blue one is the largest animal ever"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "CAMEL",
+   "difficulty": "medium",
+   "hints": [
+    "Used to carry people",
+    "Can go days without water",
+    "Desert animal with humps"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "OWL",
+   "difficulty": "medium",
+   "hints": [
+    "Hunts small animals",
+    "Bird that is awake at night",
+    "Has big round eyes and hoots"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "GORILLA",
+   "difficulty": "medium",
+   "hints": [
+    "Lives in groups",
+    "Very strong African ape",
+    "Largest ape, it beats its chest"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "SQUIRREL",
+   "difficulty": "medium",
+   "hints": [
+    "Small and quick",
+    "Climbs trees and has a bushy tail",
+    "Hides nuts for the winter"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "ARMADILLO",
+   "difficulty": "hard",
+   "hints": [
+    "Digs for insects",
+    "Has a hard shell and lives in the Americas",
+    "Some kinds roll into an armored ball"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "PELICAN",
+   "difficulty": "hard",
+   "hints": [
+    "Lives near water",
+    "Bird that dives for fish",
+    "Has a big pouch under its long bill"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "LOBSTER",
+   "difficulty": "hard",
+   "hints": [
+    "Lives in the sea",
+    "Hides among rocks and has ten legs",
+    "Has big claws and turns red when cooked"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "OTTER",
+   "difficulty": "hard",
+   "hints": [
+    "Good swimmer",
+    "Playful furry animal of rivers and coasts",
+    "Floats on its back and opens shells with stones"
+   ]
+  },
+  {
+   "category": "Animals",
+   "word": "SLOTH",
+   "difficulty": "hard",
+   "hints": [
+    "Lives in the rainforest",
+    "Sleeps hanging from branches",
+    "The slowest mammal in the trees"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "TOMATO",
+   "difficulty": "easy",
+   "hints": [
+    "Often used in salads",
+    "Red and juicy, not sweet",
+    "Ketchup is made from it"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "MELON",
+   "difficulty": "easy",
+   "hints": [
+    "Sweet and juicy",
+    "Large, round and full of seeds",
+    "Often has orange flesh, eaten in slices in summer"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "RAISIN",
+   "difficulty": "easy",
+   "hints": [
+    "Small and sweet",
+    "Dried in the sun",
+    "It was a grape before it dried"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "WALNUT",
+   "difficulty": "easy",
+   "hints": [
+    "Has a hard shell",
+    "A nut often added to brownies",
+    "Looks like a tiny brain inside its shell"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "PUMPKIN",
+   "difficulty": "easy",
+   "hints": [
+    "Grows on the ground",
+    "Large and orange",
+    "Carved into a lantern for Halloween"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "PASSION FRUIT",
+   "difficulty": "medium",
+   "hints": [
+    "Grows on a vine",
+    "Wrinkled when ripe, with a tart yellow pulp",
+    "Purple skin, crunchy seeds, named like a strong love"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "CHESTNUT",
+   "difficulty": "medium",
+   "hints": [
+    "Grows on a tall tree",
+    "Brown and shiny, eaten hot in cold weather",
+    "Roasted on an open fire in a Christmas song"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "ALMOND",
+   "difficulty": "medium",
+   "hints": [
+    "Grows on a tree",
+    "Oval nut used to make marzipan",
+    "A nut also turned into a kind of milk"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "CLEMENTINE",
+   "difficulty": "medium",
+   "hints": [
+    "Rich in vitamin C",
+    "Small, easy to peel citrus",
+    "Seedless kind of mandarin with a girl's name"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "MULBERRY",
+   "difficulty": "medium",
+   "hints": [
+    "Grows on a tree",
+    "Dark and sweet, it stains your fingers",
+    "Silkworms eat the leaves of its tree"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "DRAGON FRUIT",
+   "difficulty": "hard",
+   "hints": [
+    "Tropical and colorful",
+    "Grows on a cactus",
+    "Pink scaly skin, white flesh with tiny black seeds"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "GOOSEBERRY",
+   "difficulty": "hard",
+   "hints": [
+    "Grows on a thorny bush",
+    "Small, green and sour, with stripes",
+    "Named after a farm bird, used in jams and pies"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "JACKFRUIT",
+   "difficulty": "hard",
+   "hints": [
+    "Tropical, from Asia",
+    "Its flesh is cooked in place of meat",
+    "The largest one that grows on a tree"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "BERGAMOT",
+   "difficulty": "hard",
+   "hints": [
+    "Rarely eaten fresh",
+    "Citrus with a fragrant peel",
+    "Gives Earl Grey tea its flavor"
+   ]
+  },
+  {
+   "category": "Fruits",
+   "word": "ELDERBERRY",
+   "difficulty": "hard",
+   "hints": [
+    "Grows in clusters",
+    "Tiny and dark, used in syrups for colds",
+    "Small black one, its white flowers make a cordial"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "CAKE",
+   "difficulty": "easy",
+   "hints": [
+    "Sweet and soft",
+    "Baked in the oven, often with frosting",
+    "Has candles on a birthday"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "PASTA",
+   "difficulty": "easy",
+   "hints": [
+    "Cooked in boiling water",
+    "Comes in many shapes",
+    "Italian food served with sauce"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "HAM",
+   "difficulty": "easy",
+   "hints": [
+    "Often sliced thin",
+    "Meat used in sandwiches",
+    "Comes from the leg of a pig"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "BACON",
+   "difficulty": "easy",
+   "hints": [
+    "Fried in a pan",
+    "Salty and crispy strips",
+    "Pork served with eggs at breakfast"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "SUGAR",
+   "difficulty": "easy",
+   "hints": [
+    "Found in every kitchen",
+    "Sweet white grains",
+    "Spoonfuls go into coffee or tea"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "ONION",
+   "difficulty": "medium",
+   "hints": [
+    "Used in many recipes",
+    "Has many layers",
+    "Makes you cry when you cut it"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "SUSHI",
+   "difficulty": "medium",
+   "hints": [
+    "Served in small pieces",
+    "Japanese food with rice",
+    "Often raw fish and rice rolled in seaweed"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "TACO",
+   "difficulty": "medium",
+   "hints": [
+    "Eaten with the hands",
+    "Mexican food with a filling",
+    "Folded tortilla with meat inside"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "POPCORN",
+   "difficulty": "medium",
+   "hints": [
+    "A light snack",
+    "It gets bigger when heated",
+    "Eaten at the movies"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "PEPPER",
+   "difficulty": "medium",
+   "hints": [
+    "Used all over the world",
+    "Black spice in small grains",
+    "Makes you sneeze, sits next to the salt"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "CAVIAR",
+   "difficulty": "hard",
+   "hints": [
+    "Served cold",
+    "Salty fish eggs",
+    "A luxury that comes from the sturgeon"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "TOFU",
+   "difficulty": "hard",
+   "hints": [
+    "Has a mild taste",
+    "White blocks used in Asian cooking",
+    "Made from soy milk"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "VINEGAR",
+   "difficulty": "hard",
+   "hints": [
+    "Found in many kitchens",
+    "Sour liquid made from wine or cider",
+    "Goes with oil in a salad dressing"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "SAFFRON",
+   "difficulty": "hard",
+   "hints": [
+    "Used in small amounts",
+    "Gives rice a yellow color",
+    "The most expensive spice, from a flower"
+   ]
+  },
+  {
+   "category": "Foods",
+   "word": "CUSTARD",
+   "difficulty": "hard",
+   "hints": [
+    "Soft and creamy",
+    "Made with milk and eggs",
+    "Yellow dessert, often the filling of a tart"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "WAITER",
+   "difficulty": "easy",
+   "hints": [
+    "Walks a lot at work",
+    "Works in a restaurant",
+    "Brings the food to your table"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "DANCER",
+   "difficulty": "easy",
+   "hints": [
+    "Trains every day",
+    "Performs on a stage",
+    "Moves to the music"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "WRITER",
+   "difficulty": "easy",
+   "hints": [
+    "Often works alone",
+    "Needs a lot of ideas",
+    "Creates books and stories"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "COOK",
+   "difficulty": "easy",
+   "hints": [
+    "Works with heat",
+    "Works in a kitchen",
+    "Prepares the food"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "SAILOR",
+   "difficulty": "easy",
+   "hints": [
+    "Often far from home",
+    "Works on a ship",
+    "Travels the seas"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "PLUMBER",
+   "difficulty": "medium",
+   "hints": [
+    "Carries tools",
+    "Called when there is a leak",
+    "Repairs pipes and toilets"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "ELECTRICIAN",
+   "difficulty": "medium",
+   "hints": [
+    "Carries tools",
+    "Works with wires",
+    "Repairs the lights when the power fails"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "ASTRONAUT",
+   "difficulty": "medium",
+   "hints": [
+    "Trains for years",
+    "Wears a special suit",
+    "Travels to space"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "GARDENER",
+   "difficulty": "medium",
+   "hints": [
+    "Works outdoors",
+    "Takes care of plants",
+    "Waters flowers and cuts the grass"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "DETECTIVE",
+   "difficulty": "medium",
+   "hints": [
+    "Asks many questions",
+    "Looks for clues",
+    "Solves crimes, like Sherlock Holmes"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "CARTOGRAPHER",
+   "difficulty": "hard",
+   "hints": [
+    "Needs precise data",
+    "Draws coasts and borders",
+    "Makes maps"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "GLASSBLOWER",
+   "difficulty": "hard",
+   "hints": [
+    "Works with great heat",
+    "Shapes a melted material with a long tube",
+    "Uses breath to make vases and bottles"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "ECONOMIST",
+   "difficulty": "hard",
+   "hints": [
+    "Works with numbers",
+    "Studies markets and prices",
+    "Explains inflation and unemployment"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "WATCHMAKER",
+   "difficulty": "hard",
+   "hints": [
+    "Needs steady hands",
+    "Works with tiny gears",
+    "Repairs what you wear on your wrist"
+   ]
+  },
+  {
+   "category": "Professions",
+   "word": "LINGUIST",
+   "difficulty": "hard",
+   "hints": [
+    "Works at a university",
+    "Studies how people speak",
+    "Compares grammar and languages"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "DOOR",
+   "difficulty": "easy",
+   "hints": [
+    "Every room has one",
+    "Has a handle and hinges",
+    "You knock on it"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "WINDOW",
+   "difficulty": "easy",
+   "hints": [
+    "Lets the light in",
+    "Made of glass",
+    "You open it to get fresh air"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "PLATE",
+   "difficulty": "easy",
+   "hints": [
+    "Used at every meal",
+    "Flat and round",
+    "You put your food on it"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "FORK",
+   "difficulty": "easy",
+   "hints": [
+    "Used at the table",
+    "Goes next to the knife",
+    "Has points to pick up food"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "SOAP",
+   "difficulty": "easy",
+   "hints": [
+    "Found in the bathroom",
+    "Makes bubbles",
+    "You wash your hands with it"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "BROOM",
+   "difficulty": "medium",
+   "hints": [
+    "Found in every home",
+    "Has a long handle",
+    "Sweeps the floor, and witches fly on it"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "TOWEL",
+   "difficulty": "medium",
+   "hints": [
+    "Made of cloth",
+    "Hangs in the bathroom",
+    "Dries you after a shower"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "NEEDLE",
+   "difficulty": "medium",
+   "hints": [
+    "Small and easy to lose",
+    "Thin and sharp, made of metal",
+    "Used with thread to sew"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "BASKET",
+   "difficulty": "medium",
+   "hints": [
+    "Used to carry things",
+    "Often woven by hand",
+    "Holds the food at a picnic"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "PADLOCK",
+   "difficulty": "medium",
+   "hints": [
+    "Made of metal",
+    "Closes with a click",
+    "Opens with a key and hangs on a gate"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "MAGNIFYING GLASS",
+   "difficulty": "hard",
+   "hints": [
+    "Has a handle",
+    "Used to read small print",
+    "Round lens that makes things look bigger"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "THIMBLE",
+   "difficulty": "hard",
+   "hints": [
+    "Very small",
+    "Protects a finger",
+    "Metal cap used when sewing"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "DOORMAT",
+   "difficulty": "hard",
+   "hints": [
+    "Gets dirty often",
+    "Lies at the entrance",
+    "You wipe your shoes on it"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "WHISK",
+   "difficulty": "hard",
+   "hints": [
+    "Found in the kitchen",
+    "Beats eggs by hand",
+    "Tool with wire loops for cream and eggs"
+   ]
+  },
+  {
+   "category": "Household objects",
+   "word": "ROLLING PIN",
+   "difficulty": "hard",
+   "hints": [
+    "Found in the kitchen",
+    "Long cylinder moved with both hands",
+    "Flattens dough"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "MARATHON",
+   "difficulty": "easy",
+   "hints": [
+    "Takes several hours",
+    "A very long race",
+    "Run over 42 kilometers"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "BOWLING",
+   "difficulty": "easy",
+   "hints": [
+    "Played indoors",
+    "Uses a heavy ball with holes",
+    "You knock down ten pins"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "CLIMBING",
+   "difficulty": "easy",
+   "hints": [
+    "Needs strong arms",
+    "Done on walls or rocks",
+    "You go up using hands and feet"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "HIGH JUMP",
+   "difficulty": "easy",
+   "hints": [
+    "Part of athletics",
+    "An athlete leaps over a bar",
+    "Going over the bar backwards, without a pole"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "POLO",
+   "difficulty": "easy",
+   "hints": [
+    "Played on a field",
+    "Players ride horses",
+    "Riders hit a ball with a long mallet"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "KICKBOXING",
+   "difficulty": "medium",
+   "hints": [
+    "Needs gloves",
+    "Fight with punches and feet",
+    "Punches in a ring, plus strikes with the legs"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "TAEKWONDO",
+   "difficulty": "medium",
+   "hints": [
+    "Olympic event",
+    "Martial art with a white uniform",
+    "From Korea, famous for high kicks"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "KAYAKING",
+   "difficulty": "medium",
+   "hints": [
+    "Done outdoors",
+    "Narrow boat, paddle with two blades",
+    "The Inuit invented its boat"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "FISHING",
+   "difficulty": "medium",
+   "hints": [
+    "Done outdoors",
+    "Needs patience, by a river or at sea",
+    "Uses a rod, a hook and bait"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "FIGURE SKATING",
+   "difficulty": "medium",
+   "hints": [
+    "Performed to music",
+    "Done on ice",
+    "Jumps and spins on the ice, alone or in pairs"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "DECATHLON",
+   "difficulty": "hard",
+   "hints": [
+    "Lasts two days",
+    "One athlete, many track and field events",
+    "Ten events in total"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "LACROSSE",
+   "difficulty": "hard",
+   "hints": [
+    "Team game",
+    "Began with Native Americans",
+    "Ball carried and thrown with a netted stick"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "BIATHLON",
+   "difficulty": "hard",
+   "hints": [
+    "Winter event",
+    "Mixes endurance and aim",
+    "Skiing and rifle shooting"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "POLE VAULT",
+   "difficulty": "hard",
+   "hints": [
+    "Part of athletics",
+    "Uses a long flexible tool",
+    "Going over a very high bar with a long stick"
+   ]
+  },
+  {
+   "category": "Sports",
+   "word": "PARAGLIDING",
+   "difficulty": "hard",
+   "hints": [
+    "Depends on the wind",
+    "You take off from a hill",
+    "Flying seated under a fabric wing"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "RUSSIA",
+   "difficulty": "easy",
+   "hints": [
+    "Very cold in winter",
+    "The largest in the world",
+    "Its capital is Moscow"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "PORTUGAL",
+   "difficulty": "easy",
+   "hints": [
+    "Country in Europe",
+    "Next to Spain",
+    "Its capital is Lisbon"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "SWITZERLAND",
+   "difficulty": "easy",
+   "hints": [
+    "Country in Europe",
+    "Famous for watches and chocolate",
+    "In the Alps, with a white cross on its flag"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "SOUTH AFRICA",
+   "difficulty": "easy",
+   "hints": [
+    "Has beaches and safaris",
+    "Country of Nelson Mandela",
+    "Cape Town is there"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "NEW ZEALAND",
+   "difficulty": "easy",
+   "hints": [
+    "Island country",
+    "Home of the kiwi bird",
+    "The Lord of the Rings was filmed there"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "THAILAND",
+   "difficulty": "medium",
+   "hints": [
+    "Country in Asia",
+    "Famous for beaches and golden temples",
+    "Its capital is Bangkok"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "KENYA",
+   "difficulty": "medium",
+   "hints": [
+    "Country in Africa",
+    "Famous for safaris and long-distance runners",
+    "Its capital is Nairobi"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "SWEDEN",
+   "difficulty": "medium",
+   "hints": [
+    "Country in Europe",
+    "Its flag is blue with a yellow cross",
+    "Its capital is Stockholm"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "POLAND",
+   "difficulty": "medium",
+   "hints": [
+    "Country in Europe",
+    "Between Germany and Ukraine",
+    "Its capital is Warsaw"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "INDONESIA",
+   "difficulty": "medium",
+   "hints": [
+    "Country in Asia",
+    "Thousands of islands, Bali is one",
+    "Its capital is Jakarta"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "TANZANIA",
+   "difficulty": "hard",
+   "hints": [
+    "Country in Africa",
+    "Mount Kilimanjaro is there",
+    "The island of Zanzibar belongs to it"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "URUGUAY",
+   "difficulty": "hard",
+   "hints": [
+    "Country in South America",
+    "Small, between Brazil and Argentina",
+    "Its capital is Montevideo"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "CAMBODIA",
+   "difficulty": "hard",
+   "hints": [
+    "Country in Asia",
+    "The temples of Angkor Wat are there",
+    "Its capital is Phnom Penh"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "ESTONIA",
+   "difficulty": "hard",
+   "hints": [
+    "Country in Europe",
+    "Small, on the Baltic Sea",
+    "Its capital is Tallinn"
+   ]
+  },
+  {
+   "category": "Countries",
+   "word": "PANAMA",
+   "difficulty": "hard",
+   "hints": [
+    "Country in the Americas",
+    "Links two continents",
+    "Its canal joins two oceans"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "LEG",
+   "difficulty": "easy",
+   "hints": [
+    "You have two",
+    "Used to walk",
+    "Goes from the hip to the foot"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "FINGER",
+   "difficulty": "easy",
+   "hints": [
+    "You have several",
+    "Part of the hand",
+    "A ring goes on it"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "NECK",
+   "difficulty": "easy",
+   "hints": [
+    "It can turn",
+    "Holds up the head",
+    "A scarf goes around it"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "HEAD",
+   "difficulty": "easy",
+   "hints": [
+    "Everyone has one",
+    "A hat goes on it",
+    "The brain is inside it"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "LIPS",
+   "difficulty": "easy",
+   "hints": [
+    "Part of the face",
+    "They are soft and pink",
+    "You kiss with them"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "WRIST",
+   "difficulty": "medium",
+   "hints": [
+    "You have two",
+    "A joint that bends",
+    "A watch goes around it"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "EYELASH",
+   "difficulty": "medium",
+   "hints": [
+    "You have many",
+    "Short hair that protects from dust",
+    "Mascara makes it look longer"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "CHEEK",
+   "difficulty": "medium",
+   "hints": [
+    "You have two",
+    "Soft side of the face",
+    "Turns red when you are shy"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "HEEL",
+   "difficulty": "medium",
+   "hints": [
+    "You have two",
+    "Back part of the foot",
+    "The weak point of Achilles"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "LUNGS",
+   "difficulty": "medium",
+   "hints": [
+    "You have two",
+    "They are in the chest",
+    "They fill with air"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "SPLEEN",
+   "difficulty": "hard",
+   "hints": [
+    "Inside the body",
+    "Organ on the left, near the stomach",
+    "Filters old blood cells"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "RETINA",
+   "difficulty": "hard",
+   "hints": [
+    "You have two",
+    "Works with light",
+    "Layer at the back of the eye"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "DIAPHRAGM",
+   "difficulty": "hard",
+   "hints": [
+    "Inside the body",
+    "Muscle that helps you breathe",
+    "Sits under the lungs and causes hiccups"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "SHOULDER BLADE",
+   "difficulty": "hard",
+   "hints": [
+    "You have two",
+    "Flat bone",
+    "Triangular bone at the top of your back"
+   ]
+  },
+  {
+   "category": "Human body",
+   "word": "CARTILAGE",
+   "difficulty": "hard",
+   "hints": [
+    "Found in several places",
+    "Flexible, softer than bone",
+    "The tip of your nose is made of it"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "OCEAN",
+   "difficulty": "easy",
+   "hints": [
+    "Covers most of the planet",
+    "Salty and very deep",
+    "The Pacific is the largest one"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "BEACH",
+   "difficulty": "easy",
+   "hints": [
+    "People visit it in summer",
+    "Has sand and waves",
+    "Place to build sandcastles"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "WIND",
+   "difficulty": "easy",
+   "hints": [
+    "You cannot see it",
+    "Moves the clouds",
+    "Air that blows"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "LAKE",
+   "difficulty": "easy",
+   "hints": [
+    "You can swim in it",
+    "Has fresh water",
+    "Water surrounded by land"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "LEAF",
+   "difficulty": "easy",
+   "hints": [
+    "Usually green",
+    "Grows on a branch",
+    "Falls from the tree in autumn"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "THUNDER",
+   "difficulty": "medium",
+   "hints": [
+    "Can be frightening",
+    "Heard during storms",
+    "Loud sound that follows lightning"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "VALLEY",
+   "difficulty": "medium",
+   "hints": [
+    "Seen in many landscapes",
+    "Low land with a river",
+    "Lies between mountains"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "JUNGLE",
+   "difficulty": "medium",
+   "hints": [
+    "Full of life",
+    "Hot, wet and full of trees",
+    "Monkeys and tigers live there, and Tarzan"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "FOG",
+   "difficulty": "medium",
+   "hints": [
+    "Common in the morning",
+    "Makes driving dangerous",
+    "A cloud close to the ground"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "ICEBERG",
+   "difficulty": "medium",
+   "hints": [
+    "Found in cold places",
+    "Floats, mostly under the water",
+    "The Titanic hit one"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "CANYON",
+   "difficulty": "hard",
+   "hints": [
+    "Formed over millions of years",
+    "Deep, with steep rock walls",
+    "The Grand one is in Arizona"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "MEADOW",
+   "difficulty": "hard",
+   "hints": [
+    "Quiet and open place",
+    "Has grass and wild flowers",
+    "Field where butterflies fly and cows may graze"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "SAND DUNE",
+   "difficulty": "hard",
+   "hints": [
+    "Changes shape with time",
+    "Hill made by the wind",
+    "Found in the Sahara"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "PENINSULA",
+   "difficulty": "hard",
+   "hints": [
+    "Seen on a map",
+    "Land with water on three sides",
+    "Italy and Florida are examples"
+   ]
+  },
+  {
+   "category": "Nature",
+   "word": "GALAXY",
+   "difficulty": "hard",
+   "hints": [
+    "Very far away",
+    "Billions of stars together",
+    "The Milky Way is one"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "BELL",
+   "difficulty": "easy",
+   "hints": [
+    "Made of metal",
+    "It rings",
+    "Hangs in a church tower"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "WHISTLE",
+   "difficulty": "easy",
+   "hints": [
+    "Very small",
+    "You blow it to get attention",
+    "The referee uses it"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "HARMONICA",
+   "difficulty": "easy",
+   "hints": [
+    "Fits in a pocket",
+    "Played with the mouth, in and out",
+    "Small one used in blues, held with both hands"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "ELECTRIC GUITAR",
+   "difficulty": "easy",
+   "hints": [
+    "Very loud",
+    "Plugged into an amplifier",
+    "Six strings, the star of rock bands"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "BONGOS",
+   "difficulty": "easy",
+   "hints": [
+    "Played with the hands",
+    "A pair of small ones",
+    "Two small Cuban drums joined together"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "CASTANETS",
+   "difficulty": "medium",
+   "hints": [
+    "Small and made in pairs",
+    "They click in the fingers",
+    "Used by flamenco dancers"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "BUGLE",
+   "difficulty": "medium",
+   "hints": [
+    "Made of brass",
+    "Has no valves",
+    "Used by soldiers to wake up the camp"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "PAN FLUTE",
+   "difficulty": "medium",
+   "hints": [
+    "You blow into it",
+    "Row of tubes of different lengths",
+    "Named after a Greek god, popular in the Andes"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "DOUBLE BASS",
+   "difficulty": "medium",
+   "hints": [
+    "Very large",
+    "Has four strings and stands on the floor",
+    "The largest and deepest of the violin family"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "BASS DRUM",
+   "difficulty": "medium",
+   "hints": [
+    "Very large",
+    "Makes a deep, booming sound",
+    "The largest in a marching band, hit with a mallet"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "LUTE",
+   "difficulty": "hard",
+   "hints": [
+    "Has strings",
+    "Popular in the Renaissance",
+    "Pear-shaped ancestor of the guitar"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "MARIMBA",
+   "difficulty": "hard",
+   "hints": [
+    "Played with mallets",
+    "Wooden bars with a warm sound",
+    "Like a large xylophone, popular in Guatemala"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "THEREMIN",
+   "difficulty": "hard",
+   "hints": [
+    "Invented in the 20th century",
+    "Electronic, used in old science fiction movies",
+    "Played without touching it"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "SITAR",
+   "difficulty": "hard",
+   "hints": [
+    "Has many strings",
+    "Comes from India",
+    "Played by Ravi Shankar"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "word": "ZITHER",
+   "difficulty": "hard",
+   "hints": [
+    "Has many strings",
+    "Lies flat on a table",
+    "Plucked, popular in the Alps"
+   ]
+  }
+ ]
+}

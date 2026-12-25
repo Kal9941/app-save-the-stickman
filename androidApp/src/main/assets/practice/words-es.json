@@ -1,0 +1,1505 @@
+{
+ "version": 1,
+ "words": [
+  {
+   "category": "Animales",
+   "word": "OSO",
+   "difficulty": "easy",
+   "hints": [
+    "Grande y fuerte",
+    "Duerme todo el invierno",
+    "Animal peludo al que le gusta la miel"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "PATO",
+   "difficulty": "easy",
+   "hints": [
+    "Vive cerca del agua",
+    "Ave de pico plano",
+    "Hace cuac"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "OVEJA",
+   "difficulty": "easy",
+   "hints": [
+    "Animal de granja",
+    "Vive en rebaño",
+    "De ella se saca la lana"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "RANA",
+   "difficulty": "easy",
+   "hints": [
+    "Pequeña y verde",
+    "Salta cerca del agua",
+    "Croa, y antes fue renacuajo"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "PEZ",
+   "difficulty": "easy",
+   "hints": [
+    "Vive en el agua",
+    "Tiene aletas",
+    "Tiene escamas y respira por branquias"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "BALLENA",
+   "difficulty": "medium",
+   "hints": [
+    "Recorre grandes distancias",
+    "Mamífero enorme del mar",
+    "La azul es el animal más grande del mundo"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "CAMELLO",
+   "difficulty": "medium",
+   "hints": [
+    "Sirve para llevar personas",
+    "Aguanta muchos días sin beber",
+    "Animal del desierto con dos jorobas"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "ARDILLA",
+   "difficulty": "medium",
+   "hints": [
+    "Pequeña y rápida",
+    "Vive en los árboles y tiene cola peluda",
+    "Guarda nueces para el invierno"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "CANGURO",
+   "difficulty": "medium",
+   "hints": [
+    "Vive en grupos",
+    "Salta con sus patas traseras",
+    "Lleva a su cría en una bolsa, en Australia"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "ABEJA",
+   "difficulty": "medium",
+   "hints": [
+    "Es muy pequeña",
+    "Insecto que visita las flores",
+    "Hace miel y vive en una colmena"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "PELÍCANO",
+   "difficulty": "hard",
+   "hints": [
+    "Vive cerca del agua",
+    "Ave que pesca",
+    "Tiene una gran bolsa bajo el pico"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "AVESTRUZ",
+   "difficulty": "hard",
+   "hints": [
+    "Vive en África",
+    "Corre muy rápido",
+    "El ave más grande, no vuela"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "LEOPARDO",
+   "difficulty": "hard",
+   "hints": [
+    "Caza de noche",
+    "Felino con manchas",
+    "Sube su presa a los árboles, en África"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "CASTOR",
+   "difficulty": "hard",
+   "hints": [
+    "Vive cerca del agua",
+    "Roedor de cola plana",
+    "Construye presas con ramas"
+   ]
+  },
+  {
+   "category": "Animales",
+   "word": "ESTRELLA DE MAR",
+   "difficulty": "hard",
+   "hints": [
+    "Vive en el agua salada",
+    "Se mueve muy despacio por el fondo",
+    "Suele tener cinco brazos"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "MORA",
+   "difficulty": "easy",
+   "hints": [
+    "Pequeña y dulce",
+    "Oscura, mancha los dedos",
+    "Negra y jugosa, crece en arbustos con espinas"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "ARÁNDANO",
+   "difficulty": "easy",
+   "hints": [
+    "Muy pequeño",
+    "Crece en arbustos y es azul",
+    "Bolita azul que se pone en los muffins"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "PASA",
+   "difficulty": "easy",
+   "hints": [
+    "Pequeña y arrugada",
+    "Se seca al sol",
+    "Antes de secarse era una uva"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "MANZANA VERDE",
+   "difficulty": "easy",
+   "hints": [
+    "Es crujiente",
+    "Es más ácida que la roja",
+    "Ácida y crujiente, tiene el color de la hierba"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "UVA VERDE",
+   "difficulty": "easy",
+   "hints": [
+    "Es pequeña y jugosa",
+    "Crece en racimos",
+    "De ella sale el vino blanco"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "CARAMBOLA",
+   "difficulty": "medium",
+   "hints": [
+    "Fruta tropical",
+    "Amarilla y con cinco puntas",
+    "Al cortarla parece una estrella"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "GUARANÁ",
+   "difficulty": "medium",
+   "hints": [
+    "Viene del Amazonas",
+    "Tiene más cafeína que el café",
+    "Rojo, y al abrirse parece un ojo"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "VAINILLA",
+   "difficulty": "medium",
+   "hints": [
+    "Es larga y fina",
+    "Viene de una orquídea",
+    "Da sabor y aroma al helado blanco"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "PISTACHO",
+   "difficulty": "medium",
+   "hints": [
+    "Tiene una cáscara dura",
+    "Fruto seco de color verde",
+    "Su cáscara está medio abierta y da un helado verde"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "CASTAÑA",
+   "difficulty": "medium",
+   "hints": [
+    "Madura en otoño",
+    "Marrón y con cáscara dura",
+    "Se come asada cuando hace frío"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "GROSELLA",
+   "difficulty": "hard",
+   "hints": [
+    "Crece en racimos",
+    "Bolitas rojas y ácidas",
+    "Pequeña y roja, se usa en jaleas y jarabes"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "YUZU",
+   "difficulty": "hard",
+   "hints": [
+    "Muy aromático",
+    "Cítrico de Japón",
+    "Cítrico amarillo que da sabor a la salsa ponzu"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "BERGAMOTA",
+   "difficulty": "hard",
+   "hints": [
+    "Casi nunca se come fresca",
+    "Cítrico de cáscara muy aromática",
+    "Da su aroma al té Earl Grey"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "NONI",
+   "difficulty": "hard",
+   "hints": [
+    "Huele muy mal",
+    "Fruta blanca de la Polinesia",
+    "Su jugo se vende como medicina natural"
+   ]
+  },
+  {
+   "category": "Frutas",
+   "word": "GOJI",
+   "difficulty": "hard",
+   "hints": [
+    "Viene de China",
+    "Baya roja que se vende seca",
+    "Pequeña y roja, famosa como superalimento"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "SAL",
+   "difficulty": "easy",
+   "hints": [
+    "Está en todas las cocinas",
+    "Granos blancos",
+    "Se saca del mar"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "AZÚCAR",
+   "difficulty": "easy",
+   "hints": [
+    "Está en todas las cocinas",
+    "Se echa en el café",
+    "Es dulce y sale de la caña"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "CARNE",
+   "difficulty": "easy",
+   "hints": [
+    "Tiene muchas proteínas",
+    "Se hace a la parrilla",
+    "Viene de la vaca o del cerdo"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "PESCADO",
+   "difficulty": "easy",
+   "hints": [
+    "Tiene espinas",
+    "Viene del mar",
+    "Salmón o atún servido en el plato"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "HARINA",
+   "difficulty": "easy",
+   "hints": [
+    "Es un polvo blanco",
+    "Sale del trigo",
+    "Con ella se hace el pan"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "SUSHI",
+   "difficulty": "medium",
+   "hints": [
+    "Se come frío",
+    "Comida japonesa con arroz",
+    "Lleva arroz, alga y pescado crudo"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "MERMELADA",
+   "difficulty": "medium",
+   "hints": [
+    "Es muy dulce",
+    "Se hace cocinando fruta",
+    "Se unta en el pan del desayuno"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "ZANAHORIA",
+   "difficulty": "medium",
+   "hints": [
+    "Crece bajo la tierra",
+    "Verdura de color naranja",
+    "La comida favorita del conejo"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "PEPINO",
+   "difficulty": "medium",
+   "hints": [
+    "Tiene mucha agua",
+    "Verde y alargado, se come crudo",
+    "Se ponen rodajas en los ojos"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "MAYONESA",
+   "difficulty": "medium",
+   "hints": [
+    "Es cremosa",
+    "Salsa de color claro",
+    "Se hace con huevo y aceite"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "CAVIAR",
+   "difficulty": "hard",
+   "hints": [
+    "Se sirve frío",
+    "Huevas de pescado muy caras",
+    "Lujo salado que viene del esturión"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "TOFU",
+   "difficulty": "hard",
+   "hints": [
+    "Tiene un sabor suave",
+    "Bloque blanco de la cocina asiática",
+    "Se hace con soja"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "GAZPACHO",
+   "difficulty": "hard",
+   "hints": [
+    "Se toma frío",
+    "Plato de España",
+    "Sopa fría de tomate"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "GARBANZOS",
+   "difficulty": "hard",
+   "hints": [
+    "Tienen muchas proteínas",
+    "Legumbre redonda y clara",
+    "Con ellos se hace el hummus"
+   ]
+  },
+  {
+   "category": "Comidas",
+   "word": "ORÉGANO",
+   "difficulty": "hard",
+   "hints": [
+    "Viene de una planta",
+    "Hierba aromática",
+    "Se pone seco sobre la pizza"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "PROFESOR",
+   "difficulty": "easy",
+   "hints": [
+    "Trabaja con grupos",
+    "Corrige exámenes",
+    "Da clases en la escuela"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "ENFERMERA",
+   "difficulty": "easy",
+   "hints": [
+    "A veces trabaja de noche",
+    "Trabaja en un hospital",
+    "Cuida a los pacientes y pone vacunas"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "POLICÍA",
+   "difficulty": "easy",
+   "hints": [
+    "Lleva uniforme",
+    "Cuida las calles",
+    "Detiene a los ladrones"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "BAILARÍN",
+   "difficulty": "easy",
+   "hints": [
+    "Ensaya todos los días",
+    "Actúa en un escenario",
+    "Se mueve al ritmo de la música"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "ESCRITOR",
+   "difficulty": "easy",
+   "hints": [
+    "Suele trabajar solo",
+    "Necesita muchas ideas",
+    "Crea novelas y cuentos"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "ASTRONAUTA",
+   "difficulty": "medium",
+   "hints": [
+    "Se entrena durante años",
+    "Usa un traje especial",
+    "Viaja al espacio"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "DETECTIVE",
+   "difficulty": "medium",
+   "hints": [
+    "Hace muchas preguntas",
+    "Busca pistas",
+    "Resuelve casos, como Sherlock Holmes"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "ELECTRICISTA",
+   "difficulty": "medium",
+   "hints": [
+    "Usa herramientas",
+    "Trabaja con cables",
+    "Repara la instalación de la luz"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "PESCADOR",
+   "difficulty": "medium",
+   "hints": [
+    "Se levanta muy temprano",
+    "Trabaja en un barco",
+    "Usa redes en el mar"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "INGENIERO",
+   "difficulty": "medium",
+   "hints": [
+    "Usa mucho las matemáticas",
+    "Calcula y diseña máquinas o puentes",
+    "Su trabajo hace que los puentes no se caigan"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "CARTÓGRAFO",
+   "difficulty": "hard",
+   "hints": [
+    "Necesita datos exactos",
+    "Dibuja costas y fronteras",
+    "Hace mapas"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "PSICÓLOGO",
+   "difficulty": "hard",
+   "hints": [
+    "Hace muchas preguntas",
+    "Estudia la mente",
+    "Hace terapia con sus pacientes"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "ECONOMISTA",
+   "difficulty": "hard",
+   "hints": [
+    "Trabaja con números",
+    "Estudia los mercados y los precios",
+    "Explica la inflación y el desempleo"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "RELOJERO",
+   "difficulty": "hard",
+   "hints": [
+    "Necesita buen pulso",
+    "Trabaja con engranajes diminutos",
+    "Repara lo que da la hora"
+   ]
+  },
+  {
+   "category": "Profesiones",
+   "word": "DIPLOMÁTICO",
+   "difficulty": "hard",
+   "hints": [
+    "Viaja mucho",
+    "Negocia entre países",
+    "Trabaja en una embajada"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "VENTANA",
+   "difficulty": "easy",
+   "hints": [
+    "Deja entrar la luz",
+    "Tiene vidrio",
+    "Se abre para que entre aire"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "JABÓN",
+   "difficulty": "easy",
+   "hints": [
+    "Está en el baño",
+    "Hace espuma",
+    "Sirve para lavarse las manos"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "VASO",
+   "difficulty": "easy",
+   "hints": [
+    "Está en la cocina",
+    "Suele ser de vidrio",
+    "Se usa para beber agua"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "ESCOBA",
+   "difficulty": "easy",
+   "hints": [
+    "Tiene un palo largo",
+    "Sirve para limpiar el suelo",
+    "Las brujas vuelan en ella"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "SOFÁ",
+   "difficulty": "easy",
+   "hints": [
+    "Está en la sala",
+    "Caben varias personas",
+    "Asiento largo y cómodo para ver la televisión"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "CORTINA",
+   "difficulty": "medium",
+   "hints": [
+    "Puede ser de muchos colores",
+    "Cuelga cerca de la ventana",
+    "Se cierra para que no entre la luz"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "PARAGUAS",
+   "difficulty": "medium",
+   "hints": [
+    "Se olvida con facilidad",
+    "Se abre y se cierra",
+    "Se usa cuando llueve"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "ALFOMBRA",
+   "difficulty": "medium",
+   "hints": [
+    "Puede tener dibujos",
+    "Se pone en el suelo",
+    "La de Aladino vuela"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "BOTELLA",
+   "difficulty": "medium",
+   "hints": [
+    "Puede ser de vidrio o de plástico",
+    "Guarda líquidos",
+    "Tiene cuello y tapa, el vino viene en ella"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "CUNA",
+   "difficulty": "medium",
+   "hints": [
+    "Se usa pocos años",
+    "Tiene barrotes",
+    "El bebé duerme en ella"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "IMÁN",
+   "difficulty": "hard",
+   "hints": [
+    "Puede ser muy pequeño",
+    "Se pega a la nevera",
+    "Atrae el hierro"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "MORTERO",
+   "difficulty": "hard",
+   "hints": [
+    "Está en la cocina",
+    "Recipiente pesado de piedra o madera",
+    "Se usa para machacar ajo y especias"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "CERRADURA",
+   "difficulty": "hard",
+   "hints": [
+    "Es de metal",
+    "Está en la puerta",
+    "La llave entra en ella"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "BISAGRA",
+   "difficulty": "hard",
+   "hints": [
+    "Es de metal",
+    "Permite que algo gire",
+    "Une la puerta con el marco y a veces chirría"
+   ]
+  },
+  {
+   "category": "Objetos de la casa",
+   "word": "LINTERNA",
+   "difficulty": "hard",
+   "hints": [
+    "Cabe en la mano",
+    "Funciona con pilas",
+    "Da luz cuando no hay electricidad"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "BUCEO",
+   "difficulty": "easy",
+   "hints": [
+    "Se practica en el mar",
+    "Se usa traje y máscara",
+    "Bajar al fondo del mar con un tanque de aire"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "PESCA",
+   "difficulty": "easy",
+   "hints": [
+    "Se necesita paciencia",
+    "Se usa una caña",
+    "Atrapar peces con un anzuelo"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "AJEDREZ",
+   "difficulty": "easy",
+   "hints": [
+    "Se juega sentado",
+    "Tiene un tablero",
+    "Tiene rey, reina y peones"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "MONTAÑISMO",
+   "difficulty": "easy",
+   "hints": [
+    "Se necesita buena forma",
+    "Se usan cuerdas y botas",
+    "Subir hasta la cima del Everest"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "POLO",
+   "difficulty": "easy",
+   "hints": [
+    "Se juega al aire libre",
+    "Los jugadores montan a caballo",
+    "Se golpea la bola con un mazo largo"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "SNOWBOARD",
+   "difficulty": "medium",
+   "hints": [
+    "Se practica al aire libre",
+    "Se necesita nieve",
+    "Bajar la montaña de pie en una sola tabla"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "MOTOCICLISMO",
+   "difficulty": "medium",
+   "hints": [
+    "Se necesita valor",
+    "Se usa casco y traje de cuero",
+    "Carreras en dos ruedas a gran velocidad"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "TENIS DE MESA",
+   "difficulty": "medium",
+   "hints": [
+    "Deporte olímpico",
+    "La pelota es pequeña y muy ligera",
+    "También se llama ping-pong"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "AUTOMOVILISMO",
+   "difficulty": "medium",
+   "hints": [
+    "Es muy caro",
+    "Se compite en un circuito",
+    "Carreras como las de la Fórmula 1"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "KICKBOXING",
+   "difficulty": "medium",
+   "hints": [
+    "Se practica en un ring",
+    "Se usan guantes",
+    "Combate con puños y patadas"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "DECATLÓN",
+   "difficulty": "hard",
+   "hints": [
+    "Dura dos días",
+    "Un atleta, muchas pruebas",
+    "El ganador es el atleta más completo"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "BIATLÓN",
+   "difficulty": "hard",
+   "hints": [
+    "Deporte de invierno",
+    "Combina resistencia y puntería",
+    "Esquí y tiro con rifle"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "HALTEROFILIA",
+   "difficulty": "hard",
+   "hints": [
+    "Deporte olímpico",
+    "Se necesita mucha fuerza",
+    "Levantar una barra con pesas"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "PARAPENTE",
+   "difficulty": "hard",
+   "hints": [
+    "Depende del viento",
+    "Se despega desde una montaña",
+    "Volar sentado bajo una vela de tela"
+   ]
+  },
+  {
+   "category": "Deportes",
+   "word": "SALTO DE ESQUÍ",
+   "difficulty": "hard",
+   "hints": [
+    "Deporte de invierno",
+    "Se baja por una rampa enorme",
+    "Volar lejos y caer de pie sobre la nieve"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "CHINA",
+   "difficulty": "easy",
+   "hints": [
+    "Tiene muchísimos habitantes",
+    "Tiene una gran muralla",
+    "Su capital es Pekín"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "CHILE",
+   "difficulty": "easy",
+   "hints": [
+    "País de América",
+    "Largo y estrecho",
+    "Su capital es Santiago"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "COLOMBIA",
+   "difficulty": "easy",
+   "hints": [
+    "País de América",
+    "Famoso por su café",
+    "Su capital es Bogotá"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "RUSIA",
+   "difficulty": "easy",
+   "hints": [
+    "Muy frío en invierno",
+    "El más grande del mundo",
+    "Su capital es Moscú"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "VENEZUELA",
+   "difficulty": "easy",
+   "hints": [
+    "País de América",
+    "Tiene mucho petróleo",
+    "Su capital es Caracas"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "TAILANDIA",
+   "difficulty": "medium",
+   "hints": [
+    "País de Asia",
+    "Famoso por sus playas y templos dorados",
+    "Su capital es Bangkok"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "SUECIA",
+   "difficulty": "medium",
+   "hints": [
+    "País de Europa",
+    "Su bandera es azul con una cruz amarilla",
+    "Su capital es Estocolmo"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "POLONIA",
+   "difficulty": "medium",
+   "hints": [
+    "País de Europa",
+    "Está entre Alemania y Ucrania",
+    "Su capital es Varsovia"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "SUDÁFRICA",
+   "difficulty": "medium",
+   "hints": [
+    "Tiene playas y safaris",
+    "El país de Nelson Mandela",
+    "Allí está Ciudad del Cabo"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "INDONESIA",
+   "difficulty": "medium",
+   "hints": [
+    "País de Asia",
+    "Tiene miles de islas, Bali es una",
+    "Su capital es Yakarta"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "TANZANIA",
+   "difficulty": "hard",
+   "hints": [
+    "País de África",
+    "Allí está el monte Kilimanjaro",
+    "La isla de Zanzíbar es parte de él"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "CAMBOYA",
+   "difficulty": "hard",
+   "hints": [
+    "País de Asia",
+    "Allí están los templos de Angkor",
+    "Su capital es Nom Pen"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "ESTONIA",
+   "difficulty": "hard",
+   "hints": [
+    "País de Europa",
+    "Pequeño, junto al mar Báltico",
+    "Su capital es Tallin"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "MADAGASCAR",
+   "difficulty": "hard",
+   "hints": [
+    "País de África",
+    "Es una isla muy grande",
+    "Allí viven los lémures"
+   ]
+  },
+  {
+   "category": "Países",
+   "word": "LUXEMBURGO",
+   "difficulty": "hard",
+   "hints": [
+    "País de Europa",
+    "Muy pequeño y muy rico",
+    "Está entre Francia, Bélgica y Alemania"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "CABEZA",
+   "difficulty": "easy",
+   "hints": [
+    "Todos tenemos una",
+    "El sombrero se pone en ella",
+    "El cerebro está dentro"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "DEDO",
+   "difficulty": "easy",
+   "hints": [
+    "Tenemos varios",
+    "Es parte de la mano",
+    "El anillo se pone en él"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "CUELLO",
+   "difficulty": "easy",
+   "hints": [
+    "Puede girar",
+    "Sostiene la cabeza",
+    "La bufanda se pone en él"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "LABIO",
+   "difficulty": "easy",
+   "hints": [
+    "Está en la cara",
+    "Hay uno arriba y otro abajo",
+    "Se pinta de rojo, rodea la boca"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "UÑA",
+   "difficulty": "easy",
+   "hints": [
+    "Crece siempre",
+    "Está en la punta del dedo",
+    "Se corta y a veces se pinta"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "ESPALDA",
+   "difficulty": "medium",
+   "hints": [
+    "Es difícil de ver",
+    "La mochila se lleva en ella",
+    "Está detrás, desde el cuello hasta la cintura"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "TALÓN",
+   "difficulty": "medium",
+   "hints": [
+    "Tenemos dos",
+    "Parte de atrás del pie",
+    "El punto débil de Aquiles"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "MEJILLA",
+   "difficulty": "medium",
+   "hints": [
+    "Tenemos dos",
+    "Está en la cara",
+    "Se pone roja y ahí se da un beso"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "PULMÓN",
+   "difficulty": "medium",
+   "hints": [
+    "Tenemos dos",
+    "Está en el pecho",
+    "Se llena de aire"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "COSTILLA",
+   "difficulty": "medium",
+   "hints": [
+    "Tenemos varias",
+    "Hueso del pecho",
+    "Protege los pulmones, y de una salió Eva"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "RETINA",
+   "difficulty": "hard",
+   "hints": [
+    "Tenemos dos",
+    "Capa dentro del ojo",
+    "Recibe la luz en el fondo del ojo"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "DIAFRAGMA",
+   "difficulty": "hard",
+   "hints": [
+    "Está dentro del cuerpo",
+    "Músculo que ayuda a respirar",
+    "Está bajo los pulmones y causa el hipo"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "CARTÍLAGO",
+   "difficulty": "hard",
+   "hints": [
+    "Está en varias partes",
+    "Flexible, más blando que el hueso",
+    "La punta de la nariz está hecha de él"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "TRÁQUEA",
+   "difficulty": "hard",
+   "hints": [
+    "Está dentro del cuerpo",
+    "El aire pasa por ella",
+    "Tubo que va de la garganta a los pulmones"
+   ]
+  },
+  {
+   "category": "Cuerpo humano",
+   "word": "VESÍCULA",
+   "difficulty": "hard",
+   "hints": [
+    "Está dentro del cuerpo",
+    "Bolsa pequeña junto al hígado",
+    "Guarda la bilis y puede tener piedras"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "VIENTO",
+   "difficulty": "easy",
+   "hints": [
+    "No se puede ver",
+    "Mueve las nubes",
+    "Aire que sopla"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "HOJA",
+   "difficulty": "easy",
+   "hints": [
+    "Suele ser verde",
+    "Crece en una rama",
+    "Cae del árbol en otoño"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "ARENA",
+   "difficulty": "easy",
+   "hints": [
+    "Está en la playa",
+    "Son granos muy pequeños",
+    "Con ella se hacen castillos"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "FUEGO",
+   "difficulty": "easy",
+   "hints": [
+    "Da luz",
+    "Quema",
+    "Tiene llamas y se apaga con agua"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "OLA",
+   "difficulty": "easy",
+   "hints": [
+    "Está en el mar",
+    "Va y viene",
+    "Los surfistas suben a ella"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "HURACÁN",
+   "difficulty": "medium",
+   "hints": [
+    "Es muy peligroso",
+    "Viento muy fuerte que nace en el mar",
+    "Tiene un ojo en el centro y recibe un nombre"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "CASCADA",
+   "difficulty": "medium",
+   "hints": [
+    "Atrae a muchos turistas",
+    "Un río que cae desde lo alto",
+    "Salto de agua, como el Niágara"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "VALLE",
+   "difficulty": "medium",
+   "hints": [
+    "Un río puede cruzarlo",
+    "Es un terreno bajo",
+    "Está entre montañas"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "SELVA",
+   "difficulty": "medium",
+   "hints": [
+    "Cubre grandes zonas",
+    "Caliente, húmeda y llena de árboles",
+    "Allí viven monos, jaguares y Tarzán"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "ICEBERG",
+   "difficulty": "medium",
+   "hints": [
+    "Está en lugares fríos",
+    "Flota, casi todo bajo el agua",
+    "El Titanic chocó con uno"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "CAÑÓN",
+   "difficulty": "hard",
+   "hints": [
+    "Tardó millones de años en formarse",
+    "Profundo, con paredes de roca",
+    "El más famoso está en Arizona, sobre el río Colorado"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "PENÍNSULA",
+   "difficulty": "hard",
+   "hints": [
+    "Se ve en los mapas",
+    "Tierra rodeada de agua, menos por un lado",
+    "Italia, con su forma de bota, es una"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "SEQUÍA",
+   "difficulty": "hard",
+   "hints": [
+    "Puede durar años",
+    "Falta de lluvia",
+    "Los campos se quedan sin agua"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "ACANTILADO",
+   "difficulty": "hard",
+   "hints": [
+    "Es peligroso acercarse",
+    "Está en la costa",
+    "Pared alta de roca junto al mar"
+   ]
+  },
+  {
+   "category": "Naturaleza",
+   "word": "CORDILLERA",
+   "difficulty": "hard",
+   "hints": [
+    "Se ve en los mapas",
+    "Cadena de montañas",
+    "Los Andes son la más larga"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "MARACAS",
+   "difficulty": "easy",
+   "hints": [
+    "Se tocan con las manos",
+    "Se agitan",
+    "Son dos, con semillas dentro"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "BOMBO",
+   "difficulty": "easy",
+   "hints": [
+    "Es de percusión",
+    "Grande y de sonido grave",
+    "El tambor más grande de la banda"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "PLATILLOS",
+   "difficulty": "easy",
+   "hints": [
+    "Son de metal",
+    "Son dos discos",
+    "Se golpean uno contra otro"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "GUITARRA ELÉCTRICA",
+   "difficulty": "easy",
+   "hints": [
+    "Suena muy fuerte",
+    "Se conecta a un amplificador",
+    "Seis cuerdas, la estrella del rock"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "PIANO DE COLA",
+   "difficulty": "easy",
+   "hints": [
+    "Muy grande y elegante",
+    "Tiene teclas y una tapa que se abre",
+    "El de los grandes conciertos"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "VIOLONCHELO",
+   "difficulty": "medium",
+   "hints": [
+    "Tiene cuatro cuerdas",
+    "Se toca sentado y con arco",
+    "Más grande que el violín, va entre las rodillas"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "UKELELE",
+   "difficulty": "medium",
+   "hints": [
+    "Es pequeño",
+    "Tiene cuatro cuerdas",
+    "Parece una guitarra pequeña, de Hawái"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "SINTETIZADOR",
+   "difficulty": "medium",
+   "hints": [
+    "Necesita electricidad",
+    "Crea muchos sonidos distintos",
+    "Teclado típico del pop de los años 80"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "BONGÓ",
+   "difficulty": "medium",
+   "hints": [
+    "Se toca con las manos",
+    "Es de percusión y viene de Cuba",
+    "Dos tambores pequeños unidos"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "CORNETA",
+   "difficulty": "medium",
+   "hints": [
+    "Se toca soplando",
+    "Es de metal y pequeña",
+    "Parecida a la trompeta, la usan los soldados"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "MARIMBA",
+   "difficulty": "hard",
+   "hints": [
+    "Se toca con baquetas",
+    "Tiene láminas de madera",
+    "Instrumento nacional de Guatemala"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "OCARINA",
+   "difficulty": "hard",
+   "hints": [
+    "Es pequeña",
+    "Se sopla y suele ser de barro",
+    "Tiene forma de huevo con agujeros"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "SITAR",
+   "difficulty": "hard",
+   "hints": [
+    "Tiene muchas cuerdas",
+    "Viene de la India",
+    "Lo tocaba Ravi Shankar"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "THEREMÍN",
+   "difficulty": "hard",
+   "hints": [
+    "Se inventó en el siglo XX",
+    "Electrónico, usado en cine de ciencia ficción",
+    "Se toca sin tocarlo"
+   ]
+  },
+  {
+   "category": "Instrumentos musicales",
+   "word": "CELESTA",
+   "difficulty": "hard",
+   "hints": [
+    "Tiene teclas",
+    "Suena como campanitas",
+    "Se oye en El Cascanueces, parece un piano pequeño"
+   ]
+  }
+ ]
+}

@@ -14,10 +14,9 @@ class PracticePackAssetTest {
     private val files = File("src/main/assets/practice").listFiles { f -> f.name.matches(Regex("words.*\\.json")) }!!.toList()
 
     @Test // a misnamed file would never be read: the app finds a pack only by [practiceAsset]
-    fun everyFileIsAPackOfALanguage() {
+    fun oneFilePerLanguage() {
         val names = files.map { "practice/${it.name}" }
-        assertTrue(practiceAsset(AppLanguage.Pt) in names, "the Portuguese pack always ships")
-        assertEquals(emptyList(), names - AppLanguage.entries.map(::practiceAsset).toSet())
+        assertEquals(AppLanguage.entries.map(::practiceAsset).toSet(), names.toSet())
     }
 
     @Test

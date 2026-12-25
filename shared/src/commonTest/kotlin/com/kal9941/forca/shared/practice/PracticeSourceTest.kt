@@ -45,4 +45,14 @@ class PracticeSourceTest {
         assertEquals(0, s.hintCost)
         assertEquals(5, s.errorsLeft)
     }
+
+    @Test // the log and the Result know which language the word is in
+    fun theGameCarriesTheLanguageOfItsPack() = runTest {
+        val pack = PracticePack(1, listOf(PracticeWord("Animals", "CAT", Difficulty.Easy, listOf("a", "b", "c"))))
+        val src = PracticeSource(PracticeDeck(pack, MemoryStore(), language = "en"))
+        val id = src.start().gameId
+        assertEquals("en", src.get(id).language)
+        assertEquals("en", src.guess(id, 'C').language)
+        assertEquals("pt", source().start().language)
+    }
 }

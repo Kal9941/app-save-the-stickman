@@ -23,8 +23,8 @@ Casual hangman game for Android (Play Store), UI in Portuguese, English and Span
 
 | Test type | Qty | Scope | Notes |
 |---|---|---|---|
-| unit | 539 | `shared/src/commonTest` 399 · `androidApp/src/test` 140 | static `@Test` count (`[R-COUNT]`) |
-| **Total tests** | **539** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
+| unit | 545 | `shared/src/commonTest` 404 · `androidApp/src/test` 141 | static `@Test` count (`[R-COUNT]`) |
+| **Total tests** | **545** | | E2E lives in `appium-save-the-stickman` <!-- R-COUNT --> |
 
 Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1. History: `LOGS.md` §1.
 
@@ -165,7 +165,7 @@ app-save-the-stickman/
 | `offline_image_icon` | image | warning icon |
 | `offline_text_title` | text | "Sem conexão" |
 | `offline_button_retry` | button | "Tentar de novo" → reopens the screen that failed (`OfflineRoute(from)`); Offline replaces that screen in the back stack |
-| `offline_button_practice` | button | "Treinar sem internet" (R3-01) → practice Game (`GameRoute(practice = true)`) on top of Offline; no network call; absent while the language on screen has no practice pack (`en`, `es` until `F-018` delivers them) |
+| `offline_button_practice` | button | "Treinar sem internet" (R3-01) → practice Game (`GameRoute(practice = true)`) on top of Offline; no network call; words in the language on screen (`assets/practice/words.json`, `words-en.json`, `words-es.json`) |
 | `offline_text_footer` | text | "No treino as palavras não valem pontos nem entram no ranking."; absent together with `offline_button_practice` |
 
 ### 10.4 Shared components

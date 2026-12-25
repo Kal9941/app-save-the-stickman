@@ -562,7 +562,7 @@ private fun RankingContent(
 /** The guided first game (R6-10): the real game screen with the guide over it, then bonus, sign-in, ranking and history. */
 @Composable
 private fun GuideContent(container: AppContainer, nav: NavHostController, notices: NoticeState, entryId: String) {
-    val vm: GuideViewModel = viewModel(factory = viewModelFactory { initializer { GuideViewModel(container) } })
+    val vm: GuideViewModel = viewModel(factory = viewModelFactory { initializer { GuideViewModel(container, createSavedStateHandle()) } })
     val ui by vm.ui.collectAsStateWithLifecycle()
     val google by vm.google.ui.collectAsStateWithLifecycle()
     val tokens = rememberGoogleTokens()
@@ -582,6 +582,10 @@ private fun GuideContent(container: AppContainer, nav: NavHostController, notice
     }
     val startError = stringResource(R.string.error_start)
     LaunchedEffect(vm) { for (failed in vm.loadFailed) { notices.error(startError); leave() } }
+    if (ui.stage == GuideStage.Done) {
+        LaunchedEffect(Unit) { leave() }
+        return
+    }
     val game = ui.game
     val config = ui.config
     if (game == null || config == null) {
@@ -604,7 +608,7 @@ private fun GuideContent(container: AppContainer, nav: NavHostController, notice
         }
         GuideStage.Win -> GuideWinScreen(
             game.script.word.word, game.toState().errorsLeft, ui.bonus, config,
-            onContinue = { vm.tap { vm.next(GuideStage.Win) } }, onBack = leave,
+            onContinue = { vm.tap { vm.next(GuideStage.Win) } }, onBack = { vm.leaveWin(); leave() },
         )
         GuideStage.SignIn -> {
             GuideSignInScreen(
@@ -640,7 +644,7 @@ private fun GuideContent(container: AppContainer, nav: NavHostController, notice
             onPlay = { vm.tap { here { nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }; nav.navigate(GameRoute()) } } },
             onHome = { vm.tap(freshHome) },
         )
-        GuideStage.Done -> LaunchedEffect(Unit) { leave() }
+        GuideStage.Done -> Unit // handled above
     }
 }
 
