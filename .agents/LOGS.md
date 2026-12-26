@@ -6,6 +6,9 @@
 
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`.
+- 2026-12-25 (session) · AAB 0.13.1.1 (35) · uploaded by the operator to Play testing; store install checked on the POCO (Home, Settings, guide opens, no crash).
+- 2026-12-25 · `T-043` (suite) · passed, acked 2026-12-25: offline practice in English and Spanish (7.8), group 7 and 5.13 re-run (0.13.1.1, A25). Guide fixes not run by the suite: process killed after the win and Back before the bonus checked by the app session on the POCO; Google buttons only by unit test.
+- 2026-12-25 · `T-042` (suite) · passed, acked 2026-12-25: guided first game and welcome bonus (2.14–2.18 new), groups 1, 2, 7 and 8 re-run (0.13.0.1, A25).
 - 2026-12-25 · `T-041` (suite) · passed, acked 2026-12-25: words by language, one daily attempt across languages, no practice button without a pack (0.12.0.1, A25).
 - 2026-12-25 (session) · request archived · `B-019` (db) · done: 150 practice words in English and 150 in Spanish bundled (0.13.1.1), disjoint from the online words; native readers still pending.
 - 2026-12-25 (session) · request archived · `B-018` (db) · done: welcome bonus adopted with the guided first game (`R6-10`, 0.13.0.1); not validated on `prod`.
@@ -95,6 +98,7 @@
 
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, what it covers) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-25 · R6-10 Guided first game (D-67..D-71, db `F-020`/`B-018`, `0a6b6be` PR #22 0.13.0.1, `9c9f19c` PR #23 0.13.1.1) · 7 steps over the real game screen, 20-point bonus kept offline, optional sign-in, ranking, example history, replay in Settings; spec and plan in `docs/superpowers/`, mockups 82–94. Suite `T-042` passed (2.14–2.18 new); not validated: Google sign-in inside the guide, guide to the end on `prod`.
 - 2026-12-23 · R6-08 Report and hide nicknames (D-60, db `F-017`, `0c9eb61`, PR #12, 0.10.0.1) · "⋮" on ranking rows, review after 3 reports, refused nickname, terms page and link; spec and plan in `docs/superpowers/`, mockups 65–71. Suite `T-039` passed (4.18, 6.10–6.15 new); not validated: daily report limit (`JF024`).
 - 2026-12-23 · R6-03 Play policy compliance (D-50, D-58, D-59, db `F-015`; 0.9.0.1 and 0.9.1.4) · account deletion in the app and by web page, public privacy policy (`Kal9941/salve-o-boneco`) linked in Settings, content rating "Livre", Data safety approved. Suite `T-031`, `T-037` passed; not tested: the "no browser" notice.
 - 2026-12-21 · P0-03 Design spec + implementation plan · closed as a record: 6 specs (R1–R5) and 13 plans in `docs/superpowers/`; R6 follows `docs/R6_OPERATOR_SETUP.md` and the item bodies in `ROADMAP.md` §8.

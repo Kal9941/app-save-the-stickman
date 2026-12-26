@@ -3,18 +3,17 @@
 > **Updated:** 2026-12-25 · **How to read:** hot up to `<!-- end-hot -->` — §1 status, §3 backlog table (title + 1 line), §4 open decisions, §5 history pointer. Cold: §2 release plan (`[x]`/`[ ]`), §7 `Q-NNN` queue, §8 body of each item and the decision record `P0-01` (open with `Grep "#### R1-01 "`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **Current release:** R6 Play Store launch — **3 of 10** (`R6-03`, `R6-06`, `R6-08` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
-- **Resume here:** `R6-10` (guided first game): design and mockups 82–94 approved 2026-12-25, bonus ready on `dev` (`B-018`); plan `docs/superpowers/plans/2026-12-25-r6-guided-first-game-plan.md` merged 2026-12-25 (`0a6b6be`, 0.13.0.1); being validated by the suite (`T-042`). Its minor findings, the language fixes and the practice packs (`B-019`) are in 0.13.1.1; next: validation by the suite (`T-043`).
-  - `R6-09` part 2 (words by language) merged 2026-12-25 (`0eb4585`, 0.12.0.1), off in `prod`; validated by the suite (`T-041`). The rest waits for the words of `F-018`.
-  - `R6-01`: Google sign-in on `prod` works on the Play-installed app, consent screen in production; left: sign-in on Android 16 or lower. `R6-04`: images ready, pt-BR.
+- **Current release:** R6 Play Store launch — **4 of 10** (`R6-03`, `R6-06`, `R6-08`, `R6-10` done), in parallel with the end of R5 (D-55). R5: `R5-01`, `R5-02`, `R5-04`, `R5-05` done; `R5-06`, `R5-07` built, partially validated; `R5-03` hidden (D-56). R4 engagement closed 2026-12-15 (R4-01, `T-013` passed). R3 offline practice closed 2026-12-15 (R3-01, `T-011`/`T-012` passed). R2 accounts and rankings closed 2026-12-14 (4 of 4, D-33). R1 core closed 2026-12-13 (7 of 7; R1-08 moved into R5). `T-001` (guest scenarios) **passed** on the suite 2026-12-13.
+- **Resume here:** nothing in progress. Waiting: the last batch of English and Spanish words (`F-018`) and native readers (`R6-09`); closed test running on 0.13.1.1 (`R6-05`).
+  - `R6-09` part 2 (words by language) merged 2026-12-25 (`0eb4585`, 0.12.0.1), off in `prod`; validated by the suite (`T-041`). `F-018` still owes one batch of 300 words per language.
+  - `R6-01`: Google sign-in on `prod` works on the Play-installed app, consent screen in production; left: sign-in on Android 16 or lower, and from inside the guided first game (never tried on a phone). `R6-04`: images ready, pt-BR.
   - Flow exception in force: build, install on the operator's phone and verify there; `[R-SUITEHANDOFF]` still applies.
-- **Ready to upload:** AAB 0.13.0.1 (34), built and signed 2026-12-25 from `0a6b6be`, copy in `docs/apk/`; first one that shows the guided first game in `prod`; not run on a phone.
-- **Last upload:** AAB 0.11.0.1 (32), built and signed 2026-12-24, copy in `docs/apk/` (git-ignored), uploaded by the operator to Play testing the same day; not yet checked on a phone from the store; it carries `R6-08` too, so 31 is no longer needed. The languages stay off in `prod`. The privacy policy covers nickname reports since 2026-12-23.
+- **Last upload:** AAB 0.13.1.1 (35), built and signed 2026-12-25 from `9c9f19c`, copy in `docs/apk/` (git-ignored), uploaded by the operator to Play testing the same day; first one with the guided first game in `prod` (0.13.0.1 (34) was never uploaded). Installed from the store on the POCO: opens with the account and points, Settings and the first screen of the guide right, no crash; the guide not played to the end there. The languages stay off in `prod`. The privacy policy covers nickname reports since 2026-12-23.
 - **12 screens · 545 `@Test`** — same source as `PROJECT_CONTEXT.md` §1. Active `[SKIP]`: none. <!-- R-COUNT -->
 - **Queues** (open or unacknowledged only; closed requests in `LOGS.md` §1):
   - `B-NNN` (§6): none · `Q-NNN` (§7): none
-  - `F-NNN` (db §5): `F-018` in progress 2026-12-24 (three languages, R6-09; contract on `dev` and `prod`, first 300 words per language on `dev`)
-  - `T-NNN` (suite §6): `T-042` in triage (guided first game)
+  - `F-NNN` (db §5): `F-018` in progress 2026-12-24 (three languages, R6-09; contract and 2 batches, about 600 words per language, on `dev` and `prod`; practice packs delivered)
+  - `T-NNN` (suite §6): none
 - **Repository:** branch `main`, remote `origin` (GitHub); `[R-PUSH]` on approval only (`[R-COMMITOK]`).
 
 ---
@@ -29,12 +28,11 @@
 | R5-06 | Monthly ranking | Diário by points · Semanal · Mensal, turn animation, personal history (D-45, D-46); built 0.7.3.1 on db `F-012`; `T-021` passed partially, daily and weekly turn card passed in `T-034`; left: monthly card, from 2027-01-01 | §8 |
 | R5-07 | Monthly level | Level from the month's points, reset on day 1 00:00 BRT (D-52); built 0.7.4.1 on db `F-013`/`B-012`; `T-023` passed partially, left: (2)–(3), from 2027-01-01 | §8 |
 | R6-01 | Production environment | `prod` Supabase (db), Google OAuth for the release key, `prod` flavor values | §8 |
-| R6-02 | Release build and signing | 0.11.0.1 (32) uploaded to Play testing 2026-12-24, 0.9.2.1 (30) last one checked from Play; left: key backup | §8 |
+| R6-02 | Release build and signing | 0.13.1.1 (35) uploaded to Play testing 2026-12-25 and opened from Play on the POCO; left: key backup | §8 |
 | R6-04 | Store listing | Name (D-32), icon, feature graphic, screenshots, in the three languages (D-64/D-66) | §8 |
 | R6-05 | Release tracks | Internal → closed testing (12+ testers, 14 days, D-47) → production | §8 |
 | R6-07 | Paid nickname change | Play Billing consumable + server verification credits one change (D-44) | §8 |
-| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design and mockups 72–81 approved 2026-12-24, plan 1 (texts, switch) built in 0.11.0.1, off in `prod`; plan 2 (words) merged in 0.12.0.1, first batch on `dev` (db `F-018`); production waits for it | §8 |
-| R6-10 | Guided first game | First game teaches how to play, 20-point welcome bonus, then sign-in, ranking and history (D-67..D-71); design and mockups 82–94 approved 2026-12-25; db `F-020`; after `R6-09` part 2 | §8 |
+| R6-09 | Portuguese, English, Spanish | Language option, words per language, worldwide launch (D-61..D-66); design and mockups 72–81 approved 2026-12-24, plan 1 (texts, switch) built in 0.11.0.1, off in `prod`; plan 2 (words) merged in 0.12.0.1, practice packs in 0.13.1.1; left: last word batch (db `F-018`), native readers, listing, GDPR | §8 |
 
 ---
 
@@ -92,7 +90,8 @@
 - [x] Play policy compliance (`R6-03`, D-50/D-59) — 2026-12-23: content rating "Livre" (Brazil) and Data safety approved (operator); see `LOGS.md` §2
 - [x] Minimum app version (`R6-06`, D-37/D-48/D-57) — 2026-12-21: 0.8.0.1 (`e4a67d0`), suite `T-030` passed
 - [x] Report and hide nicknames (`R6-08`, D-60) — 2026-12-23: 0.10.0.1 (`0c9eb61`), suite `T-039` passed; see `LOGS.md` §2
-- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Paid nickname change (`R6-07`, D-44/D-51) · Three languages (`R6-09`, D-61..D-66) · Guided first game (`R6-10`, D-67..D-71)
+- [x] Guided first game (`R6-10`, D-67..D-71) — 2026-12-25: 0.13.0.1 (`0a6b6be`), suite `T-042` passed; see `LOGS.md` §2
+- [ ] Production environment (`R6-01`) · Release build and signing (`R6-02`) · Store listing (`R6-04`) · Release tracks: internal → closed → production (`R6-05`) · Paid nickname change (`R6-07`, D-44/D-51) · Three languages (`R6-09`, D-61..D-66)
 
 ## 6. Queue of requests from the database (`db-save-the-stickman`) — prefix `B-NNN`
 > Open entry for the db's session (`AGENTS.md` `[R-REQRECEIVED]`): new/changed contracts the app must adopt. Format in `AGENTS.md` §10. The db opens items `open`; this session triages and closes them; a closed item leaves after the db's `Ack` (`AGENTS.md` `[R-QUEUE]`).
@@ -264,9 +263,4 @@ All decided by the operator on 2026-12-11 (D-01 to D-10 by chat; D-11 onwards vi
 - Not validated in part 1: phone with no Portuguese in its language list, Android 12 or older, `prod` build on a phone.
 - 2026-12-25: part 2 merged (`0eb4585`, PR #21, 0.12.0.1): `p_language` on the three calls, `GameState.language`, practice pack and played list per language, no practice button without a pack, note in the language sheet. Practice packs in English and Spanish bundled in 0.13.1.1 (`B-019`).
 - 2026-12-25 phone check: the QA account was left with today's word of the day in progress, in English (the suite's reset clears it).
-- `F-018` still owes 2 batches of 300 words and 150 practice words per language; the QA account has only Portuguese words, so it answers `JF008` in the other two.
-
-#### R6-10 Guided first game
-- Design `docs/superpowers/specs/2026-12-25-r6-guided-first-game-design.md` and mockups 82–94 (canvas page "R6 · partida guiada"), both of 2026-12-25: approved with two changes (animated arrow, same look as the real game). Mockups 83–88 redrawn and approved the same day. Idea from a friend of the operator.
-- Db request `F-020` (welcome bonus) done on `dev` 2026-12-25; the app adopts it through `B-018`; on `prod` the same day, so the next store build shows the guide there.
-- Built 2026-12-25 (0.13.0.1), plan `docs/superpowers/plans/2026-12-25-r6-guided-first-game-plan.md`. Independent review: four findings and one text fixed. The five minor findings left were fixed the same day in 0.13.1.1.
+- `F-018` still owes one batch of 300 words per language (about 600 each on `dev` and `prod` since 2026-12-25; practice packs delivered). The QA account has only Portuguese words, so it answers `JF008` in the other two.
