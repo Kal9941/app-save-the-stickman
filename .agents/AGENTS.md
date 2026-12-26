@@ -234,6 +234,9 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 | Android Studio Layout Inspector · Appium Inspector · `uiautomator dump` | Compose tree; confirm a tag is visible as resource-id |
 | `adb shell cmd locale set-app-locales <pkg> --user 0 --locales en` (2026-12-24, R6-09) | sets the app's language (Android 13+; `''` clears it). Without `--user 0` it did nothing; set right after an install, before the first open, it can be lost |
 | `adb shell cmd alarm set-timezone <zone>` with `settings put global auto_time_zone 0` (2026-12-24) | checks local reset times; restore the zone and `auto_time_zone 1` |
+| `adb shell cmd connectivity set-chain3-enabled true` + `set-package-networking-enabled false <pkg>` (2026-12-25) | cuts the network of one app only, so `adb` over Wi-Fi stays up; the app sees no network change, so what waits for the connection to return needs `svc wifi`/`svc data` over USB. Undo both after |
+| `adb shell run-as <dev pkg> kill -9 <pid>` with the app in background (2026-12-25) | process death with the saved state kept, reopened by the launcher; `am kill` was ignored on the POCO. `am force-stop` drops the saved state |
+| `run-as <dev pkg> cp -a shared_prefs prefs_backup` (2026-12-25) | keeps the phone's session before a check as a new guest; at the end force-stop, copy back, compare, delete. A check that skips the new guest acts on the account already signed in |
 | Git Bash + `adb shell … /sdcard/…` (2026-12-14) | Git Bash rewrites `/sdcard/x` into a Windows path: the dump comes out empty. Prefix `export MSYS_NO_PATHCONV=1` (or run from PowerShell) |
 
 ### 2.3 Failure signatures (Grep the log/error)
@@ -245,6 +248,8 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 | Layer / topic | Rule | Why |
 |---|---|---|
 | Compose slot parameters (`StandardDialog`) | the `content` slot stays the **last** parameter and callers pass slots by name; a new optional slot goes before it | 2026-12-14: `confirmSlot` added after `content` made the nickname dialog's trailing lambda (the field) replace the confirm button — "Salvar" vanished, no unit test caught it (operator report) |
+| Controls swapped in place, without navigation (guide stages) | a guard on the old control is not enough: ignore taps for a moment after the swap (`TapGate`, 400 ms) | 2026-12-25 (R6-10): the second tap of a double tap pressed the next screen's button in the same spot |
+| Claim noted on the device until the server answers (`WelcomeBonus`) | remember also who was already answered, retry when the connection returns, and cancel the call when its screen is left | 2026-12-25 (R6-10): the bonus was promised twice, came late, or came without a notice |
 | Selector inventory (`SelectorInventoryTest`) | any string literal shaped `x_y` in `src/main` is read as a test tag: name non-tag keys without `_` (e.g. saved-state `rankingTab`) | 2026-12-14: key `"ranking_tab"` failed `everySourceTagIsInventoried` |
 | Play Store links (`storeLinks`) | open `market://` with `setPackage("com.android.vending")`, web page as fallback | 2026-12-21 (R6-06): a bare `market://` opened Xiaomi's own store chooser (`com.xiaomi.mipicks`) on the POCO |
 | Holding the app in one language (`LanguageHold.kt`) | override the configuration in `attachBaseContext` and in the worker's context; never save a per-app language to force it | 2026-12-24 (R6-09): a saved one comes after the first frame, misses a reminder sent before the first open and can erase the player's choice |
@@ -403,7 +408,7 @@ The README `🔮 Roadmap` section lists every release as a checkbox (`* [x]`/`* 
 | Loading | `LoadingScreen`/`LoadingSection`/`LoadingButton`, immediate (no 1 s delay); a screen with data in memory is born with it. |
 | Cards and list items | `StandardCard` and `CardItem`; never a loose `Card`. Ranking rows in `LazyColumn`. |
 | Screen size and orientation (D-53, D-54) | Portrait only. `ui/theme/UiScale.kt` fits the whole UI to the screen (base 1220×2712 px at 520 dpi = operator's Xiaomi); write layouts in plain dp for that screen, never per-device sizes. Check new screens with `adb shell wm size` / `wm density` (e.g. 720x1520@320, 1080x1920@420) and reset both after; long screens may scroll. |
-| Colors and text | Theme tokens only (`MaterialTheme.colorScheme`, brand colors in `ui/theme/Color.kt`) and `MaterialTheme.typography`; no `Color(0x…)`, `fontSize` or `FontWeight` loose in screens. Destructive = brand red. Text never in a color under 4.5:1 contrast on its background. |
+| Colors and text | Theme tokens only (`MaterialTheme.colorScheme`, brand colors in `ui/theme/Color.kt`) and `MaterialTheme.typography`; no `Color(0x…)`, `fontSize` or `FontWeight` loose in screens. Only the styles defined in `ForcaTypography`: any other one (`headlineMedium`, `titleSmall`) falls back to Roboto (2026-12-25). Destructive = brand red. Text never in a color under 4.5:1 contrast on its background. |
 | Errors (server, network or app) | Every error **becomes a notice** (`Notices.error`) and is logged (Logcat `Forca`, never token/word). No exception closes the app. |
 | Light and dark theme | Follows the app's "Modo escuro" setting, never the phone's, status bar icons included (`applySystemBars`, 0.9.2.1); every new element is checked in both themes (P0-02 palette). |
 | Touch target | Every clickable ≥ 48 dp, keyboard keys included; a repeated button in a list carries the item name in its `contentDescription`. |

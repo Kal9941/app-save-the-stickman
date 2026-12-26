@@ -103,7 +103,7 @@ Skills: `init-project-context`, `update-context`, `pre-commit`, `request-monitor
 * [x] **R4 — Engagement:** streak, weekly ranking, ads decision.
   * [x] Plan 1 — streak on the daily card and Result, weekly ranking tab; no ads at launch (version 0.5.0.1)
 * [ ] **R5 — Improvements:** stronger nickname filter, 9:00 reminder for the word of the day (Settings toggle), email + password login with a 6-digit email code. *Email login hidden since 0.7.7.3 (D-56): the Gmail account used as Auth SMTP was cancelled; linking is Google only.*
-* [ ] **R6 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks, minimum app version (forced update). *Started in parallel with R5 (D-55); Play Console app created, Play policy items done (rated "Livre", Data safety approved), signed build in Play testing (0.11.0.1); texts and words in three languages with a language option, off in production; next: the remaining English and Spanish words, closed test.*
+* [ ] **R6 — Play Store launch (last):** production database, signed release build, Play policy items (account deletion, privacy policy, Data safety, rating), store listing, internal → closed → production tracks, minimum app version (forced update). *Started in parallel with R5 (D-55); Play Console app created, Play policy items done (rated "Livre", Data safety approved), signed build in Play testing (0.13.1.1); guided first game with a welcome bonus; texts, words and offline practice in three languages with a language option, off in production; next: the remaining English and Spanish words, closed test.*
 
 ---
 
